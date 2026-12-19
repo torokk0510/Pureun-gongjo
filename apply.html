@@ -813,6 +813,76 @@
     line-height: 1.45;
     color: var(--quiet);
   }
+  .privacy-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .privacy-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .privacy-check input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+  .privacy-check input[type="checkbox"]:focus { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .privacy-check strong { color: var(--brand); font-weight: 700; }
+  .privacy-details {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .privacy-details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--brand-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .privacy-details summary::-webkit-details-marker { display: none; }
+  .privacy-details summary::after {
+    content: "▾";
+    font-size: 11px;
+    color: var(--quiet);
+    transition: transform .15s ease-out;
+  }
+  .privacy-details[open] summary::after { transform: rotate(180deg); }
+  .privacy-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .privacy-list li { position: relative; padding-left: 10px; }
+  .privacy-list li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+    color: var(--faint);
+  }
+  .privacy-list strong { margin-right: 4px; color: var(--text); font-weight: 700; }
   .submit-actions {
     display: flex;
     flex-direction: column;
@@ -1105,6 +1175,18 @@
     </div>
     <div class="quote-preview" id="quote-preview"></div>
     <div class="copy-msg" id="copy-msg">신청 전에 위 신청 내역이 맞는지 확인해 주세요.</div>
+    <div class="privacy-box">
+      <label class="privacy-check"><input type="checkbox" id="cust-privacy" /> <span><strong>[필수]</strong> 개인정보 수집 및 이용 방침에 동의합니다.</span></label>
+      <details class="privacy-details">
+        <summary>개인정보 이용방침 보기</summary>
+        <ul class="privacy-list">
+          <li><strong>수집 항목</strong> 성함, 연락처, 설치 주소, 설치 희망일, 신청 제품 및 견적 내역</li>
+          <li><strong>이용 목적</strong> 에어컨 판매·배송·설치 상담, 일정 조율 및 현장 안내</li>
+          <li><strong>보유 및 이용 기간</strong> 설치 완료 및 고객 응대 종료 후 관련 법령에 따른 기간 보관 뒤 파기</li>
+          <li><strong>동의 거부권</strong> 동의를 거부할 수 있으나, 미동의 시 설치 신청 접수가 제한됩니다.</li>
+        </ul>
+      </details>
+    </div>
     <div class="submit-actions">
       <button type="submit" class="submit-btn" id="submit-request">설치 신청하기</button>
       <button type="button" class="copy-btn" id="copy-request">신청 내역 복사</button>
@@ -1246,6 +1328,7 @@
       "설치 희망일": c.date ? formatHopeDate(c.date) : "추후 협의",
       "접수 경로": "간편 설치 접수 페이지",
       "접수 시각": new Date().toLocaleString("ko-KR"),
+      "개인정보 동의": "동의함",
       "신청 내역": quoteEl.textContent,
       "안내문자 양식": noticeText,
       "모바일 복사용 링크": copyUrl
@@ -1274,6 +1357,11 @@
     if (c.date && c.date <= todayYmd()) {
       setStatus("error", "설치 희망일은 당일 예약이 불가합니다. 내일 이후 날짜를 선택해 주세요.");
       document.getElementById("cust-date").focus();
+      return;
+    }
+    if (!document.getElementById("cust-privacy").checked) {
+      setStatus("error", "개인정보 수집 및 이용 방침에 동의해 주세요.");
+      document.getElementById("cust-privacy").focus();
       return;
     }
 
