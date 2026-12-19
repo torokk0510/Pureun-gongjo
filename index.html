@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>푸른공조 에어컨 설치 안내</title>
+<meta name="description" content="푸른공조 에어컨 설치 안내 · 브랜드·모델별 기기단가, 기본설치비, 추가배관, 층간운반비를 한눈에 확인하고 설치를 신청하세요.">
+<meta name="theme-color" content="#A50034">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect x='1' y='1' width='36' height='36' rx='9' fill='%23A50034'/%3E%3Crect x='8' y='12' width='22' height='9' rx='3' fill='%23fff'/%3E%3Crect x='11' y='18' width='16' height='1.4' rx='.7' fill='%23A50034'/%3E%3Cpath d='M12 25c1.5 1.4 3.1 1.4 4.6 0m2.4 0c1.5 1.4 3.1 1.4 4.6 0' fill='none' stroke='%23A50034' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ground: #FFFFFF;
+    --card: #FFFFFF;
+    --fill: #F7F7F8;
+    --line: #E5E7EB;
+    --text: #111111;
+    --quiet: #666666;
+    --faint: #9CA3AF;
+    --brand: #A50034;
+    --brand-soft: rgb(165 0 52 / .07);
+    --on-brand: #FFFFFF;
+    --green: #15803D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .header-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: block;
+  }
+  .brand-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .header p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .12s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .tab-btn:active { transform: scale(.97); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+  }
+
+  .hero {
+    background: #FFFFFF;
+    color: var(--text);
+    border: 1.5px solid var(--brand);
+    border-radius: 18px;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #FFFFFF;
+    margin-bottom: 10px;
+  }
+  .hero .label {
+    font-size: 13px;
+    color: var(--quiet);
+    margin-bottom: 4px;
+  }
+  .hero .figure {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--brand);
+  }
+  .hero .figure .unit {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--brand);
+    margin-left: 2px;
+  }
+  .hero-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .hb-item .hb-k {
+    font-size: 11px;
+    color: var(--quiet);
+  }
+  .hb-item .hb-v {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .hero .sub {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+
+  .sec-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .sec-sub {
+    margin: -6px 0 12px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform .12s ease-out, border-color .15s ease-out, background-color .15s ease-out, color .15s ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.selected {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand);
+    font-weight: 700;
+  }
+
+  .sub-filter { margin-top: 12px; }
+  .sub-filter .row-desc { margin: 0 0 6px; }
+  .chip.unavailable { opacity: .35; }
+  .empty-note {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .tag-inline {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    margin-right: 5px;
+    vertical-align: 1px;
+  }
+
+  /* Product category picker: home vs industrial/ceiling groups, cool vs warm columns */
+  .cat-groups { display: flex; flex-direction: column; gap: 10px; }
+  .cat-group {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    background: var(--card);
+  }
+  .cat-group-ind { background: #F8FAFC; border-color: #CBD5E1; }
+  .cat-group-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 10px;
+  }
+  .cat-group-title {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #F3F4F6;
+    color: #111111;
+  }
+  .cat-group-ind .cat-group-title { background: #334155; color: #FFFFFF; }
+  .cat-group-note { font-size: 12px; color: var(--quiet); }
+  .cat-col-heads {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .cat-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .cat-col-head i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cat-col-head.cool { background: #EFF6FF; color: #1D4ED8; }
+  .cat-col-head.cool i { background: #1D4ED8; }
+  .cat-col-head.warm { background: #FFF1F2; color: #A50034; }
+  .cat-col-head.warm i { background: #A50034; }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cat-chip {
+    width: 100%;
+    height: 100%;
+    min-height: 52px;
+    padding: 8px 6px;
+    border-width: 1.5px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.25;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .cat-chip.cool { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; font-weight: 600; }
+  .cat-chip.warm { background: #FFF1F2; border-color: #FECDD3; color: #A50034; font-weight: 600; }
+  .cat-chip.cool.selected {
+    background: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgb(29 78 216 / .30);
+  }
+  .cat-chip.warm.selected {
+    background: #A50034;
+    border-color: #A50034;
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgb(165 0 52 / .30);
+  }
+  .cat-chip.unavailable { opacity: .38; box-shadow: none; }
+  .cat-spacer { visibility: hidden; }
+
+  /* Model cards */
+  .model-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .model-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    padding: 12px 14px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    cursor: pointer;
+    transition: transform .12s ease-out, border-color .15s ease-out, background-color .15s ease-out;
+  }
+  .model-btn:active { transform: scale(.99); }
+  .model-btn.selected {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  .model-name { font-size: 15px; font-weight: 600; }
+  .model-meta { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .model-price { font-size: 15px; font-weight: 700; flex-shrink: 0; }
+  .model-btn.selected .model-price { color: var(--brand); }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 0;
+  }
+  .row-title { font-size: 15px; font-weight: 600; }
+  .row-desc { font-size: 13px; color: var(--quiet); margin-top: 2px; line-height: 1.4; }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .step-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .12s ease-out;
+  }
+  .step-btn:active { transform: scale(.95); }
+  .step-val {
+    min-width: 44px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    background: var(--fill);
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .12s ease-out;
+  }
+  .opt-row:active { transform: scale(.99); }
+  .opt-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .chk {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--quiet);
+    background: transparent;
+    flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+  }
+  .chk:checked {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+  .chk:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #FFFFFF;
+    border-width: 0 2.2px 2.2px 0;
+    transform: rotate(45deg);
+  }
+  .opt-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--quiet);
+    flex-shrink: 0;
+  }
+
+  .guide-card {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .guide-big {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .info-item .k { color: var(--quiet); flex-shrink: 0; }
+  .info-item .v { font-weight: 600; text-align: right; }
+
+  /* Form inputs */
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .field-group input {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+  }
+  .field-group input:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: -1px;
+  }
+  .submit-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .submit-btn {
+    appearance: none;
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .submit-btn:active:not(:disabled) { transform: scale(.98); }
+  .submit-btn:disabled { opacity: .6; cursor: default; }
+  .copy-btn {
+    appearance: none;
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s ease-out;
+  }
+  .copy-btn:active { transform: scale(.98); }
+  .submit-status {
+    margin-top: 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    white-space: pre-line;
+  }
+  .submit-status:empty { display: none; }
+  .submit-status.pending { padding: 12px 14px; background: var(--fill); color: var(--quiet); }
+  .submit-status.success { padding: 12px 14px; background: #ECFDF3; color: var(--green); border: 1px solid #ABEFC6; }
+  .submit-status.error { padding: 12px 14px; background: #FEF3F2; color: #B42318; border: 1px solid #FECDCA; }
+  .submit-note { margin: 10px 0 0; font-size: 12px; color: var(--faint); text-align: center; }
+  .quote-preview {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .copy-msg {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--quiet);
+    text-align: center;
+  }
+
+
+  /* Install fee sections */
+  .hero-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .install-box {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    border: 1px solid var(--line);
+  }
+  .install-box.off { background: #FAFAFA; }
+  .install-box.off .install-fee { color: var(--quiet); }
+  .install-model { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .install-fee-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .install-label { font-size: 13px; color: var(--quiet); }
+  .install-fee { font-size: 20px; font-weight: 700; color: var(--brand); }
+  .install-fee.nego { font-size: 16px; }
+  .install-box .row-desc { margin-top: 6px; }
+  .opt-block {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: var(--fill);
+    border-radius: 12px;
+  }
+  .opt-block .row-title { font-size: 15px; font-weight: 600; }
+  .opt-block .chips { margin-top: 8px; }
+  .opt-block .chip { background: var(--card); }
+  .opt-block .chip.selected { background: var(--brand-soft); }
+  .opt-row.static { background: transparent; padding: 0; min-height: 0; cursor: default; }
+  .opt-row.static:active { transform: none; }
+  .stepper-row { min-height: 40px; padding: 4px 0; }
+  .note-details {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: var(--fill);
+    border-radius: 12px;
+  }
+  .note-details summary {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    cursor: pointer;
+    list-style: none;
+    min-height: 24px;
+  }
+  .note-details summary::-webkit-details-marker { display: none; }
+  .note-details summary::after {
+    content: "▾";
+    float: right;
+    color: var(--faint);
+  }
+  .note-details[open] summary::after { content: "▴"; }
+  .note-list {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--quiet);
+  }
+  .note-list li + li { margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-left">
+      <svg class="header-icon" viewBox="0 0 38 38" role="img" aria-label="에어컨">
+        <rect x="0.75" y="0.75" width="36.5" height="36.5" rx="10" fill="#FDF2F5" stroke="#F3CCD8" stroke-width="1.5"/>
+        <rect x="7" y="10.5" width="24" height="10.5" rx="3.5" fill="#A50034"/>
+        <rect x="10.5" y="18" width="17" height="1.6" rx="0.8" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="27.2" cy="14" r="1.1" fill="#FFFFFF" opacity="0.9"/>
+        <path d="M12 25.5c1.5 1.5 3.1 1.5 4.6 0s3.1-1.5 4.6 0 3.1 1.5 4.6 0" fill="none" stroke="#A50034" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+        <path d="M13 30c1.3 1.3 2.7 1.3 4 0s2.7-1.3 4 0 2.7 1.3 4 0" fill="none" stroke="#A50034" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+      </svg>
+      <div>
+        <div class="brand-kicker" id="ui-kicker">푸른공조 · 에어컨 설치 안내</div>
+        <h1 id="ui-title">푸른공조 에어컨 견적·설치 안내</h1>
+        <p id="ui-sub">기기단가 · 배송비 · 설치비 한눈에 확인</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="설치 안내 메뉴">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="cost">견적 · 접수</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="size">평형 고르기</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="check">설치 전 확인</button>
+  </nav>
+
+  <!-- 1. 견적 · 접수 -->
+  <section class="panel active" id="panel-cost">
+    <div class="hero">
+      <div class="hero-badge" id="hero-badge">예상 합계 금액</div>
+      <div class="label" id="hero-selected-name">LG 휘센 벽걸이 6평형</div>
+      <div class="figure" id="hero-total">0<span class="unit">원</span></div>
+      <div class="hero-breakdown">
+        <div class="hb-item"><div class="hb-k">기기단가</div><div class="hb-v" id="hb-unit">0원</div></div>
+        <div class="hb-item"><div class="hb-k">기본설치비</div><div class="hb-v" id="hb-base">0원</div></div>
+        <div class="hb-item"><div class="hb-k">배송비</div><div class="hb-v" id="hb-ship">0원</div></div>
+        <div class="hb-item"><div class="hb-k">추가설치</div><div class="hb-v" id="hb-inst">0원</div></div>
+      </div>
+      <div class="sub" id="hero-summary">기준 참고 금액이며, 현장 확인 후 최종 안내됩니다.</div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">1. 브랜드 · 제품 선택</h2>
+      <div class="row-desc" style="margin:-4px 0 8px;">브랜드</div>
+      <div class="chips" id="brand-chips">
+        <button class="chip selected" data-brand="samsung">삼성</button>
+        <button class="chip" data-brand="lg">엘지</button>
+        <button class="chip" data-brand="carrier">캐리어</button>
+      </div>
+      <div class="row-desc" style="margin:14px 0 8px;">제품 분류</div>
+      <div class="cat-groups" id="cat-chips">
+        <div class="cat-group cat-group-home">
+          <div class="cat-group-head">
+            <span class="cat-group-title">가정용</span>
+            <span class="cat-group-note">벽걸이 · 스탠드 · 투인원</span>
+          </div>
+          <div class="cat-col-heads">
+            <span class="cat-col-head cool"><i></i>냉방 전용</span>
+            <span class="cat-col-head warm"><i></i>냉난방기</span>
+          </div>
+          <div class="cat-grid">
+            <button type="button" class="chip cat-chip cool selected" data-cat="wall_ac">벽걸이 에어컨</button>
+            <button type="button" class="chip cat-chip warm" data-cat="wall_hc">벽걸이 냉난방기</button>
+            <button type="button" class="chip cat-chip cool" data-cat="home_stand">스탠드 에어컨</button>
+            <button type="button" class="chip cat-chip warm" data-cat="home_stand_hc">스탠드 냉난방기</button>
+            <button type="button" class="chip cat-chip cool" data-cat="home_2in1">투인원 에어컨</button>
+            <div class="cat-spacer" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="cat-group cat-group-ind">
+          <div class="cat-group-head">
+            <span class="cat-group-title">산업용 · 천장형</span>
+            <span class="cat-group-note">1·2·4WAY · 360CST · 매립덕트</span>
+          </div>
+          <div class="cat-col-heads">
+            <span class="cat-col-head cool"><i></i>냉방 전용</span>
+            <span class="cat-col-head warm"><i></i>냉난방기</span>
+          </div>
+          <div class="cat-grid">
+            <button type="button" class="chip cat-chip cool" data-cat="ind_stand">산업용 스탠드 에어컨</button>
+            <button type="button" class="chip cat-chip warm" data-cat="ind_stand_hc">산업용 스탠드 냉난방기</button>
+            <button type="button" class="chip cat-chip cool" data-cat="ceiling_ac">천장형 에어컨</button>
+            <button type="button" class="chip cat-chip warm" data-cat="ceiling_hc">천장형 냉난방기</button>
+          </div>
+        </div>
+      </div>
+      <div id="sub-filters"></div>
+      <div class="model-list" id="model-list"></div>
+    </div>
+
+    <div class="card" id="install-card">
+      <h2 class="sec-title">2. 기본설치 선택</h2>
+      <p class="sec-sub">선택한 기기·평형에 맞는 기본설치비가 자동 적용됩니다. 설치 없이 기기만 구매하실 수도 있습니다.</p>
+      <div class="chips" id="install-mode-chips">
+        <button type="button" class="chip selected" data-mode="included">기본설치 포함</button>
+        <button type="button" class="chip" data-mode="device_only">기기만 구매 (설치 미포함)</button>
+      </div>
+      <div class="install-box" id="install-box">
+        <div class="install-model" id="install-model"></div>
+        <div class="install-fee-row">
+          <span class="install-label">기본설치비</span>
+          <span class="install-fee" id="install-fee">0원</span>
+        </div>
+        <div class="row-desc" id="install-desc"></div>
+      </div>
+    </div>
+
+    <div class="card" id="pipe-card">
+      <h2 class="sec-title">3. 배관 길이</h2>
+      <p class="sec-sub" id="pipe-base-sub">기본 배관 5m 포함 · 초과 시 1m당 추가</p>
+      <div class="row-between">
+        <div>
+          <div class="row-title">예상 총 길이</div>
+          <div class="row-desc" id="pipe-extra-desc">기본 5m 내외 (추가 없음)</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" id="pipe-minus" aria-label="배관 길이 줄이기">−</button>
+          <span class="step-val" id="pipe-val">5m</span>
+          <button class="step-btn" id="pipe-plus" aria-label="배관 길이 늘리기">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="carry-card">
+      <h2 class="sec-title">4. 층간운반비</h2>
+      <p class="sec-sub">1~2층이거나 엘리베이터가 있으면 '없음(0원)'을 선택하세요. 3층부터는 층당 운반비가 붙고 10층 이상은 협의입니다.</p>
+      <div class="chips" id="floor-chips">
+        <button type="button" class="chip selected" data-floor="none">없음 (1~2층·엘리베이터)</button>
+        <button type="button" class="chip" data-floor="3">3층</button>
+        <button type="button" class="chip" data-floor="4">4층</button>
+        <button type="button" class="chip" data-floor="5">5층</button>
+        <button type="button" class="chip" data-floor="6">6층</button>
+        <button type="button" class="chip" data-floor="7">7층</button>
+        <button type="button" class="chip" data-floor="8">8층</button>
+        <button type="button" class="chip" data-floor="9">9층</button>
+        <button type="button" class="chip" data-floor="high">10층 이상 (협의)</button>
+      </div>
+      <div class="row-desc" id="carry-desc" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="extra-card">
+      <h2 class="sec-title">5. 현장 추가 항목</h2>
+      <p class="sec-sub">해당하는 경우에만 비용이 추가됩니다. 단가는 선택한 기기·평형에 맞게 자동 적용됩니다.</p>
+
+      <div class="opt-list" id="extra-opts">
+        <label class="opt-row" id="row-replace">
+          <span class="opt-left">
+            <input type="checkbox" class="chk" data-key="opt_pipe_replace" data-label="동배관 교체">
+            <span>
+              <div class="row-title">동배관 교체</div>
+              <div class="row-desc">기존 배관을 새 동배관으로 교체 · 벽걸이 4만 / 스탠드 6만 / 투인원 10만</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-replace">+0원</span>
+        </label>
+
+        <div class="opt-block" id="row-nitro">
+          <div class="opt-row static">
+            <span class="opt-left">
+              <span>
+                <div class="row-title">매립배관 질소브로윙</div>
+                <div class="row-desc">실내기 1대당 단가 · 매립배관 재사용 시 (냉난방기 배관·전기 재사용 시 질소브로윙 10만 + 전기인입비 10만 별도)</div>
+              </span>
+            </span>
+            <span class="opt-price" id="price-nitro-total">0원</span>
+          </div>
+          <div class="row-between stepper-row">
+            <div class="row-desc" id="nitro-unit-desc">대당 50,000원</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="nitro-minus" aria-label="질소브로윙 대수 줄이기">−</button>
+              <span class="step-val" id="nitro-val">0대</span>
+              <button type="button" class="step-btn" id="nitro-plus" aria-label="질소브로윙 대수 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="opt-row" id="row-smartlink">
+          <span class="opt-left">
+            <input type="checkbox" class="chk" data-key="opt_smartlink" data-label="삼성 스마트링크">
+            <span>
+              <div class="row-title">삼성 스마트링크</div>
+              <div class="row-desc">삼성 투인원 선택 시 · 개당 1만 원 × 4</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-smartlink">+40,000원</span>
+        </label>
+
+        <label class="opt-row" id="row-safety">
+          <span class="opt-left">
+            <input type="checkbox" class="chk" data-key="opt_safety" data-label="안전작업비">
+            <span>
+              <div class="row-title">안전작업비</div>
+              <div class="row-desc">2M 이상 사다리 작업 (컨테이너 지붕·경비실 포함) · 6~15평 3만 / 16평 이상 5만</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-safety">+30,000원</span>
+        </label>
+
+        <label class="opt-row" id="row-pump">
+          <span class="opt-left">
+            <input type="checkbox" class="chk" data-key="opt_pump" data-label="배수펌프">
+            <span>
+              <div class="row-title">배수펌프</div>
+              <div class="row-desc">실외기 배수용 펌프 · 4~6평 10만 / 7~8평 12만 / 9평 이상 15만</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-pump">+100,000원</span>
+        </label>
+
+        <label class="opt-row" id="row-base">
+          <span class="opt-left">
+            <input type="checkbox" class="chk" data-key="opt_base" data-label="실외기 베이스">
+            <span>
+              <div class="row-title">실외기 베이스</div>
+              <div class="row-desc">실외기 받침대 설치</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-base">+50,000원</span>
+        </label>
+      </div>
+
+      <div class="opt-block" id="row-remove">
+        <div class="row-title">기존 제품 철거</div>
+        <div class="row-desc" id="remove-note">수거까지 포함하시면 더 낮은 단가가 적용됩니다. 냉난방기 철거는 협의입니다.</div>
+        <div class="chips" id="remove-chips">
+          <button type="button" class="chip selected" data-remove="none">철거 없음</button>
+          <button type="button" class="chip" data-remove="no">철거 (수거 미포함)</button>
+          <button type="button" class="chip" data-remove="yes">철거 + 수거 포함</button>
+        </div>
+      </div>
+
+      <div class="opt-block" id="row-breaker">
+        <div class="row-title">차단기 설치</div>
+        <div class="row-desc">전기 인입·차단기함 교체 시 (규격·전원선 굵기에 맞는 차단기 사용)</div>
+        <div class="chips" id="breaker-chips">
+          <button type="button" class="chip selected" data-breaker="none">없음</button>
+          <button type="button" class="chip" data-breaker="s20">단상 20~30A</button>
+          <button type="button" class="chip" data-breaker="s40">단상 40~50A</button>
+          <button type="button" class="chip" data-breaker="tri">삼상</button>
+        </div>
+      </div>
+
+      <div class="opt-block" id="row-angle">
+        <div class="row-title">실외기 신규 앵글</div>
+        <div class="row-desc">실외기를 건물 외부 외벽 또는 난간에 설치하는 경우 · 기존 앵글을 쓰시면 '보유 앵글'을 선택하세요</div>
+        <div class="chips" id="angle-chips">
+          <button type="button" class="chip selected" data-angle="none">없음</button>
+          <button type="button" class="chip" data-angle="small">소 (900mm 이하)</button>
+          <button type="button" class="chip" data-angle="mid">중 (1000~1150mm)</button>
+          <button type="button" class="chip" data-angle="large">대 (1200mm)</button>
+          <button type="button" class="chip" data-angle="own">보유 앵글</button>
+        </div>
+      </div>
+
+      <details class="note-details">
+        <summary>기타 현장 발생 가능 항목 보기</summary>
+        <ul class="note-list">
+          <li>추가타공: 25cm 미만 콘크리트벽 20,000원 · 25cm 이상 두께벽·샌드위치판넬·샷시 등 30,000원 · 일반유리·대리석·고급타일 협의(대리석 50,000~70,000원)</li>
+          <li>난타공 30,000원 · 특수배관(주름관) 30,000원 · 전기 인입비 대당 100,000원 · 실외기 전원선 1m당 8,000~12,000원</li>
+          <li>냉매 보충: 가정용 추가배관 5m 미만 30,000원 / 5m 초과 50,000원~ · 업소용 50,000원 / 70,000원~ (10m 초과 시 협의)</li>
+          <li>특수차량(사다리차·스카이·크레인)·주차비: 고객 부담 (안전작업비 별도) · 승강기 없는 5층 이상 고층은 협의</li>
+          <li>연기비(설치 미완료·재방문) 50,000원 · 선배관 150,000원(현장 방문 횟수 당)</li>
+          <li>천장형은 기본배관·드레인 미포함(진공작업·타공 1회 포함, 전기작업 별도)입니다.</li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- 6. 설치 신청서 -->
+    <div class="card">
+      <h2 class="sec-title">6. 설치 신청 정보 작성</h2>
+      <p class="sec-sub">성함·연락처·설치 주소를 입력하시고 <b>설치 신청하기</b>를 누르시면 푸른공조로 바로 접수됩니다.</p>
+      <form id="apply-form" novalidate>
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="cust-name">성함</label>
+          <input id="cust-name" type="text" placeholder="예) 홍길동">
+        </div>
+        <div class="field-group">
+          <label for="cust-phone">연락처</label>
+          <input id="cust-phone" type="tel" placeholder="예) 010-1234-5678">
+        </div>
+        <div class="field-group">
+          <label for="cust-addr">설치 주소</label>
+          <input id="cust-addr" type="text" placeholder="동·호수까지 입력해 주세요">
+        </div>
+        <div class="field-group">
+          <label for="cust-date">설치 희망일</label>
+          <input id="cust-date" type="date">
+        </div>
+      </div>
+      <div class="quote-preview" id="quote-preview"></div>
+      <div class="copy-msg" id="copy-msg">신청 전에 위 신청 내역이 맞는지 확인해 주세요.</div>
+      <div class="submit-actions">
+        <button type="submit" class="submit-btn" id="submit-request">설치 신청하기</button>
+        <button type="button" class="copy-btn" id="copy-request">신청 내역 복사</button>
+      </div>
+      <div class="submit-status" id="submit-status" role="status" aria-live="polite"></div>
+      <p class="submit-note">입력하신 정보는 설치 견적 안내를 위해서만 사용됩니다.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. 평형 고르기 -->
+  <section class="panel" id="panel-size">
+    <div class="card">
+      <h2 class="sec-title">설치할 공간 선택</h2>
+      <p class="sec-sub">집 평형이나 방 크기를 고르시면 알맞은 용량을 안내해 드립니다.</p>
+      <div class="chips" id="size-chips">
+        <button class="chip selected" data-size="room1">원룸 / 작은방</button>
+        <button class="chip" data-size="room2">안방 / 큰방</button>
+        <button class="chip" data-size="apt20">18~24평대</button>
+        <button class="chip" data-size="apt30">25~34평대</button>
+        <button class="chip" data-size="apt40">35평 이상</button>
+      </div>
+
+      <div class="guide-card">
+        <span class="tag" id="size-tag">원룸 · 작은방</span>
+        <div class="guide-big" id="size-title">벽걸이 6~7평형</div>
+        <div class="row-desc" id="size-desc" style="color:var(--text);">
+          일반 침실·원룸에 가장 많이 들어가며, 햇빛이 강하거나 창이 큰 방은 8~9평형이 여유 있습니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">한 단계 크게 잡아야 하는 집</h2>
+      <div class="info-list">
+        <div class="info-item"><span class="k">햇빛 · 층수</span><span class="v">남향 · 서향 · 꼭대기 층</span></div>
+        <div class="info-item"><span class="k">집 구조</span><span class="v">통창 · 복층 · 거실 확장형</span></div>
+        <div class="info-item"><span class="k">실내 환경</span><span class="v">주방 개방형 · 인원 많은 공간</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 설치 전 확인 -->
+  <section class="panel" id="panel-check">
+    <div class="card">
+      <h2 class="sec-title">기사님 방문 전 확인사항</h2>
+      <p class="sec-sub">미리 체크해 두시면 당일 설치가 훨씬 수월합니다.</p>
+      <div class="opt-list">
+        <label class="opt-row">
+          <span class="opt-left">
+            <input type="checkbox" class="chk pre-chk" data-key="pre_outdoor">
+            <span>
+              <div class="row-title">실외기 자리 확인</div>
+              <div class="row-desc">실외기실 위치 및 루버창이 열리는지 확인</div>
+            </span>
+          </span>
+        </label>
+        <label class="opt-row">
+          <span class="opt-left">
+            <input type="checkbox" class="chk pre-chk" data-key="pre_pipe">
+            <span>
+              <div class="row-title">매립배관 여부 확인</div>
+              <div class="row-desc">벽 안쪽 매립배관 집은 질소브로잉·용접이 추가될 수 있습니다</div>
+            </span>
+          </span>
+        </label>
+        <label class="opt-row">
+          <span class="opt-left">
+            <input type="checkbox" class="chk pre-chk" data-key="pre_power">
+            <span>
+              <div class="row-title">전용 콘센트 확인</div>
+              <div class="row-desc">설치할 자리 근처 전원 콘센트 유무</div>
+            </span>
+          </span>
+        </label>
+        <label class="opt-row">
+          <span class="opt-left">
+            <input type="checkbox" class="chk pre-chk" data-key="pre_apt">
+            <span>
+              <div class="row-title">관리사무소 작업 신고</div>
+              <div class="row-desc">사다리차 주차·승강기 이용 사전 안내 (필요 시)</div>
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const MODELS = [
+    // 벽걸이 에어컨 (벽걸이 - 냉방) · 마진 +80,000원
+    { id: "lg_wall_ac_SQ06EZ1WBS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "6", code: "SQ06EZ1WBS", name: "엘지 벽걸이 에어컨 6평형", price: 450000, pipeType: "wall", ord: 0 },
+    { id: "samsung_wall_ac_AR06D1150HZ", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "6", code: "AR06D1150HZ", name: "삼성 벽걸이 에어컨 6평형", price: 440000, pipeType: "wall", ord: 1 },
+    { id: "lg_wall_ac_SQ06FJ1WFS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "6", code: "SQ06FJ1WFS", name: "엘지 벽걸이 에어컨 6평형", price: 680000, pipeType: "wall", ord: 2 },
+    { id: "carrier_wall_ac_DARB0062GDWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "6", code: "DARB-0062GDWSD", name: "캐리어 벽걸이 에어컨 6평형", price: 405000, pipeType: "wall", ord: 3 },
+    { id: "lg_wall_ac_SQ06GJ1WFS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "6", code: "SQ06GJ1WFS", name: "엘지 벽걸이 에어컨 6평형", price: 730000, pipeType: "wall", ord: 4 },
+    { id: "carrier_wall_ac_DARB0061GAWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "6", code: "DARB-0061GAWSD", name: "캐리어 벽걸이 에어컨 6평형", price: 520000, pipeType: "wall", ord: 5 },
+    { id: "lg_wall_ac_SQ07GA3WBS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "7", code: "SQ07GA3WBS", name: "엘지 벽걸이 에어컨 7평형", price: 630000, pipeType: "wall", ord: 6 },
+    { id: "samsung_wall_ac_AR60F07D12WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "7", code: "AR60F07D12WS", name: "삼성 벽걸이 에어컨 7평형", price: 660000, pipeType: "wall", ord: 7 },
+    { id: "lg_wall_ac_SQ07GJ3WES", brand: "lg", cat: "wall_ac", tag: "", pyeong: "7", code: "SQ07GJ3WES", name: "엘지 벽걸이 에어컨 7평형", price: 830000, pipeType: "wall", ord: 8 },
+    { id: "samsung_wall_ac_AR60F07D11WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "7", code: "AR60F07D11WS", name: "삼성 벽걸이 에어컨 7평형", price: 760000, pipeType: "wall", ord: 9 },
+    { id: "carrier_wall_ac_AARB0081FAWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "8", code: "AARB-0081FAWSD", name: "캐리어 벽걸이 에어컨 8평형", price: 540000, pipeType: "wall", ord: 10 },
+    { id: "lg_wall_ac_SQ09GJ1WAS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "9", code: "SQ09GJ1WAS", name: "엘지 벽걸이 에어컨 9평형", price: 810000, pipeType: "wall", ord: 11 },
+    { id: "samsung_wall_ac_AR60F09D11WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "9", code: "AR60F09D11WS", name: "삼성 벽걸이 에어컨 9평형", price: 830000, pipeType: "wall", ord: 12 },
+    { id: "carrier_wall_ac_DARC0081CAWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "9", code: "DARC-0081CAWSD", name: "캐리어 벽걸이 에어컨 9평형", price: 590000, pipeType: "wall", ord: 13 },
+    { id: "lg_wall_ac_SQ09GK1WES", brand: "lg", cat: "wall_ac", tag: "", pyeong: "9", code: "SQ09GK1WES", name: "엘지 벽걸이 에어컨 9평형", price: 930000, pipeType: "wall", ord: 14 },
+    { id: "lg_wall_ac_SQ10GJ1WAS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "10", code: "SQ10GJ1WAS", name: "엘지 벽걸이 에어컨 10평형", price: 810000, pipeType: "wall", ord: 15 },
+    { id: "samsung_wall_ac_AF50F10D13HS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "10", code: "AF50F10D13HS", name: "삼성 벽걸이 에어컨 10평형", price: 600000, pipeType: "wall", ord: 16 },
+    { id: "carrier_wall_ac_AARB0101GDWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "10", code: "AARB-0101GDWSD", name: "캐리어 벽걸이 에어컨 10평형", price: 570000, pipeType: "wall", ord: 17 },
+    { id: "lg_wall_ac_SQ11GK1WES", brand: "lg", cat: "wall_ac", tag: "", pyeong: "11", code: "SQ11GK1WES", name: "엘지 벽걸이 에어컨 11평형", price: 1050000, pipeType: "wall", ord: 18 },
+    { id: "samsung_wall_ac_AR60F11D11WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "11", code: "AR60F11D11WS", name: "삼성 벽걸이 에어컨 11평형", price: 850000, pipeType: "wall", ord: 19 },
+    { id: "carrier_wall_ac_DARC0101CAWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "11", code: "DARC-0101CAWSD", name: "캐리어 벽걸이 에어컨 11평형", price: 640000, pipeType: "wall", ord: 20 },
+    { id: "lg_wall_ac_SQ13GK1WAS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "13", code: "SQ13GK1WAS", name: "엘지 벽걸이 에어컨 13평형", price: 1100000, pipeType: "wall", ord: 21 },
+    { id: "samsung_wall_ac_AR60F13D12WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "13", code: "AR60F13D12WS", name: "삼성 벽걸이 에어컨 13평형", price: 970000, pipeType: "wall", ord: 22 },
+    { id: "carrier_wall_ac_DARB0132GDWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "13", code: "DARB-0132GDWSD", name: "캐리어 벽걸이 에어컨 13평형", price: 775000, pipeType: "wall", ord: 23 },
+    { id: "samsung_wall_ac_AR60F15D12WS", brand: "samsung", cat: "wall_ac", tag: "", pyeong: "15", code: "AR60F15D12WS", name: "삼성 벽걸이 에어컨 15평형", price: 1030000, pipeType: "wall", ord: 24 },
+    { id: "lg_wall_ac_SQ16EK1WAS", brand: "lg", cat: "wall_ac", tag: "", pyeong: "16", code: "SQ16EK1WAS", name: "엘지 벽걸이 에어컨 16평형", price: 1240000, pipeType: "wall", ord: 25 },
+    { id: "carrier_wall_ac_DARB0162GDWSD", brand: "carrier", cat: "wall_ac", tag: "", pyeong: "16", code: "DARB-0162GDWSD", name: "캐리어 벽걸이 에어컨 16평형", price: 940000, pipeType: "wall", ord: 26 },
+
+    // 벽걸이 냉난방기 (벽걸이 - 냉난방) · 마진 +80,000원
+    { id: "lg_wall_hc_SW07GJ1WAS", brand: "lg", cat: "wall_hc", tag: "", pyeong: "7", code: "SW07GJ1WAS", name: "엘지 벽걸이 냉난방기 7평형", price: 960000, pipeType: "wall", ord: 27 },
+    { id: "samsung_wall_hc_AR60F07C14WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "7", code: "AR60F07C14WS", name: "삼성 벽걸이 냉난방기 7평형", price: 880000, pipeType: "wall", ord: 28 },
+    { id: "carrier_wall_hc_DARP0071GAWSD", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "7", code: "DARP-0071GAWSD", name: "캐리어 벽걸이 냉난방기 7평형", price: 690000, pipeType: "wall", ord: 29 },
+    { id: "lg_wall_hc_SW07GK1WES", brand: "lg", cat: "wall_hc", tag: "", pyeong: "7", code: "SW07GK1WES", name: "엘지 벽걸이 냉난방기 7평형", price: 1130000, pipeType: "wall", ord: 30 },
+    { id: "samsung_wall_hc_AR60F07C12WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "7", code: "AR60F07C12WS", name: "삼성 벽걸이 냉난방기 7평형", price: 920000, pipeType: "wall", ord: 31 },
+    { id: "carrier_wall_hc_CSVQ076B", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "7", code: "CSV-Q076B", name: "캐리어 벽걸이 냉난방기 7평형", price: 700000, pipeType: "wall", ord: 32 },
+    { id: "samsung_wall_hc_AR60F07C11WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "7", code: "AR60F07C11WS", name: "삼성 벽걸이 냉난방기 7평형", price: 1180000, pipeType: "wall", ord: 33 },
+    { id: "carrier_wall_hc_CSVQ077A", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "7", code: "CSV-Q077A", name: "캐리어 벽걸이 냉난방기 7평형", price: 800000, pipeType: "wall", ord: 34 },
+    { id: "lg_wall_hc_SW09GK1WAS", brand: "lg", cat: "wall_hc", tag: "", pyeong: "9", code: "SW09GK1WAS", name: "엘지 벽걸이 냉난방기 9평형", price: 1070000, pipeType: "wall", ord: 35 },
+    { id: "samsung_wall_hc_AR60F09C13WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "9", code: "AR60F09C13WS", name: "삼성 벽걸이 냉난방기 9평형", price: 1000000, pipeType: "wall", ord: 36 },
+    { id: "carrier_wall_hc_DARP0091GAWSD", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "9", code: "DARP-0091GAWSD", name: "캐리어 벽걸이 냉난방기 9평형", price: 760000, pipeType: "wall", ord: 37 },
+    { id: "lg_wall_hc_SW09FS1EES", brand: "lg", cat: "wall_hc", tag: "", pyeong: "9", code: "SW09FS1EES", name: "엘지 벽걸이 냉난방기 9평형", price: 1280000, pipeType: "wall", ord: 38 },
+    { id: "carrier_wall_hc_CSVQ096B", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "9", code: "CSV-Q096B", name: "캐리어 벽걸이 냉난방기 9평형", price: 760000, pipeType: "wall", ord: 39 },
+    { id: "carrier_wall_hc_CSVQ097A", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "9", code: "CSV-Q097A", name: "캐리어 벽걸이 냉난방기 9평형", price: 895000, pipeType: "wall", ord: 40 },
+    { id: "lg_wall_hc_SW11GK1WAS", brand: "lg", cat: "wall_hc", tag: "", pyeong: "11", code: "SW11GK1WAS", name: "엘지 벽걸이 냉난방기 11평형", price: 1170000, pipeType: "wall", ord: 41 },
+    { id: "samsung_wall_hc_AR60F11C13WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "11", code: "AR60F11C13WS", name: "삼성 벽걸이 냉난방기 11평형", price: 1100000, pipeType: "wall", ord: 42 },
+    { id: "carrier_wall_hc_DARP0121GAWSD", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "11", code: "DARP-0121GAWSD", name: "캐리어 벽걸이 냉난방기 11평형", price: 875000, pipeType: "wall", ord: 43 },
+    { id: "carrier_wall_hc_CSVQ116B", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "11", code: "CSV-Q116B", name: "캐리어 벽걸이 냉난방기 11평형", price: 895000, pipeType: "wall", ord: 44 },
+    { id: "carrier_wall_hc_CSVQ117A", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "11", code: "CSV-Q117A", name: "캐리어 벽걸이 냉난방기 11평형", price: 945000, pipeType: "wall", ord: 45 },
+    { id: "lg_wall_hc_SW13GK1WAS", brand: "lg", cat: "wall_hc", tag: "", pyeong: "13", code: "SW13GK1WAS", name: "엘지 벽걸이 냉난방기 13평형", price: 1250000, pipeType: "wall", ord: 46 },
+    { id: "samsung_wall_hc_AR60F13C13WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "13", code: "AR60F13C13WS", name: "삼성 벽걸이 냉난방기 13평형", price: 1160000, pipeType: "wall", ord: 47 },
+    { id: "carrier_wall_hc_DARP0141GAWSD", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "13", code: "DARP-0141GAWSD", name: "캐리어 벽걸이 냉난방기 13평형", price: 1035000, pipeType: "wall", ord: 48 },
+    { id: "carrier_wall_hc_CSVQ136B", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "13", code: "CSV-Q136B", name: "캐리어 벽걸이 냉난방기 13평형", price: 1030000, pipeType: "wall", ord: 49 },
+    { id: "lg_wall_hc_SW16FK1WBS", brand: "lg", cat: "wall_hc", tag: "", pyeong: "16", code: "SW16FK1WBS", name: "엘지 벽걸이 냉난방기 16평형", price: 1450000, pipeType: "wall", ord: 50 },
+    { id: "samsung_wall_hc_AR60F16C14WS", brand: "samsung", cat: "wall_hc", tag: "", pyeong: "16", code: "AR60F16C14WS", name: "삼성 벽걸이 냉난방기 16평형", price: 1330000, pipeType: "wall", ord: 51 },
+    { id: "carrier_wall_hc_DARP0161GAWSD", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "16", code: "DARP-0161GAWSD", name: "캐리어 벽걸이 냉난방기 16평형", price: 1180000, pipeType: "wall", ord: 52 },
+    { id: "carrier_wall_hc_CSVQ166B", brand: "carrier", cat: "wall_hc", tag: "", pyeong: "16", code: "CSV-Q166B", name: "캐리어 벽걸이 냉난방기 16평형", price: 1180000, pipeType: "wall", ord: 53 },
+
+    // 가정용 스탠드 에어컨 (가정용 - 냉방 - 스탠드) · 마진 +150,000원
+    { id: "lg_home_stand_FQ18GW1HR1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GW1HR1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1410000, pipeType: "stand", ord: 54 },
+    { id: "samsung_home_stand_AF60F17D11WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF60F17D11WS", name: "삼성 가정용 스탠드 에어컨 17평형", price: 1250000, pipeType: "stand", ord: 55 },
+    { id: "carrier_home_stand_DASB0163XAWMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "16", code: "DASB-0163XAWMD", name: "캐리어 가정용 스탠드 에어컨 16평형", price: 1120000, pipeType: "stand", ord: 56 },
+    { id: "lg_home_stand_FQ20GW2HA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "20", code: "FQ20GW2HA1", name: "엘지 가정용 스탠드 에어컨 20평형", price: 1810000, pipeType: "stand", ord: 57 },
+    { id: "samsung_home_stand_AF60F19D11WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF60F19D11WS", name: "삼성 가정용 스탠드 에어컨 19평형", price: 1400000, pipeType: "stand", ord: 58 },
+    { id: "carrier_home_stand_EASB0161RHAMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "16", code: "EASB-0161RHAMD", name: "캐리어 가정용 스탠드 에어컨 16평형", price: 1680000, pipeType: "stand", ord: 59 },
+    { id: "lg_home_stand_FQ18GC1EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GC1EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1490000, pipeType: "stand", ord: 60 },
+    { id: "samsung_home_stand_AF70F17D11WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF70F17D11WS", name: "삼성 가정용 스탠드 에어컨 17평형", price: 1560000, pipeType: "stand", ord: 61 },
+    { id: "carrier_home_stand_DASB0181XAWMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "18", code: "DASB-0181XAWMD", name: "캐리어 가정용 스탠드 에어컨 18평형", price: 1280000, pipeType: "stand", ord: 62 },
+    { id: "lg_home_stand_FQ18GC2EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GC2EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1610000, pipeType: "stand", ord: 63 },
+    { id: "samsung_home_stand_AF70F19D11WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF70F19D11WS", name: "삼성 가정용 스탠드 에어컨 19평형", price: 1740000, pipeType: "stand", ord: 64 },
+    { id: "carrier_home_stand_EASB0181RHAMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "18", code: "EASB-0181RHAMD", name: "캐리어 가정용 스탠드 에어컨 18평형", price: 1780000, pipeType: "stand", ord: 65 },
+    { id: "lg_home_stand_FQ18GC3EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GC3EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1690000, pipeType: "stand", ord: 66 },
+    { id: "samsung_home_stand_AF90H17D24GS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF90H17D24GS", name: "삼성 가정용 스탠드 에어컨 17평형", price: 2370000, pipeType: "stand", ord: 67 },
+    { id: "carrier_home_stand_DASB0231XAWMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "23", code: "DASB-0231XAWMD", name: "캐리어 가정용 스탠드 에어컨 23평형", price: 1400000, pipeType: "stand", ord: 68 },
+    { id: "lg_home_stand_FQ18GC4EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GC4EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1780000, pipeType: "stand", ord: 69 },
+    { id: "samsung_home_stand_AF90H19D24GS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF90H19D24GS", name: "삼성 가정용 스탠드 에어컨 19평형", price: 2520000, pipeType: "stand", ord: 70 },
+    { id: "carrier_home_stand_EASB0231EAAMD", brand: "carrier", cat: "home_stand", tag: "", pyeong: "23", code: "EASB-0231EAAMD", name: "캐리어 가정용 스탠드 에어컨 23평형", price: 1700000, pipeType: "stand", ord: 71 },
+    { id: "lg_home_stand_FQ20GC2EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "20", code: "FQ20GC2EA1", name: "엘지 가정용 스탠드 에어컨 20평형", price: 1880000, pipeType: "stand", ord: 72 },
+    { id: "samsung_home_stand_AF90H17D27SS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF90H17D27SS", name: "삼성 가정용 스탠드 에어컨 17평형", price: 2560000, pipeType: "stand", ord: 73 },
+    { id: "lg_home_stand_FQ18GU1EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GU1EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1720000, pipeType: "stand", ord: 74 },
+    { id: "samsung_home_stand_AF90H19D27SS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF90H19D27SS", name: "삼성 가정용 스탠드 에어컨 19평형", price: 2790000, pipeType: "stand", ord: 75 },
+    { id: "lg_home_stand_FQ18GU2EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GU2EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 1890000, pipeType: "stand", ord: 76 },
+    { id: "samsung_home_stand_AF90H17D35ES", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF90H17D35ES", name: "삼성 가정용 스탠드 에어컨 17평형", price: 2560000, pipeType: "stand", ord: 77 },
+    { id: "lg_home_stand_FQ22GU2EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "22", code: "FQ22GU2EA1", name: "엘지 가정용 스탠드 에어컨 22평형", price: 2280000, pipeType: "stand", ord: 78 },
+    { id: "samsung_home_stand_AF90H19D35ES", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF90H19D35ES", name: "삼성 가정용 스탠드 에어컨 19평형", price: 2630000, pipeType: "stand", ord: 79 },
+    { id: "lg_home_stand_FQ18GV3EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GV3EA1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 2350000, pipeType: "stand", ord: 80 },
+    { id: "samsung_home_stand_AF90H17D38WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "17", code: "AF90H17D38WS", name: "삼성 가정용 스탠드 에어컨 17평형", price: 2760000, pipeType: "stand", ord: 81 },
+    { id: "lg_home_stand_FQ18GV3EE1", brand: "lg", cat: "home_stand", tag: "", pyeong: "18", code: "FQ18GV3EE1", name: "엘지 가정용 스탠드 에어컨 18평형", price: 2660000, pipeType: "stand", ord: 82 },
+    { id: "samsung_home_stand_AF90H19D38WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "19", code: "AF90H19D38WS", name: "삼성 가정용 스탠드 에어컨 19평형", price: 2960000, pipeType: "stand", ord: 83 },
+    { id: "lg_home_stand_FQ22GV3EA1", brand: "lg", cat: "home_stand", tag: "", pyeong: "22", code: "FQ22GV3EA1", name: "엘지 가정용 스탠드 에어컨 22평형", price: 2750000, pipeType: "stand", ord: 84 },
+    { id: "samsung_home_stand_AF90H22D35WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "22", code: "AF90H22D35WS", name: "삼성 가정용 스탠드 에어컨 22평형", price: 3200000, pipeType: "stand", ord: 85 },
+    { id: "samsung_home_stand_AF90H25D36WS", brand: "samsung", cat: "home_stand", tag: "", pyeong: "25", code: "AF90H25D36WS", name: "삼성 가정용 스탠드 에어컨 25평형", price: 4370000, pipeType: "stand", ord: 86 },
+
+    // 가정용 투인원 에어컨 (가정용 - 냉방 - 2 IN 1) · 마진 +150,000원
+    { id: "lg_home_2in1_FQ18GW1HR2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GW1HR2", name: "엘지 가정용 투인원 에어컨 18평형", price: 1630000, pipeType: "multi", ord: 87 },
+    { id: "samsung_home_2in1_AF60F17D11WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF60F17D11WRS", name: "삼성 가정용 투인원 에어컨 17평형", price: 1430000, pipeType: "multi", ord: 88 },
+    { id: "carrier_home_2in1_DASB0163XAWMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "16", code: "DASB-0163XAWMDG", name: "캐리어 가정용 투인원 에어컨 16평형", price: 1260000, pipeType: "multi", ord: 89 },
+    { id: "lg_home_2in1_FQ20GW2HA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "20", code: "FQ20GW2HA2", name: "엘지 가정용 투인원 에어컨 20평형", price: 2030000, pipeType: "multi", ord: 90 },
+    { id: "samsung_home_2in1_AF60F19D11WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF60F19D11WRS", name: "삼성 가정용 투인원 에어컨 19평형", price: 1580000, pipeType: "multi", ord: 91 },
+    { id: "carrier_home_2in1_EASB0161RHAMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "16", code: "EASB-0161RHAMDG", name: "캐리어 가정용 투인원 에어컨 16평형", price: 1860000, pipeType: "multi", ord: 92 },
+    { id: "lg_home_2in1_FQ18GC1EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GC1EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 1710000, pipeType: "multi", ord: 93 },
+    { id: "samsung_home_2in1_AF70F17D11WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF70F17D11WRS", name: "삼성 가정용 투인원 에어컨 17평형", price: 1740000, pipeType: "multi", ord: 94 },
+    { id: "carrier_home_2in1_DASB0181XAWMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "18", code: "DASB-0181XAWMDG", name: "캐리어 가정용 투인원 에어컨 18평형", price: 1420000, pipeType: "multi", ord: 95 },
+    { id: "lg_home_2in1_FQ18GC2EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GC2EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 1830000, pipeType: "multi", ord: 96 },
+    { id: "samsung_home_2in1_AF70F19D11WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF70F19D11WRS", name: "삼성 가정용 투인원 에어컨 19평형", price: 1920000, pipeType: "multi", ord: 97 },
+    { id: "carrier_home_2in1_EASB0181RHAMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "18", code: "EASB-0181RHAMDG", name: "캐리어 가정용 투인원 에어컨 18평형", price: 1960000, pipeType: "multi", ord: 98 },
+    { id: "lg_home_2in1_FQ18GC3EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GC3EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 1910000, pipeType: "multi", ord: 99 },
+    { id: "samsung_home_2in1_AF90H17D24GRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF90H17D24GRS", name: "삼성 가정용 투인원 에어컨 17평형", price: 2640000, pipeType: "multi", ord: 100 },
+    { id: "carrier_home_2in1_DASB0231XAWMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "23", code: "DASB-0231XAWMDG", name: "캐리어 가정용 투인원 에어컨 23평형", price: 1540000, pipeType: "multi", ord: 101 },
+    { id: "lg_home_2in1_FQ18GC4EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GC4EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 2000000, pipeType: "multi", ord: 102 },
+    { id: "samsung_home_2in1_AF90H19D24GRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF90H19D24GRS", name: "삼성 가정용 투인원 에어컨 19평형", price: 2790000, pipeType: "multi", ord: 103 },
+    { id: "carrier_home_2in1_EASB0231EAAMDG", brand: "carrier", cat: "home_2in1", tag: "", pyeong: "23", code: "EASB-0231EAAMDG", name: "캐리어 가정용 투인원 에어컨 23평형", price: 1830000, pipeType: "multi", ord: 104 },
+    { id: "lg_home_2in1_FQ20GC2EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "20", code: "FQ20GC2EA2", name: "엘지 가정용 투인원 에어컨 20평형", price: 2100000, pipeType: "multi", ord: 105 },
+    { id: "samsung_home_2in1_AF90H17D27SRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF90H17D27SRS", name: "삼성 가정용 투인원 에어컨 17평형", price: 2830000, pipeType: "multi", ord: 106 },
+    { id: "lg_home_2in1_FQ18GU1EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GU1EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 1940000, pipeType: "multi", ord: 107 },
+    { id: "samsung_home_2in1_AF90H19D27SRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF90H19D27SRS", name: "삼성 가정용 투인원 에어컨 19평형", price: 3060000, pipeType: "multi", ord: 108 },
+    { id: "lg_home_2in1_FQ18GU2EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GU2EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 2110000, pipeType: "multi", ord: 109 },
+    { id: "samsung_home_2in1_AF90H17D35ERS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF90H17D35ERS", name: "삼성 가정용 투인원 에어컨 17평형", price: 2830000, pipeType: "multi", ord: 110 },
+    { id: "lg_home_2in1_FQ22GU2EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "22", code: "FQ22GU2EA2", name: "엘지 가정용 투인원 에어컨 22평형", price: 2500000, pipeType: "multi", ord: 111 },
+    { id: "samsung_home_2in1_AF90H19D35ERS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF90H19D35ERS", name: "삼성 가정용 투인원 에어컨 19평형", price: 2900000, pipeType: "multi", ord: 112 },
+    { id: "lg_home_2in1_FQ18GV3EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GV3EA2", name: "엘지 가정용 투인원 에어컨 18평형", price: 2570000, pipeType: "multi", ord: 113 },
+    { id: "samsung_home_2in1_AF90H17D38WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "17", code: "AF90H17D38WRS", name: "삼성 가정용 투인원 에어컨 17평형", price: 3030000, pipeType: "multi", ord: 114 },
+    { id: "lg_home_2in1_FQ18GV3EE2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "18", code: "FQ18GV3EE2", name: "엘지 가정용 투인원 에어컨 18평형", price: 2910000, pipeType: "multi", ord: 115 },
+    { id: "samsung_home_2in1_AF90H19D38WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "19", code: "AF90H19D38WRS", name: "삼성 가정용 투인원 에어컨 19평형", price: 3230000, pipeType: "multi", ord: 116 },
+    { id: "lg_home_2in1_FQ22GV3EA2", brand: "lg", cat: "home_2in1", tag: "", pyeong: "22", code: "FQ22GV3EA2", name: "엘지 가정용 투인원 에어컨 22평형", price: 2970000, pipeType: "multi", ord: 117 },
+    { id: "samsung_home_2in1_AF90H22D35WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "22", code: "AF90H22D35WRS", name: "삼성 가정용 투인원 에어컨 22평형", price: 3460000, pipeType: "multi", ord: 118 },
+    { id: "samsung_home_2in1_AF90H25D36WRS", brand: "samsung", cat: "home_2in1", tag: "", pyeong: "25", code: "AF90H25D36WRS", name: "삼성 가정용 투인원 에어컨 25평형", price: 4800000, pipeType: "multi", ord: 119 },
+
+    // 가정용 냉난방 스탠드 (가정용 - 냉난방 - 스탠드) · 마진 +200,000원
+    { id: "lg_home_stand_hc_FW16FC1EA1", brand: "lg", cat: "home_stand_hc", tag: "", pyeong: "16", code: "FW16FC1EA1", name: "엘지 가정용 냉난방 스탠드 16평형", price: 2140000, pipeType: "stand", ord: 120 },
+    { id: "carrier_home_stand_hc_DSQC163XAWWSD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "16", code: "DSQC163XAWWSD", name: "캐리어 가정용 냉난방 스탠드 16평형", price: 1370000, pipeType: "stand", ord: 121 },
+    { id: "lg_home_stand_hc_FW16FC1EA2", brand: "lg", cat: "home_stand_hc", tag: "", pyeong: "16", code: "FW16FC1EA2", name: "엘지 가정용 냉난방 스탠드 16평형", price: 2550000, pipeType: "stand", ord: 122 },
+    { id: "carrier_home_stand_hc_DSQD183XAWWSD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "18", code: "DSQD183XAWWSD", name: "캐리어 가정용 냉난방 스탠드 18평형", price: 1480000, pipeType: "stand", ord: 123 },
+    { id: "lg_home_stand_hc_FW18EV3EA1", brand: "lg", cat: "home_stand_hc", tag: "", pyeong: "18", code: "FW18EV3EA1", name: "엘지 가정용 냉난방 스탠드 18평형", price: 2700000, pipeType: "stand", ord: 124 },
+    { id: "carrier_home_stand_hc_DSQD233XAWWSD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "23", code: "DSQD233XAWWSD", name: "캐리어 가정용 냉난방 스탠드 23평형", price: 1630000, pipeType: "stand", ord: 125 },
+    { id: "lg_home_stand_hc_FW20HDNBM1", brand: "lg", cat: "home_stand_hc", tag: "", pyeong: "20", code: "FW20HDNBM1", name: "엘지 가정용 냉난방 스탠드 20평형", price: 3140000, pipeType: "stand", ord: 126 },
+    { id: "carrier_home_stand_hc_AASQ0161RAASD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "16", code: "AASQ-0161RAASD", name: "캐리어 가정용 냉난방 스탠드 16평형", price: 1370000, pipeType: "stand", ord: 127 },
+    { id: "lg_home_stand_hc_FW20HDNBM2", brand: "lg", cat: "home_stand_hc", tag: "", pyeong: "20", code: "FW20HDNBM2", name: "엘지 가정용 냉난방 스탠드 20평형", price: 3390000, pipeType: "stand", ord: 128 },
+    { id: "carrier_home_stand_hc_AASQ0181RAASD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "18", code: "AASQ-0181RAASD", name: "캐리어 가정용 냉난방 스탠드 18평형", price: 1480000, pipeType: "stand", ord: 129 },
+    { id: "carrier_home_stand_hc_AASQ0231RAASD", brand: "carrier", cat: "home_stand_hc", tag: "", pyeong: "23", code: "AASQ-0231RAASD", name: "캐리어 가정용 냉난방 스탠드 23평형", price: 1630000, pipeType: "stand", ord: 130 },
+
+    // 산업용 스탠드 에어컨 (스탠드 - 냉방) · 마진 +150,000원
+    { id: "carrier_ind_stand_DAMC0653DAWSD", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "16", code: "DAMC-0653DAWSD", name: "캐리어 산업용 스탠드 에어컨 16평형", price: 1050000, pipeType: "comm", ord: 131 },
+    { id: "carrier_ind_stand_DAMC0723DAWSD", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "18", code: "DAMC-0723DAWSD", name: "캐리어 산업용 스탠드 에어컨 18평형", price: 1100000, pipeType: "comm", ord: 132 },
+    { id: "lg_ind_stand_PQ0900T2SF", brand: "lg", cat: "ind_stand", tag: "", pyeong: "23", code: "PQ0900T2SF", name: "엘지 산업용 스탠드 에어컨 23평형", price: 1390000, pipeType: "comm", ord: 133 },
+    { id: "samsung_ind_stand_AP083CSPDBC1S", brand: "samsung", cat: "ind_stand", tag: "", pyeong: "23", code: "AP083CSPDBC1S", name: "삼성 산업용 스탠드 에어컨 23평형", price: 1300000, pipeType: "comm", ord: 134 },
+    { id: "carrier_ind_stand_DAMC0853DAWSD", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "23", code: "DAMC-0853DAWSD", name: "캐리어 산업용 스탠드 에어컨 23평형", price: 1145000, pipeType: "comm", ord: 135 },
+    { id: "lg_ind_stand_PQ1100T2FR", brand: "lg", cat: "ind_stand", tag: "", pyeong: "30", code: "PQ1100T2FR", name: "엘지 산업용 스탠드 에어컨 30평형", price: 1700000, pipeType: "comm", ord: 136 },
+    { id: "samsung_ind_stand_AP110CSPDBC1S", brand: "samsung", cat: "ind_stand", tag: "", pyeong: "30", code: "AP110CSPDBC1S", name: "삼성 산업용 스탠드 에어컨 30평형", price: 1620000, pipeType: "comm", ord: 137 },
+    { id: "carrier_ind_stand_DAMC1101EAWSD", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "30", code: "DAMC-1101EAWSD", name: "캐리어 산업용 스탠드 에어컨 30평형", price: 1450000, pipeType: "comm", ord: 138 },
+    { id: "lg_ind_stand_PQ1450T2FR", brand: "lg", cat: "ind_stand", tag: "", pyeong: "40", code: "PQ1450T2FR", name: "엘지 산업용 스탠드 에어컨 40평형", price: 2140000, pipeType: "comm", ord: 139 },
+    { id: "samsung_ind_stand_AP145CSPDHC1S", brand: "samsung", cat: "ind_stand", tag: "", pyeong: "40", code: "AP145CSPDHC1S", name: "삼성 산업용 스탠드 에어컨 40평형", price: 2070000, pipeType: "comm", ord: 140 },
+    { id: "carrier_ind_stand_DAMC1451EAWSX", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "40", code: "DAMC-1451EAWSX", name: "캐리어 산업용 스탠드 에어컨 40평형", price: 1680000, pipeType: "comm", ord: 141 },
+    { id: "lg_ind_stand_PQ2300F9SF", brand: "lg", cat: "ind_stand", tag: "", pyeong: "60", code: "PQ2300F9SF", name: "엘지 산업용 스탠드 에어컨 60평형", price: 4240000, pipeType: "comm", ord: 142 },
+    { id: "carrier_ind_stand_DLCF2301LAWWSX", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "60", code: "DLCF2301LAWWSX", name: "캐리어 산업용 스탠드 에어컨 60평형", price: 3350000, pipeType: "comm", ord: 143 },
+    { id: "lg_ind_stand_PQ2900F9SF", brand: "lg", cat: "ind_stand", tag: "", pyeong: "80", code: "PQ2900F9SF", name: "엘지 산업용 스탠드 에어컨 80평형", price: 4880000, pipeType: "comm", ord: 144 },
+    { id: "carrier_ind_stand_DLCF2901LAWWSX", brand: "carrier", cat: "ind_stand", tag: "", pyeong: "80", code: "DLCF2901LAWWSX", name: "캐리어 산업용 스탠드 에어컨 80평형", price: 3950000, pipeType: "comm", ord: 145 },
+    { id: "lg_ind_stand_PQ4500N9SF", brand: "lg", cat: "ind_stand", tag: "", pyeong: "120", code: "PQ4500N9SF", name: "엘지 산업용 스탠드 에어컨 120평형", price: 8080000, pipeType: "comm", ord: 146 },
+    { id: "lg_ind_stand_PQ5800N9SF", brand: "lg", cat: "ind_stand", tag: "", pyeong: "160", code: "PQ5800N9SF", name: "엘지 산업용 스탠드 에어컨 160평형", price: 9070000, pipeType: "comm", ord: 147 },
+
+    // 산업용 스탠드 냉난방기 (스탠드 - 냉난방 / 스탠드 - 냉난방 - 1등급) · 마진 +200,000원
+    { id: "lg_ind_stand_hc_PW0521R2L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "13", code: "PW0521R2L", name: "엘지 산업용 스탠드 냉난방기 13평형", price: 1440000, pipeType: "comm", ord: 148 },
+    { id: "samsung_ind_stand_hc_AP052BAPPBH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "13", code: "AP052BAPPBH2S", name: "삼성 산업용 스탠드 냉난방기 13평형", price: 1370000, pipeType: "comm", ord: 149 },
+    { id: "lg_ind_stand_hc_PW0601R2L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "15", code: "PW0601R2L", name: "엘지 산업용 스탠드 냉난방기 15평형", price: 1470000, pipeType: "comm", ord: 150 },
+    { id: "samsung_ind_stand_hc_AP060BAPPBH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "15", code: "AP060BAPPBH2S", name: "삼성 산업용 스탠드 냉난방기 15평형", price: 1380000, pipeType: "comm", ord: 151 },
+    { id: "carrier_ind_stand_hc_DAMQ0653DAWSD", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "16", code: "DAMQ-0653DAWSD", name: "캐리어 산업용 스탠드 냉난방기 16평형", price: 1260000, pipeType: "comm", ord: 152 },
+    { id: "lg_ind_stand_hc_PW0721R2L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "18", code: "PW0721R2L", name: "엘지 산업용 스탠드 냉난방기 18평형", price: 1550000, pipeType: "comm", ord: 153 },
+    { id: "samsung_ind_stand_hc_AP072BAPPBH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "18", code: "AP072BAPPBH2S", name: "삼성 산업용 스탠드 냉난방기 18평형", price: 1480000, pipeType: "comm", ord: 154 },
+    { id: "carrier_ind_stand_hc_DAMQ0723DAWSD", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "18", code: "DAMQ-0723DAWSD", name: "캐리어 산업용 스탠드 냉난방기 18평형", price: 1300000, pipeType: "comm", ord: 155 },
+    { id: "lg_ind_stand_hc_PW0721D2M", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "18", code: "PW0721D2M", name: "엘지 산업용 스탠드 냉난방기 18평형", price: 1350000, pipeType: "comm", ord: 156 },
+    { id: "lg_ind_stand_hc_PW0831R2L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "23", code: "PW0831R2L", name: "엘지 산업용 스탠드 냉난방기 23평형", price: 1620000, pipeType: "comm", ord: 157 },
+    { id: "samsung_ind_stand_hc_AP083BAPPBH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "23", code: "AP083BAPPBH2S", name: "삼성 산업용 스탠드 냉난방기 23평형", price: 1540000, pipeType: "comm", ord: 158 },
+    { id: "carrier_ind_stand_hc_DAMQ0853DAWSD", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "23", code: "DAMQ-0853DAWSD", name: "캐리어 산업용 스탠드 냉난방기 23평형", price: 1380000, pipeType: "comm", ord: 159 },
+    { id: "samsung_ind_stand_hc_AP083BSPPBH6SY", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "25", code: "AP083BSPPBH6SY", name: "삼성 산업용 스탠드 냉난방기 25평형", price: 1730000, pipeType: "comm", ord: 160 },
+    { id: "carrier_ind_stand_hc_DAMQ0902LAWSD", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "25", code: "DAMQ-0902LAWSD", name: "캐리어 산업용 스탠드 냉난방기 25평형", price: 1660000, pipeType: "comm", ord: 161 },
+    { id: "lg_ind_stand_hc_PW1101T29L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "PW1101T2(9)L", name: "엘지 산업용 스탠드 냉난방기 30평형", price: 2040000, pipeType: "comm", ord: 162 },
+    { id: "samsung_ind_stand_hc_AP110BAPPBHH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "AP110BAPPB(H)H2S", name: "삼성 산업용 스탠드 냉난방기 30평형", price: 1930000, pipeType: "comm", ord: 163 },
+    { id: "carrier_ind_stand_hc_DAMQ1101EAWSD", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "DAMQ-1101EAWSD", name: "캐리어 산업용 스탠드 냉난방기 30평형", price: 1710000, pipeType: "comm", ord: 164 },
+    { id: "samsung_ind_stand_hc_AP110BSPPBHH6SY", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "AP110BSPPB(H)H6SY", name: "삼성 산업용 스탠드 냉난방기 30평형", price: 2150000, pipeType: "comm", ord: 165 },
+    { id: "carrier_ind_stand_hc_DAMQ1101EAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "DAMQ-1101EAWSX", name: "캐리어 산업용 스탠드 냉난방기 30평형", price: 1710000, pipeType: "comm", ord: 166 },
+    { id: "carrier_ind_stand_hc_DAMQ1102KAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "30", code: "DAMQ-1102KAWSX", name: "캐리어 산업용 스탠드 냉난방기 30평형", price: 1830000, pipeType: "comm", ord: 167 },
+    { id: "lg_ind_stand_hc_PW1301T29L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "36", code: "PW1301T2(9)L", name: "엘지 산업용 스탠드 냉난방기 36평형", price: 2200000, pipeType: "comm", ord: 168 },
+    { id: "samsung_ind_stand_hc_AP130BAPPBHH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "36", code: "AP130BAPPB(H)H2S", name: "삼성 산업용 스탠드 냉난방기 36평형", price: 2110000, pipeType: "comm", ord: 169 },
+    { id: "lg_ind_stand_hc_PW1301D2M", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "36", code: "PW1301D2M", name: "엘지 산업용 스탠드 냉난방기 36평형", price: 1850000, pipeType: "comm", ord: 170 },
+    { id: "lg_ind_stand_hc_PW1451T9L", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "PW1451T9L", name: "엘지 산업용 스탠드 냉난방기 40평형", price: 2260000, pipeType: "comm", ord: 171 },
+    { id: "samsung_ind_stand_hc_AP145BAPPHH2S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "AP145BAPPHH2S", name: "삼성 산업용 스탠드 냉난방기 40평형", price: 2070000, pipeType: "comm", ord: 172 },
+    { id: "carrier_ind_stand_hc_DAMQ1451EAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "DAMQ-1451EAWSX", name: "캐리어 산업용 스탠드 냉난방기 40평형", price: 1790000, pipeType: "comm", ord: 173 },
+    { id: "lg_ind_stand_hc_PW1451D9M", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "PW1451D9M", name: "엘지 산업용 스탠드 냉난방기 40평형", price: 1940000, pipeType: "comm", ord: 174 },
+    { id: "samsung_ind_stand_hc_AP145BSPPHH6SY", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "AP145BSPPHH6SY", name: "삼성 산업용 스탠드 냉난방기 40평형", price: 2550000, pipeType: "comm", ord: 175 },
+    { id: "carrier_ind_stand_hc_DAMQ1452KAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "40", code: "DAMQ-1452KAWSX", name: "캐리어 산업용 스탠드 냉난방기 40평형", price: 1970000, pipeType: "comm", ord: 176 },
+    { id: "lg_ind_stand_hc_PW2300F9SF", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "60", code: "PW2300F9SF", name: "엘지 산업용 스탠드 냉난방기 60평형", price: 4690000, pipeType: "comm", ord: 177 },
+    { id: "samsung_ind_stand_hc_AP230DAPDHH1S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "60", code: "AP230DAPDHH1S", name: "삼성 산업용 스탠드 냉난방기 60평형", price: 4380000, pipeType: "comm", ord: 178 },
+    { id: "carrier_ind_stand_hc_DALQ2302LAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "60", code: "DALQ-2302LAWSX", name: "캐리어 산업용 스탠드 냉난방기 60평형", price: 4250000, pipeType: "comm", ord: 179 },
+    { id: "lg_ind_stand_hc_PW2900F9SF", brand: "lg", cat: "ind_stand_hc", tag: "", pyeong: "80", code: "PW2900F9SF", name: "엘지 산업용 스탠드 냉난방기 80평형", price: 5050000, pipeType: "comm", ord: 180 },
+    { id: "samsung_ind_stand_hc_AP290DAPDHH1S", brand: "samsung", cat: "ind_stand_hc", tag: "", pyeong: "80", code: "AP290DAPDHH1S", name: "삼성 산업용 스탠드 냉난방기 80평형", price: 4830000, pipeType: "comm", ord: 181 },
+    { id: "carrier_ind_stand_hc_DALQ2902LAWSX", brand: "carrier", cat: "ind_stand_hc", tag: "", pyeong: "80", code: "DALQ-2902LAWSX", name: "캐리어 산업용 스탠드 냉난방기 80평형", price: 4580000, pipeType: "comm", ord: 182 },
+    { id: "lg_ind_stand_hc_PW052PT2SR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "13", code: "PW052PT2SR", name: "엘지 산업용 스탠드 냉난방기 13평형", price: 2490000, pipeType: "comm", ord: 183 },
+    { id: "samsung_ind_stand_hc_AP052CSPFBH1PP", brand: "samsung", cat: "ind_stand_hc", tag: "1등급", pyeong: "13", code: "AP052CSPFBH1PP", name: "삼성 산업용 스탠드 냉난방기 13평형", price: 2300000, pipeType: "comm", ord: 184 },
+    { id: "lg_ind_stand_hc_PW060PT2SR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "15", code: "PW060PT2SR", name: "엘지 산업용 스탠드 냉난방기 15평형", price: 2750000, pipeType: "comm", ord: 185 },
+    { id: "samsung_ind_stand_hc_AP060CSPFBH1PP", brand: "samsung", cat: "ind_stand_hc", tag: "1등급", pyeong: "15", code: "AP060CSPFBH1PP", name: "삼성 산업용 스탠드 냉난방기 15평형", price: 2580000, pipeType: "comm", ord: 186 },
+    { id: "lg_ind_stand_hc_PW072PT2SR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "18", code: "PW072PT2SR", name: "엘지 산업용 스탠드 냉난방기 18평형", price: 2920000, pipeType: "comm", ord: 187 },
+    { id: "samsung_ind_stand_hc_AP072CSPFBH1PP", brand: "samsung", cat: "ind_stand_hc", tag: "1등급", pyeong: "18", code: "AP072CSPFBH1PP", name: "삼성 산업용 스탠드 냉난방기 18평형", price: 2730000, pipeType: "comm", ord: 188 },
+    { id: "lg_ind_stand_hc_PW083PT2SR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "23", code: "PW083PT2SR", name: "엘지 산업용 스탠드 냉난방기 23평형", price: 3050000, pipeType: "comm", ord: 189 },
+    { id: "samsung_ind_stand_hc_AP083CSPFBH1PP", brand: "samsung", cat: "ind_stand_hc", tag: "1등급", pyeong: "23", code: "AP083CSPFBH1PP", name: "삼성 산업용 스탠드 냉난방기 23평형", price: 2850000, pipeType: "comm", ord: 190 },
+    { id: "lg_ind_stand_hc_PW1100U29HR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "30", code: "PW1100U2(9)HR", name: "엘지 산업용 스탠드 냉난방기 30평형", price: 4060000, pipeType: "comm", ord: 191 },
+    { id: "lg_ind_stand_hc_PW1300U29HR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "36", code: "PW1300U2(9)HR", name: "엘지 산업용 스탠드 냉난방기 36평형", price: 4370000, pipeType: "comm", ord: 192 },
+    { id: "lg_ind_stand_hc_PW1450U9HR", brand: "lg", cat: "ind_stand_hc", tag: "1등급", pyeong: "40", code: "PW1450U9HR", name: "엘지 산업용 스탠드 냉난방기 40평형", price: 4660000, pipeType: "comm", ord: 193 },
+
+    // 천장형 에어컨 (1WAY - 냉방 / 4WAY - 냉방) · 마진 +200,000원
+    { id: "lg_ceiling_ac_TQ0232U2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "6", code: "TQ0232U2S", name: "엘지 천장형 에어컨 6평형", price: 1020000, pipeType: "comm", ord: 194 },
+    { id: "samsung_ceiling_ac_AC023CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "6", code: "AC023CS1DBC1SY", name: "삼성 천장형 에어컨 6평형", price: 940000, pipeType: "comm", ord: 195 },
+    { id: "carrier_ceiling_ac_DACB0061GAWSD", brand: "carrier", cat: "ceiling_ac", tag: "1WAY", pyeong: "6", code: "DACB-0061GAWSD", name: "캐리어 천장형 에어컨 6평형", price: 780000, pipeType: "comm", ord: 196 },
+    { id: "lg_ceiling_ac_TQ0322U2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "8", code: "TQ0322U2S", name: "엘지 천장형 에어컨 8평형", price: 1130000, pipeType: "comm", ord: 197 },
+    { id: "samsung_ceiling_ac_AC032CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "8", code: "AC032CS1DBC1SY", name: "삼성 천장형 에어컨 8평형", price: 1010000, pipeType: "comm", ord: 198 },
+    { id: "carrier_ceiling_ac_DACB0081GAWSD", brand: "carrier", cat: "ceiling_ac", tag: "1WAY", pyeong: "8", code: "DACB-0081GAWSD", name: "캐리어 천장형 에어컨 8평형", price: 850000, pipeType: "comm", ord: 199 },
+    { id: "lg_ceiling_ac_TQ0401U2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "10", code: "TQ0401U2S", name: "엘지 천장형 에어컨 10평형", price: 1280000, pipeType: "comm", ord: 200 },
+    { id: "samsung_ceiling_ac_AC040CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "10", code: "AC040CS1DBC1SY", name: "삼성 천장형 에어컨 10평형", price: 1140000, pipeType: "comm", ord: 201 },
+    { id: "carrier_ceiling_ac_DACB0101GAWSD", brand: "carrier", cat: "ceiling_ac", tag: "1WAY", pyeong: "10", code: "DACB-0101GAWSD", name: "캐리어 천장형 에어컨 10평형", price: 950000, pipeType: "comm", ord: 202 },
+    { id: "lg_ceiling_ac_TQ0521T2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "13", code: "TQ0521T2S", name: "엘지 천장형 에어컨 13평형", price: 1390000, pipeType: "comm", ord: 203 },
+    { id: "samsung_ceiling_ac_AC052CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "13", code: "AC052CS1DBC1SY", name: "삼성 천장형 에어컨 13평형", price: 1280000, pipeType: "comm", ord: 204 },
+    { id: "lg_ceiling_ac_TQ0601T2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "15", code: "TQ0601T2S", name: "엘지 천장형 에어컨 15평형", price: 1480000, pipeType: "comm", ord: 205 },
+    { id: "samsung_ceiling_ac_AC060CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "15", code: "AC060CS1DBC1SY", name: "삼성 천장형 에어컨 15평형", price: 1290000, pipeType: "comm", ord: 206 },
+    { id: "lg_ceiling_ac_TQ0721T2S", brand: "lg", cat: "ceiling_ac", tag: "1WAY", pyeong: "18", code: "TQ0721T2S", name: "엘지 천장형 에어컨 18평형", price: 1560000, pipeType: "comm", ord: 207 },
+    { id: "samsung_ceiling_ac_AC072CS1DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "1WAY", pyeong: "18", code: "AC072CS1DBC1SY", name: "삼성 천장형 에어컨 18평형", price: 1360000, pipeType: "comm", ord: 208 },
+    { id: "lg_ceiling_ac_TQ0600B2SD", brand: "lg", cat: "ceiling_ac", tag: "4WAY", pyeong: "15", code: "TQ0600B2SD", name: "엘지 천장형 에어컨 15평형", price: 1500000, pipeType: "comm", ord: 209 },
+    { id: "samsung_ceiling_ac_AC060CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "15", code: "AC060CS4DBC1SY", name: "삼성 천장형 에어컨 15평형", price: 1460000, pipeType: "comm", ord: 210 },
+    { id: "lg_ceiling_ac_TQ0720B2SD", brand: "lg", cat: "ceiling_ac", tag: "4WAY", pyeong: "18", code: "TQ0720B2SD", name: "엘지 천장형 에어컨 18평형", price: 1550000, pipeType: "comm", ord: 211 },
+    { id: "samsung_ceiling_ac_AC072CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "18", code: "AC072CS4DBC1SY", name: "삼성 천장형 에어컨 18평형", price: 1480000, pipeType: "comm", ord: 212 },
+    { id: "samsung_ceiling_ac_AC083CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "23", code: "AC083CS4DBC1SY", name: "삼성 천장형 에어컨 23평형", price: 1640000, pipeType: "comm", ord: 213 },
+    { id: "lg_ceiling_ac_TQ0900A2SD", brand: "lg", cat: "ceiling_ac", tag: "4WAY", pyeong: "25", code: "TQ0900A2SD", name: "엘지 천장형 에어컨 25평형", price: 1690000, pipeType: "comm", ord: 214 },
+    { id: "samsung_ceiling_ac_AC100CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "28", code: "AC100CS4DBC1SY", name: "삼성 천장형 에어컨 28평형", price: 1730000, pipeType: "comm", ord: 215 },
+    { id: "lg_ceiling_ac_TQ1100A2DR", brand: "lg", cat: "ceiling_ac", tag: "4WAY", pyeong: "30", code: "TQ1100A2DR", name: "엘지 천장형 에어컨 30평형", price: 2020000, pipeType: "comm", ord: 216 },
+    { id: "samsung_ceiling_ac_AC110CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "30", code: "AC110CS4DBC1SY", name: "삼성 천장형 에어컨 30평형", price: 1940000, pipeType: "comm", ord: 217 },
+    { id: "lg_ceiling_ac_TQ1450A2DR", brand: "lg", cat: "ceiling_ac", tag: "4WAY", pyeong: "40", code: "TQ1450A2DR", name: "엘지 천장형 에어컨 40평형", price: 2310000, pipeType: "comm", ord: 218 },
+    { id: "samsung_ceiling_ac_AC145CS4DBC1SY", brand: "samsung", cat: "ceiling_ac", tag: "4WAY", pyeong: "40", code: "AC145CS4DBC1SY", name: "삼성 천장형 에어컨 40평형", price: 2190000, pipeType: "comm", ord: 219 },
+
+    // 천장형 냉난방기 (1WAY - 냉난방 / 2WAY - 냉난방 / 4WAY - 냉난방 / 360CST - 냉난방 / 4WAY - 냉난방 - 1등급 / 매립덕트 냉난방) · 마진 +200,000원
+    { id: "lg_ceiling_hc_TW0230U2S", brand: "lg", cat: "ceiling_hc", tag: "1WAY", pyeong: "6", code: "TW0230U2S", name: "엘지 천장형 냉난방기 6평형", price: 1320000, pipeType: "comm", ord: 220 },
+    { id: "samsung_ceiling_hc_AC023CS1PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "1WAY", pyeong: "6", code: "AC023CS1PBH1SY", name: "삼성 천장형 냉난방기 6평형", price: 1120000, pipeType: "comm", ord: 221 },
+    { id: "carrier_ceiling_hc_DACP0071GAWSD", brand: "carrier", cat: "ceiling_hc", tag: "1WAY", pyeong: "6", code: "DACP-0071GAWSD", name: "캐리어 천장형 냉난방기 6평형", price: 920000, pipeType: "comm", ord: 222 },
+    { id: "lg_ceiling_hc_TW0320U2S", brand: "lg", cat: "ceiling_hc", tag: "1WAY", pyeong: "8", code: "TW0320U2S", name: "엘지 천장형 냉난방기 8평형", price: 1410000, pipeType: "comm", ord: 223 },
+    { id: "samsung_ceiling_hc_AC032CS1PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "1WAY", pyeong: "8", code: "AC032CS1PBH1SY", name: "삼성 천장형 냉난방기 8평형", price: 1160000, pipeType: "comm", ord: 224 },
+    { id: "carrier_ceiling_hc_DACP0091GAWSD", brand: "carrier", cat: "ceiling_hc", tag: "1WAY", pyeong: "8", code: "DACP-0091GAWSD", name: "캐리어 천장형 냉난방기 8평형", price: 950000, pipeType: "comm", ord: 225 },
+    { id: "lg_ceiling_hc_TW0400U2S", brand: "lg", cat: "ceiling_hc", tag: "1WAY", pyeong: "10", code: "TW0400U2S", name: "엘지 천장형 냉난방기 10평형", price: 1640000, pipeType: "comm", ord: 226 },
+    { id: "samsung_ceiling_hc_AC040CS1PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "1WAY", pyeong: "10", code: "AC040CS1PBH1SY", name: "삼성 천장형 냉난방기 10평형", price: 1370000, pipeType: "comm", ord: 227 },
+    { id: "carrier_ceiling_hc_DACP0111GAWSD", brand: "carrier", cat: "ceiling_hc", tag: "1WAY", pyeong: "10", code: "DACP-0111GAWSD", name: "캐리어 천장형 냉난방기 10평형", price: 1170000, pipeType: "comm", ord: 228 },
+    { id: "samsung_ceiling_hc_AC052CS1PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "1WAY", pyeong: "13", code: "AC052CS1PBH1SY", name: "삼성 천장형 냉난방기 13평형", price: 1660000, pipeType: "comm", ord: 229 },
+    { id: "samsung_ceiling_hc_AC060CS1PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "1WAY", pyeong: "15", code: "AC060CS1PBH1SY", name: "삼성 천장형 냉난방기 15평형", price: 1710000, pipeType: "comm", ord: 230 },
+    { id: "lg_ceiling_hc_TW0522S2S", brand: "lg", cat: "ceiling_hc", tag: "2WAY", pyeong: "13", code: "TW0522S2S", name: "엘지 천장형 냉난방기 13평형", price: 2000000, pipeType: "comm", ord: 231 },
+    { id: "lg_ceiling_hc_TW0601S2SR", brand: "lg", cat: "ceiling_hc", tag: "2WAY", pyeong: "16", code: "TW0601S2SR", name: "엘지 천장형 냉난방기 16평형", price: 2220000, pipeType: "comm", ord: 232 },
+    { id: "lg_ceiling_hc_TW0601P2L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "15", code: "TW0601P2L", name: "엘지 천장형 냉난방기 15평형", price: 1550000, pipeType: "comm", ord: 233 },
+    { id: "samsung_ceiling_hc_AC060BS4PBH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "15", code: "AC060BS4PBH7SY", name: "삼성 천장형 냉난방기 15평형", price: 1480000, pipeType: "comm", ord: 234 },
+    { id: "carrier_ceiling_hc_DATQ0607GCWSD", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "15", code: "DATQ-0607GCWSD", name: "캐리어 천장형 냉난방기 15평형", price: 1780000, pipeType: "comm", ord: 235 },
+    { id: "lg_ceiling_hc_TW0601B2HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "15", code: "TW0601B2HL", name: "엘지 천장형 냉난방기 15평형", price: 1770000, pipeType: "comm", ord: 236 },
+    { id: "lg_ceiling_hc_TW0721P2L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "18", code: "TW0721P2L", name: "엘지 천장형 냉난방기 18평형", price: 1670000, pipeType: "comm", ord: 237 },
+    { id: "samsung_ceiling_hc_AC072BS4PBH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "18", code: "AC072BS4PBH7SY", name: "삼성 천장형 냉난방기 18평형", price: 1590000, pipeType: "comm", ord: 238 },
+    { id: "carrier_ceiling_hc_DATQ0707GCWSD", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "18", code: "DATQ-0707GCWSD", name: "캐리어 천장형 냉난방기 18평형", price: 1890000, pipeType: "comm", ord: 239 },
+    { id: "lg_ceiling_hc_TW0721B2HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "18", code: "TW0721B2HL", name: "엘지 천장형 냉난방기 18평형", price: 1920000, pipeType: "comm", ord: 240 },
+    { id: "carrier_ceiling_hc_DATQ0851GAWSD", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "23", code: "DATQ-0851GAWSD", name: "캐리어 천장형 냉난방기 23평형", price: 1520000, pipeType: "comm", ord: 241 },
+    { id: "lg_ceiling_hc_TW0901M2L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "25", code: "TW0901M2L", name: "엘지 천장형 냉난방기 25평형", price: 1790000, pipeType: "comm", ord: 242 },
+    { id: "samsung_ceiling_hc_AC090BS4PBH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "25", code: "AC090BS4PBH7SY", name: "삼성 천장형 냉난방기 25평형", price: 1730000, pipeType: "comm", ord: 243 },
+    { id: "lg_ceiling_hc_TW0901A2HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "25", code: "TW0901A2HL", name: "엘지 천장형 냉난방기 25평형", price: 2070000, pipeType: "comm", ord: 244 },
+    { id: "lg_ceiling_hc_TW1001M29L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "28", code: "TW1001M2(9)L", name: "엘지 천장형 냉난방기 28평형", price: 1920000, pipeType: "comm", ord: 245 },
+    { id: "samsung_ceiling_hc_AC100BS4PBHH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "28", code: "AC100BS4PB(H)H7SY", name: "삼성 천장형 냉난방기 28평형", price: 1830000, pipeType: "comm", ord: 246 },
+    { id: "lg_ceiling_hc_TW1001A29HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "28", code: "TW1001A2(9)HL", name: "엘지 천장형 냉난방기 28평형", price: 2290000, pipeType: "comm", ord: 247 },
+    { id: "lg_ceiling_hc_TW1101M29L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "30", code: "TW1101M2(9)L", name: "엘지 천장형 냉난방기 30평형", price: 1960000, pipeType: "comm", ord: 248 },
+    { id: "samsung_ceiling_hc_AC110BS4PBHH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "30", code: "AC110BS4PB(H)H7SY", name: "삼성 천장형 냉난방기 30평형", price: 1870000, pipeType: "comm", ord: 249 },
+    { id: "carrier_ceiling_hc_DATQ1101GAWSD", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "30", code: "DATQ-1101GAWSD", name: "캐리어 천장형 냉난방기 30평형", price: 1650000, pipeType: "comm", ord: 250 },
+    { id: "lg_ceiling_hc_TW1101A29HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "30", code: "TW1101A2(9)HL", name: "엘지 천장형 냉난방기 30평형", price: 2310000, pipeType: "comm", ord: 251 },
+    { id: "carrier_ceiling_hc_DATQ1101GAWSX", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "30", code: "DATQ-1101GAWSX", name: "캐리어 천장형 냉난방기 30평형", price: 1650000, pipeType: "comm", ord: 252 },
+    { id: "lg_ceiling_hc_TW1301M29L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "36", code: "TW1301M2(9)L", name: "엘지 천장형 냉난방기 36평형", price: 2080000, pipeType: "comm", ord: 253 },
+    { id: "samsung_ceiling_hc_AC130BS4PBHH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "36", code: "AC130BS4PB(H)H7SY", name: "삼성 천장형 냉난방기 36평형", price: 2000000, pipeType: "comm", ord: 254 },
+    { id: "lg_ceiling_hc_TW1301A29HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "36", code: "TW1301A2(9)HL", name: "엘지 천장형 냉난방기 36평형", price: 2450000, pipeType: "comm", ord: 255 },
+    { id: "lg_ceiling_hc_TW1451M9L", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "40", code: "TW1451M9L", name: "엘지 천장형 냉난방기 40평형", price: 2240000, pipeType: "comm", ord: 256 },
+    { id: "samsung_ceiling_hc_AC145BS4PHH7SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "40", code: "AC145BS4PHH7SY", name: "삼성 천장형 냉난방기 40평형", price: 2140000, pipeType: "comm", ord: 257 },
+    { id: "carrier_ceiling_hc_DATQ1451GAWSX", brand: "carrier", cat: "ceiling_hc", tag: "4WAY", pyeong: "40", code: "DATQ-1451GAWSX", name: "캐리어 천장형 냉난방기 40평형", price: 1830000, pipeType: "comm", ord: 258 },
+    { id: "lg_ceiling_hc_TW1451A9HL", brand: "lg", cat: "ceiling_hc", tag: "4WAY", pyeong: "40", code: "TW1451A9HL", name: "엘지 천장형 냉난방기 40평형", price: 2650000, pipeType: "comm", ord: 259 },
+    { id: "samsung_ceiling_hc_AC160CS4DHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY", pyeong: "45", code: "AC160CS4DHH1SY", name: "삼성 천장형 냉난방기 45평형", price: 2880000, pipeType: "comm", ord: 260 },
+    { id: "samsung_ceiling_hc_AC060CS6PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "15", code: "AC060CS6PBH1SY", name: "삼성 천장형 냉난방기 15평형", price: 1860000, pipeType: "comm", ord: 261 },
+    { id: "lg_ceiling_hc_TW0722Y2SR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "18", code: "TW0722Y2SR", name: "엘지 천장형 냉난방기 18평형", price: 2230000, pipeType: "comm", ord: 262 },
+    { id: "samsung_ceiling_hc_AC072CS6PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "18", code: "AC072CS6PBH1SY", name: "삼성 천장형 냉난방기 18평형", price: 2040000, pipeType: "comm", ord: 263 },
+    { id: "lg_ceiling_hc_TW0722Y2BR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "18", code: "TW0722Y2BR", name: "엘지 천장형 냉난방기 18평형", price: 2320000, pipeType: "comm", ord: 264 },
+    { id: "lg_ceiling_hc_TW0900Y2SR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "25", code: "TW0900Y2SR", name: "엘지 천장형 냉난방기 25평형", price: 2460000, pipeType: "comm", ord: 265 },
+    { id: "samsung_ceiling_hc_AC090CS6PBH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "25", code: "AC090CS6PBH1SY", name: "삼성 천장형 냉난방기 25평형", price: 2230000, pipeType: "comm", ord: 266 },
+    { id: "lg_ceiling_hc_TW0900Y2BR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "25", code: "TW0900Y2BR", name: "엘지 천장형 냉난방기 25평형", price: 2550000, pipeType: "comm", ord: 267 },
+    { id: "samsung_ceiling_hc_AC100CS6PBHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "28", code: "AC100CS6PB(H)H1SY", name: "삼성 천장형 냉난방기 28평형", price: 2390000, pipeType: "comm", ord: 268 },
+    { id: "lg_ceiling_hc_TW1100Y29SR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "30", code: "TW1100Y2(9)SR", name: "엘지 천장형 냉난방기 30평형", price: 2820000, pipeType: "comm", ord: 269 },
+    { id: "samsung_ceiling_hc_AC110CS6PBHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "30", code: "AC110CS6PB(H)H1SY", name: "삼성 천장형 냉난방기 30평형", price: 2530000, pipeType: "comm", ord: 270 },
+    { id: "lg_ceiling_hc_TW1100Y29BR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "30", code: "TW1100Y2(9)BR", name: "엘지 천장형 냉난방기 30평형", price: 2910000, pipeType: "comm", ord: 271 },
+    { id: "samsung_ceiling_hc_AC130CS6PBHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "36", code: "AC130CS6PB(H)H1SY", name: "삼성 천장형 냉난방기 36평형", price: 2690000, pipeType: "comm", ord: 272 },
+    { id: "lg_ceiling_hc_TW1450Y9SR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "40", code: "TW1450Y9SR", name: "엘지 천장형 냉난방기 40평형", price: 3280000, pipeType: "comm", ord: 273 },
+    { id: "samsung_ceiling_hc_AC145CS6PHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "360CST", pyeong: "40", code: "AC145CS6PHH1SY", name: "삼성 천장형 냉난방기 40평형", price: 2640000, pipeType: "comm", ord: 274 },
+    { id: "lg_ceiling_hc_TW1450Y9BR", brand: "lg", cat: "ceiling_hc", tag: "360CST", pyeong: "40", code: "TW1450Y9BR", name: "엘지 천장형 냉난방기 40평형", price: 3370000, pipeType: "comm", ord: 275 },
+    { id: "samsung_ceiling_hc_AC060CS4FBH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "15", code: "AC060CS4FBH2SY", name: "삼성 천장형 냉난방기 15평형", price: 2040000, pipeType: "comm", ord: 276 },
+    { id: "lg_ceiling_hc_TW0721A2HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "18", code: "TW0721A2HR", name: "엘지 천장형 냉난방기 18평형", price: 2670000, pipeType: "comm", ord: 277 },
+    { id: "samsung_ceiling_hc_AC072CS4FBH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "18", code: "AC072CS4FBH2SY", name: "삼성 천장형 냉난방기 18평형", price: 2270000, pipeType: "comm", ord: 278 },
+    { id: "lg_ceiling_hc_TW0901A2HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "25", code: "TW0901A2HR", name: "엘지 천장형 냉난방기 25평형", price: 2790000, pipeType: "comm", ord: 279 },
+    { id: "samsung_ceiling_hc_AC090CS4FBH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "25", code: "AC090CS4FBH2SY", name: "삼성 천장형 냉난방기 25평형", price: 2580000, pipeType: "comm", ord: 280 },
+    { id: "lg_ceiling_hc_TW1001A29HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "28", code: "TW1001A2(9)HR", name: "엘지 천장형 냉난방기 28평형", price: 3010000, pipeType: "comm", ord: 281 },
+    { id: "samsung_ceiling_hc_AC100CS4FBHH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "28", code: "AC100CS4FB(H)H2SY", name: "삼성 천장형 냉난방기 28평형", price: 2770000, pipeType: "comm", ord: 282 },
+    { id: "lg_ceiling_hc_TW1101A29HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "30", code: "TW1101A2(9)HR", name: "엘지 천장형 냉난방기 30평형", price: 3090000, pipeType: "comm", ord: 283 },
+    { id: "samsung_ceiling_hc_AC110CS4FBHH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "30", code: "AC110CS4FB(H)H2SY", name: "삼성 천장형 냉난방기 30평형", price: 2880000, pipeType: "comm", ord: 284 },
+    { id: "lg_ceiling_hc_TW1301A29HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "36", code: "TW1301A2(9)HR", name: "엘지 천장형 냉난방기 36평형", price: 3380000, pipeType: "comm", ord: 285 },
+    { id: "samsung_ceiling_hc_AC130CS4FBHH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "36", code: "AC130CS4FB(H)H2SY", name: "삼성 천장형 냉난방기 36평형", price: 3120000, pipeType: "comm", ord: 286 },
+    { id: "lg_ceiling_hc_TW1451A9HR", brand: "lg", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "40", code: "TW1451A9HR", name: "엘지 천장형 냉난방기 40평형", price: 3490000, pipeType: "comm", ord: 287 },
+    { id: "samsung_ceiling_hc_AC145CS4FHH2SY", brand: "samsung", cat: "ceiling_hc", tag: "4WAY 1등급", pyeong: "40", code: "AC145CS4FHH2SY", name: "삼성 천장형 냉난방기 40평형", price: 3240000, pipeType: "comm", ord: 288 },
+    { id: "lg_ceiling_hc_BW1100M9SR", brand: "lg", cat: "ceiling_hc", tag: "매립덕트", pyeong: "30", code: "BW1100M9SR", name: "엘지 천장형 냉난방기 30평형", price: 2700000, pipeType: "comm", ord: 289 },
+    { id: "samsung_ceiling_hc_AC110CAMDBHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "매립덕트", pyeong: "30", code: "AC110CAMDB(H)H1SY", name: "삼성 천장형 냉난방기 30평형", price: 2480000, pipeType: "comm", ord: 290 },
+    { id: "lg_ceiling_hc_BW1450M9SR", brand: "lg", cat: "ceiling_hc", tag: "매립덕트", pyeong: "40", code: "BW1450M9SR", name: "엘지 천장형 냉난방기 40평형", price: 3080000, pipeType: "comm", ord: 291 },
+    { id: "samsung_ceiling_hc_AC145CAMDHH1SY", brand: "samsung", cat: "ceiling_hc", tag: "매립덕트", pyeong: "40", code: "AC145CAMDHH1SY", name: "삼성 천장형 냉난방기 40평형", price: 2550000, pipeType: "comm", ord: 292 },
+  ];
+
+  const DEFAULTS = {
+    cfg_kicker: "푸른공조 · 에어컨 설치 안내",
+    cfg_title: "푸른공조 에어컨 견적·설치 안내",
+    cfg_sub: "기기단가 · 배송비 · 설치비 한눈에 확인",
+    cfg_notice: "기준 참고 금액이며, 현장 확인 후 최종 안내됩니다.",
+    cfg_shipping: "0",
+    cfg_base_wall_ac_low: "100000",
+    cfg_base_wall_ac_high: "150000",
+    cfg_base_wall_hc_low: "150000",
+    cfg_base_wall_hc_high: "180000",
+    cfg_base_home_stand: "180000",
+    cfg_base_home_2in1: "300000",
+    cfg_base_home_stand_hc: "300000",
+    cfg_base_ind_stand_low: "300000",
+    cfg_base_ind_stand_high: "600000",
+    cfg_base_ind_stand_hc_low: "300000",
+    cfg_base_ind_stand_hc_high: "600000",
+    cfg_base_ceiling: "300000",
+    cfg_pipe_cool_1: "20000",
+    cfg_pipe_cool_2: "22000",
+    cfg_pipe_cool_3: "25000",
+    cfg_pipe_cool_4: "28000",
+    cfg_pipe_hc_1: "25000",
+    cfg_pipe_hc_2: "28000",
+    cfg_pipe_hc_3: "30000",
+    cfg_pipe_hc_4: "38000",
+    cfg_carry_floor: "10000",
+    cfg_replace_wall: "40000",
+    cfg_replace_stand: "60000",
+    cfg_replace_multi: "100000",
+    cfg_remove_wall: "20000",
+    cfg_remove_wall_take: "10000",
+    cfg_remove_stand: "30000",
+    cfg_remove_stand_take: "20000",
+    cfg_remove_multi: "40000",
+    cfg_remove_multi_take: "30000",
+    cfg_nitro: "50000",
+    cfg_smartlink: "40000",
+    cfg_safety_low: "30000",
+    cfg_safety_high: "50000",
+    cfg_breaker_s20: "50000",
+    cfg_breaker_s40: "70000",
+    cfg_breaker_tri: "100000",
+    cfg_angle_small: "100000",
+    cfg_angle_mid: "120000",
+    cfg_angle_large: "150000",
+    cfg_angle_own: "70000",
+    cfg_pump_1: "100000",
+    cfg_pump_2: "120000",
+    cfg_pump_3: "150000",
+    cfg_base_outdoor: "50000"
+  };
+
+  function getCfg(key) {
+    const v = localStorage.getItem(key);
+    return v !== null ? v : DEFAULTS[key];
+  }
+  function getNum(key) {
+    const n = parseInt(getCfg(key), 10);
+    return isNaN(n) ? parseInt(DEFAULTS[key] || "0", 10) : n;
+  }
+  function getModelPrice(model) {
+    const v = localStorage.getItem("mprice_" + model.id);
+    if (v !== null) {
+      const n = parseInt(v, 10);
+      if (!isNaN(n)) return n;
+    }
+    return model.price;
+  }
+
+  const SIZES = {
+    room1: { tag: "원룸 · 작은방", title: "벽걸이 6~7평형", desc: "일반 침실·원룸에 가장 많이 들어가며, 햇빛이 강하거나 창이 큰 방은 8~9평형이 여유 있습니다." },
+    room2: { tag: "안방 · 큰방", title: "벽걸이 9~11평형", desc: "넓은 안방이나 투룸 거실 겸용 공간에 알맞습니다." },
+    apt20: { tag: "18~24평대 아파트", title: "스탠드 16~17평형 / 2in1", desc: "안방까지 함께 쓰시는 경우 2in1(17+6평) 구성을 가장 많이 선택하십니다." },
+    apt30: { tag: "25~34평대 아파트", title: "스탠드 18~19평형 / 2in1", desc: "30평대 표준 용량입니다. 남향·통창·거실 확장형 집은 19평형 이상을 권해드립니다." },
+    apt40: { tag: "35평 이상", title: "스탠드 20~23평형 이상", desc: "거실이 넓거나 복층·개방형 구조라면 20평형 이상 대형 모델이 시원합니다." }
+  };
+
+  const BRAND_LABEL = { samsung: "삼성", lg: "엘지", carrier: "캐리어" };
+  const CATS = [
+    { id: "wall_ac", label: "벽걸이 에어컨" },
+    { id: "wall_hc", label: "벽걸이 냉난방기" },
+    { id: "home_stand", label: "가정용 스탠드 에어컨" },
+    { id: "home_2in1", label: "가정용 투인원 에어컨" },
+    { id: "home_stand_hc", label: "가정용 냉난방 스탠드" },
+    { id: "ind_stand", label: "산업용 스탠드 에어컨" },
+    { id: "ind_stand_hc", label: "산업용 스탠드 냉난방기" },
+    { id: "ceiling_ac", label: "천장형 에어컨" },
+    { id: "ceiling_hc", label: "천장형 냉난방기" }
+  ];
+
+  let currentBrand = localStorage.getItem("ac_brand") || "samsung";
+  let currentCat = localStorage.getItem("ac_cat") || "wall_ac";
+  let currentModelId = localStorage.getItem("ac_model") || "";
+  let filterTag = "all";
+  let filterPyeong = "all";
+  let pipeMeters = parseInt(localStorage.getItem("ac_pipe") || "5", 10);
+  if (isNaN(pipeMeters) || pipeMeters < 0) pipeMeters = 5;
+
+  let installMode = localStorage.getItem("ac_install_mode") === "device_only" ? "device_only" : "included";
+  let floorSel = localStorage.getItem("ac_floor") || "none";
+  if (["none", "3", "4", "5", "6", "7", "8", "9", "high"].indexOf(floorSel) === -1) floorSel = "none";
+  let removeSel = localStorage.getItem("opt_remove") || "none";
+  if (removeSel === "1") removeSel = "no";
+  else if (removeSel === "0") removeSel = "none";
+  if (["none", "no", "yes"].indexOf(removeSel) === -1) removeSel = "none";
+  let breakerSel = localStorage.getItem("opt_breaker") || "none";
+  if (["none", "s20", "s40", "tri"].indexOf(breakerSel) === -1) breakerSel = "none";
+  let angleSel = localStorage.getItem("opt_angle") || "none";
+  if (angleSel === "1") angleSel = "mid";
+  else if (angleSel === "0") angleSel = "none";
+  if (["none", "small", "mid", "large", "own"].indexOf(angleSel) === -1) angleSel = "none";
+  let nitroCount = parseInt(localStorage.getItem("opt_nitro") || "0", 10);
+  if (isNaN(nitroCount) || nitroCount < 0) nitroCount = 0;
+
+  function catHasModels(brand, cat) {
+    return MODELS.some(m => m.brand === brand && m.cat === cat);
+  }
+  function firstAvailableCat(brand) {
+    const ct = CATS.find(x => catHasModels(brand, x.id));
+    return ct ? ct.id : CATS[0].id;
+  }
+
+  function getSelectedModel() {
+    let m = MODELS.find(x => x.id === currentModelId && x.brand === currentBrand && x.cat === currentCat);
+    if (!m) {
+      m = MODELS.find(x => x.brand === currentBrand && x.cat === currentCat) || MODELS[0];
+      currentBrand = m.brand;
+      currentCat = m.cat;
+      currentModelId = m.id;
+    }
+    return m;
+  }
+
+  // Tabs
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".panel");
+  function setTab(name) {
+    tabBtns.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
+    panels.forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
+    sessionStorage.setItem("ac_tab", name);
+  }
+  tabBtns.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  const savedTab = sessionStorage.getItem("ac_tab");
+  if (savedTab && document.getElementById("panel-" + savedTab)) setTab(savedTab);
+
+  const brandChips = document.querySelectorAll("#brand-chips .chip");
+  const catChips = document.querySelectorAll("#cat-chips .chip");
+  const modelListEl = document.getElementById("model-list");
+  const subFiltersEl = document.getElementById("sub-filters");
+  const extraChks = document.querySelectorAll("#extra-opts .chk");
+
+  function baseList() {
+    return MODELS.filter(m => m.brand === currentBrand && m.cat === currentCat);
+  }
+  function filteredList() {
+    return baseList()
+      .filter(m =>
+        (filterTag === "all" || m.tag === filterTag) &&
+        (filterPyeong === "all" || String(m.pyeong) === filterPyeong)
+      )
+      .sort((a, b) => (Number(a.pyeong) - Number(b.pyeong)) || (a.ord - b.ord));
+  }
+  function saveSelection() {
+    localStorage.setItem("ac_model", currentModelId);
+  }
+
+  function addFilterRow(labelText, options, current, onPick) {
+    const wrap = document.createElement("div");
+    wrap.className = "sub-filter";
+    const lbl = document.createElement("div");
+    lbl.className = "row-desc";
+    lbl.textContent = labelText;
+    wrap.appendChild(lbl);
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    options.forEach(([val, text]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (current === val ? " selected" : "");
+      b.textContent = text;
+      b.addEventListener("click", () => onPick(val));
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+    subFiltersEl.appendChild(wrap);
+  }
+
+  function renderSubFilters(base) {
+    subFiltersEl.innerHTML = "";
+    const tags = [];
+    base.forEach(m => { if (m.tag && !tags.includes(m.tag)) tags.push(m.tag); });
+    if (tags.length > 1) {
+      addFilterRow("구분", [["all", "전체"]].concat(tags.map(t => [t, t])), filterTag, val => {
+        filterTag = val;
+        filterPyeong = "all";
+        onFilterChanged();
+      });
+    }
+    const tagBase = base.filter(m => filterTag === "all" || m.tag === filterTag);
+    const pyeongs = Array.from(new Set(tagBase.map(m => String(m.pyeong)))).sort((a, b) => Number(a) - Number(b));
+    if (pyeongs.length > 1) {
+      addFilterRow("평형", [["all", "전체"]].concat(pyeongs.map(p => [p, p + "평"])), filterPyeong, val => {
+        filterPyeong = val;
+        onFilterChanged();
+      });
+    }
+  }
+
+  function onFilterChanged() {
+    const list = filteredList();
+    if (list.length && !list.some(m => m.id === currentModelId)) {
+      currentModelId = list[0].id;
+      saveSelection();
+    }
+    renderBrandsAndModels();
+    renderCost();
+  }
+
+  function renderBrandsAndModels() {
+    brandChips.forEach(c => c.classList.toggle("selected", c.dataset.brand === currentBrand));
+    catChips.forEach(c => {
+      const avail = catHasModels(currentBrand, c.dataset.cat);
+      c.classList.toggle("unavailable", !avail);
+      c.disabled = !avail;
+      c.classList.toggle("selected", c.dataset.cat === currentCat);
+    });
+
+    const base = baseList();
+    let list = filteredList();
+    if (base.length && !list.length) {
+      filterTag = "all";
+      filterPyeong = "all";
+      list = filteredList();
+    }
+    renderSubFilters(base);
+
+    modelListEl.innerHTML = "";
+    if (!base.length) {
+      const note = document.createElement("div");
+      note.className = "empty-note";
+      note.textContent = (BRAND_LABEL[currentBrand] || "") + " 브랜드는 이 분류의 단가가 없습니다. 다른 브랜드를 선택해 주세요.";
+      modelListEl.appendChild(note);
+      return;
+    }
+    if (!list.some(m => m.id === currentModelId)) {
+      currentModelId = list[0].id;
+    }
+    list.forEach(m => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "model-btn" + (m.id === currentModelId ? " selected" : "");
+      const left = document.createElement("div");
+      const n = document.createElement("div");
+      n.className = "model-name";
+      n.textContent = m.name;
+      const meta = document.createElement("div");
+      meta.className = "model-meta";
+      if (m.tag) {
+        const tg = document.createElement("span");
+        tg.className = "tag-inline";
+        tg.textContent = m.tag;
+        meta.appendChild(tg);
+      }
+      meta.appendChild(document.createTextNode(m.code));
+      left.appendChild(n);
+      left.appendChild(meta);
+
+      const p = document.createElement("div");
+      p.className = "model-price";
+      p.textContent = getModelPrice(m).toLocaleString() + "원";
+
+      btn.appendChild(left);
+      btn.appendChild(p);
+      btn.addEventListener("click", () => {
+        currentModelId = m.id;
+        saveSelection();
+        renderBrandsAndModels();
+        renderCost();
+      });
+      modelListEl.appendChild(btn);
+    });
+  }
+
+  brandChips.forEach(c => {
+    c.addEventListener("click", () => {
+      currentBrand = c.dataset.brand;
+      localStorage.setItem("ac_brand", currentBrand);
+      if (!catHasModels(currentBrand, currentCat)) {
+        currentCat = firstAvailableCat(currentBrand);
+        localStorage.setItem("ac_cat", currentCat);
+      }
+      filterTag = "all";
+      filterPyeong = "all";
+      const first = MODELS.find(m => m.brand === currentBrand && m.cat === currentCat);
+      if (first) {
+        currentModelId = first.id;
+        saveSelection();
+      }
+      renderBrandsAndModels();
+      renderCost();
+    });
+  });
+
+  catChips.forEach(c => {
+    c.addEventListener("click", () => {
+      if (c.disabled) return;
+      currentCat = c.dataset.cat;
+      localStorage.setItem("ac_cat", currentCat);
+      filterTag = "all";
+      filterPyeong = "all";
+      const first = MODELS.find(m => m.brand === currentBrand && m.cat === currentCat);
+      if (first) {
+        currentModelId = first.id;
+        saveSelection();
+      }
+      renderBrandsAndModels();
+      renderCost();
+    });
+  });
+
+  function renderTextAndPrices() {
+    document.getElementById("ui-kicker").textContent = getCfg("cfg_kicker");
+    document.getElementById("ui-title").textContent = getCfg("cfg_title");
+    document.getElementById("ui-sub").textContent = getCfg("cfg_sub");
+  }
+
+  function isCeilingCat(cat) { return cat === "ceiling_ac" || cat === "ceiling_hc"; }
+  function isHcCat(cat) { return cat === "wall_hc" || cat === "home_stand_hc" || cat === "ind_stand_hc" || cat === "ceiling_hc"; }
+  function isWallCat(cat) { return cat === "wall_ac" || cat === "wall_hc"; }
+
+  function getBaseInstall(model) {
+    const py = Number(model.pyeong);
+    const c = model.cat;
+    if (c === "wall_ac") {
+      return py <= 13
+        ? { fee: getNum("cfg_base_wall_ac_low"), nego: false, desc: "벽걸이 에어컨 6~13평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
+        : { fee: getNum("cfg_base_wall_ac_high"), nego: false, desc: "벽걸이 에어컨 15~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
+    }
+    if (c === "wall_hc") {
+      return py <= 10
+        ? { fee: getNum("cfg_base_wall_hc_low"), nego: false, desc: "벽걸이 냉난방기 7~10평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
+        : { fee: getNum("cfg_base_wall_hc_high"), nego: false, desc: "벽걸이 냉난방기 11~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
+    }
+    if (c === "home_stand") return { fee: getNum("cfg_base_home_stand"), nego: false, desc: "가정용 스탠드 에어컨 · 모든 평수 기준 · 기본배관 5M 포함" };
+    if (c === "home_2in1") {
+      let d = "가정용 투인원 에어컨 · 모든 평수 기준 · 기본배관 5M 포함";
+      if (model.brand === "samsung") d += " · 삼성 투인원은 스마트링크 별도 " + getNum("cfg_smartlink").toLocaleString() + "원(개당 1만 원 × 4)";
+      return { fee: getNum("cfg_base_home_2in1"), nego: false, desc: d };
+    }
+    if (c === "home_stand_hc") return { fee: getNum("cfg_base_home_stand_hc"), nego: false, desc: "가정용 냉난방 스탠드 · 40평 이하 기준 · 기본배관 5M 포함" };
+    if (c === "ind_stand") {
+      if (py > 80) return { fee: 0, nego: true, desc: "산업용 스탠드 에어컨 80평 초과 규격 · 기본배관 5M 포함 · 현장 협의" };
+      if (py > 40) return { fee: getNum("cfg_base_ind_stand_high"), nego: false, desc: "산업용 스탠드 에어컨 41~80평 기준 · 기본배관 5M 포함" };
+      return { fee: getNum("cfg_base_ind_stand_low"), nego: false, desc: "산업용 스탠드 에어컨 40평 이하 기준 · 기본배관 5M 포함" };
+    }
+    if (c === "ind_stand_hc") {
+      if (py > 80) return { fee: 0, nego: true, desc: "산업용 스탠드 냉난방기 80평 초과 규격 · 전기작업 협의 · 현장 협의" };
+      if (py > 40) return { fee: getNum("cfg_base_ind_stand_hc_high"), nego: false, desc: "산업용 스탠드 냉난방기 41~80평 기준 · 전기작업 협의 · 기본배관 5M 포함" };
+      return { fee: getNum("cfg_base_ind_stand_hc_low"), nego: false, desc: "산업용 스탠드 냉난방기 40평 이하 기준 · 전기작업 협의 · 기본배관 5M 포함" };
+    }
+    if (c === "ceiling_ac" || c === "ceiling_hc") {
+      return { fee: getNum("cfg_base_ceiling"), nego: false, desc: "천장형 " + (c === "ceiling_ac" ? "에어컨" : "냉난방기") + " · 모든 평수 기준 · 기본배관·드레인 미포함 · 진공작업 및 타공 1회 포함 · 전기작업 별도" };
+    }
+    return { fee: 0, nego: true, desc: "" };
+  }
+
+  function getPipeUnit(model) {
+    const py = Number(model.pyeong);
+    if (isHcCat(model.cat)) {
+      if (py <= 10) return getNum("cfg_pipe_hc_1");
+      if (py <= 14) return getNum("cfg_pipe_hc_2");
+      if (py <= 29) return getNum("cfg_pipe_hc_3");
+      return getNum("cfg_pipe_hc_4");
+    }
+    if (py <= 10) return getNum("cfg_pipe_cool_1");
+    if (py <= 14) return getNum("cfg_pipe_cool_2");
+    if (py <= 23) return getNum("cfg_pipe_cool_3");
+    return getNum("cfg_pipe_cool_4");
+  }
+
+  function getCarryInfo() {
+    if (floorSel === "high") return { fee: 0, nego: true, label: "10층 이상" };
+    if (floorSel === "none") return { fee: 0, nego: false, label: "없음" };
+    const f = parseInt(floorSel, 10) || 0;
+    return { fee: f * getNum("cfg_carry_floor"), nego: false, label: f + "층" };
+  }
+
+  function getReplaceCost(model) {
+    if (model.cat === "wall_ac" || model.cat === "wall_hc") return { fee: getNum("cfg_replace_wall"), nego: false };
+    if (model.cat === "home_2in1") return { fee: getNum("cfg_replace_multi"), nego: false };
+    if (isCeilingCat(model.cat)) return { fee: 0, nego: true };
+    return { fee: getNum("cfg_replace_stand"), nego: false };
+  }
+
+  function getRemoveCost(model, take) {
+    const yes = take === true || take === "yes";
+    if (isHcCat(model.cat) || model.cat === "ceiling_ac") return { fee: 0, nego: true };
+    if (model.cat === "wall_ac") return { fee: yes ? getNum("cfg_remove_wall_take") : getNum("cfg_remove_wall"), nego: false };
+    if (model.cat === "home_2in1") return { fee: yes ? getNum("cfg_remove_multi_take") : getNum("cfg_remove_multi"), nego: false };
+    return { fee: yes ? getNum("cfg_remove_stand_take") : getNum("cfg_remove_stand"), nego: false };
+  }
+
+  function getSafetyCost(model) {
+    return { fee: Number(model.pyeong) <= 15 ? getNum("cfg_safety_low") : getNum("cfg_safety_high") };
+  }
+
+  function getPumpCost(model) {
+    const py = Number(model.pyeong);
+    if (py <= 6) return getNum("cfg_pump_1");
+    if (py <= 8) return getNum("cfg_pump_2");
+    return getNum("cfg_pump_3");
+  }
+
+  const BREAKER_LABEL = { s20: "단상 20~30A", s40: "단상 40~50A", tri: "삼상" };
+  const ANGLE_LABEL = { small: "소 (900mm 이하)", mid: "중 (1000~1150mm)", large: "대 (1200mm)", own: "보유 앵글" };
+
+  function getBreakerFee() {
+    if (breakerSel === "s20") return getNum("cfg_breaker_s20");
+    if (breakerSel === "s40") return getNum("cfg_breaker_s40");
+    if (breakerSel === "tri") return getNum("cfg_breaker_tri");
+    return 0;
+  }
+  function getAngleFee() {
+    if (angleSel === "small") return getNum("cfg_angle_small");
+    if (angleSel === "mid") return getNum("cfg_angle_mid");
+    if (angleSel === "large") return getNum("cfg_angle_large");
+    if (angleSel === "own") return getNum("cfg_angle_own");
+    return 0;
+  }
+
+  function optionLabelWithPrice(label, info) {
+    if (info.nego) return label + " (협의)";
+    return label + " (" + info.fee.toLocaleString() + "원)";
+  }
+
+  function isChkOn(key) {
+    let on = false;
+    extraChks.forEach(c => { if (c.dataset.key === key && c.checked) on = true; });
+    return on;
+  }
+
+  function calcTotals() {
+    const model = getSelectedModel();
+    const unitPrice = getModelPrice(model);
+    const shipPrice = getNum("cfg_shipping");
+    const baseInfo = getBaseInstall(model);
+    const included = installMode !== "device_only";
+    const baseFee = included ? baseInfo.fee : 0;
+
+    const pipeUnit = getPipeUnit(model);
+    const basePipeM = isCeilingCat(model.cat) ? 0 : 5;
+    const effMeters = Math.max(pipeMeters, basePipeM);
+    const extraM = Math.max(0, effMeters - basePipeM);
+    const pipeCost = included ? extraM * pipeUnit : 0;
+
+    const carry = getCarryInfo();
+    const carryFee = included ? carry.fee : 0;
+
+    let optCost = 0;
+    const selectedOptLabels = [];
+    if (included) {
+      const pushOpt = (label, fee, nego) => {
+        optCost += fee || 0;
+        selectedOptLabels.push(optionLabelWithPrice(label, { fee: fee || 0, nego: !!nego }));
+      };
+      if (isChkOn("opt_pipe_replace")) {
+        const r = getReplaceCost(model);
+        pushOpt("동배관 교체", r.fee, r.nego);
+      }
+      if (removeSel !== "none") {
+        const r = getRemoveCost(model, removeSel === "yes");
+        pushOpt(removeSel === "yes" ? "기존 철거(수거 포함)" : "기존 철거(수거 미포함)", r.fee, r.nego);
+      }
+      if (nitroCount > 0) {
+        pushOpt("매립배관 질소브로윙 " + nitroCount + "대", nitroCount * getNum("cfg_nitro"), false);
+      }
+      if (model.brand === "samsung" && model.cat === "home_2in1" && isChkOn("opt_smartlink")) {
+        pushOpt("삼성 스마트링크", getNum("cfg_smartlink"), false);
+      }
+      if (isWallCat(model.cat) && isChkOn("opt_safety")) {
+        pushOpt("안전작업비", getSafetyCost(model).fee, false);
+      }
+      if (isChkOn("opt_pump")) pushOpt("배수펌프", getPumpCost(model), false);
+      if (isChkOn("opt_base")) pushOpt("실외기 베이스", getNum("cfg_base_outdoor"), false);
+      if (breakerSel !== "none") pushOpt("차단기 " + (BREAKER_LABEL[breakerSel] || breakerSel), getBreakerFee(), false);
+      if (angleSel !== "none") pushOpt("실외기 앵글 " + (ANGLE_LABEL[angleSel] || angleSel), getAngleFee(), false);
+    }
+
+    const extraCost = included ? (pipeCost + carryFee + optCost) : 0;
+    const instCost = baseFee + extraCost;
+    const grandTotal = unitPrice + baseFee + shipPrice + extraCost;
+    return {
+      model, unitPrice, shipPrice, baseInfo, baseFee, included,
+      pipeUnit, basePipeM, pipeMeters: effMeters, extraM, pipeCost,
+      carry, carryFee, optCost, extraCost, instCost, grandTotal, selectedOptLabels
+    };
+  }
+
+  function renderCost() {
+    const t = calcTotals();
+    document.getElementById("hero-selected-name").textContent = t.model.name + " · " + t.model.code;
+    document.getElementById("hero-total").innerHTML = t.grandTotal.toLocaleString() + '<span class="unit">원</span>';
+    document.getElementById("hb-unit").textContent = t.unitPrice.toLocaleString() + "원";
+    document.getElementById("hb-base").textContent = !t.included ? "미포함" : (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원");
+    document.getElementById("hb-ship").textContent = t.shipPrice === 0 ? "무료" : t.shipPrice.toLocaleString() + "원";
+    document.getElementById("hb-inst").textContent = t.extraCost.toLocaleString() + "원";
+
+    document.querySelectorAll("#install-mode-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.mode === installMode);
+    });
+    document.getElementById("install-model").textContent = t.model.name + " · " + t.model.code;
+    const feeEl = document.getElementById("install-fee");
+    const boxEl = document.getElementById("install-box");
+    if (installMode === "device_only") {
+      feeEl.textContent = "미포함";
+      feeEl.classList.remove("nego");
+      boxEl.classList.add("off");
+      document.getElementById("install-desc").textContent = "기기만 구매 — 기본설치비와 추가 설치비(배관·층간운반·현장 항목)가 합계에서 제외됩니다.";
+    } else {
+      feeEl.textContent = t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원";
+      feeEl.classList.toggle("nego", !!t.baseInfo.nego);
+      boxEl.classList.remove("off");
+      document.getElementById("install-desc").textContent = t.baseInfo.desc;
+    }
+    ["pipe-card", "carry-card", "extra-card"].forEach(id => {
+      document.getElementById(id).style.display = t.included ? "" : "none";
+    });
+
+    if (isCeilingCat(t.model.cat)) {
+      document.getElementById("pipe-base-sub").textContent = `천장형은 기본배관 미포함 · 1m당 ${t.pipeUnit.toLocaleString()}원 (입력하신 배관 길이 전체 기준, 현장 확인 후 최종 안내)`;
+      document.getElementById("pipe-extra-desc").textContent = t.extraM > 0
+        ? `${t.extraM}m × ${t.pipeUnit.toLocaleString()}원 = ${t.pipeCost.toLocaleString()}원`
+        : "배관 길이 0m (추가 없음)";
+    } else {
+      document.getElementById("pipe-base-sub").textContent = `기본 배관 5m 포함 · 초과 시 1m당 ${t.pipeUnit.toLocaleString()}원`;
+      document.getElementById("pipe-extra-desc").textContent = t.extraM > 0
+        ? `기본 5m 초과 +${t.extraM}m (${t.pipeCost.toLocaleString()}원)`
+        : "기본 5m 내외 (추가 없음)";
+    }
+    document.getElementById("pipe-val").textContent = t.pipeMeters + "m";
+
+    const carryUnit = getNum("cfg_carry_floor");
+    document.querySelectorAll("#floor-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.floor === floorSel);
+      const f = c.dataset.floor;
+      if (f === "none") c.textContent = "없음 (1~2층·엘리베이터)";
+      else if (f === "high") c.textContent = "10층 이상 (협의)";
+      else c.textContent = f + "층 (" + (parseInt(f, 10) * carryUnit).toLocaleString() + "원)";
+    });
+    document.getElementById("carry-desc").textContent = t.carry.nego
+      ? "10층 이상 고층 · 현장 협의"
+      : (t.carryFee > 0 ? t.carry.label + " · " + t.carryFee.toLocaleString() + "원" : "없음 (1~2층 또는 엘리베이터) · 0원");
+
+    const rep = getReplaceCost(t.model);
+    document.getElementById("price-replace").textContent = rep.nego ? "협의" : "+" + rep.fee.toLocaleString() + "원";
+    document.getElementById("nitro-val").textContent = nitroCount + "대";
+    document.getElementById("nitro-unit-desc").textContent = "대당 " + getNum("cfg_nitro").toLocaleString() + "원";
+    document.getElementById("price-nitro-total").textContent = (nitroCount * getNum("cfg_nitro")).toLocaleString() + "원";
+
+    const smartRow = document.getElementById("row-smartlink");
+    smartRow.style.display = (t.model.brand === "samsung" && t.model.cat === "home_2in1") ? "" : "none";
+    document.getElementById("price-smartlink").textContent = "+" + getNum("cfg_smartlink").toLocaleString() + "원";
+
+    const safetyRow = document.getElementById("row-safety");
+    safetyRow.style.display = isWallCat(t.model.cat) ? "" : "none";
+    document.getElementById("price-safety").textContent = "+" + getSafetyCost(t.model).fee.toLocaleString() + "원";
+
+    document.getElementById("price-pump").textContent = "+" + getPumpCost(t.model).toLocaleString() + "원";
+    document.getElementById("price-base").textContent = "+" + getNum("cfg_base_outdoor").toLocaleString() + "원";
+
+    const remNo = getRemoveCost(t.model, "no");
+    const remYes = getRemoveCost(t.model, "yes");
+    document.querySelectorAll("#remove-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.remove === removeSel);
+      if (c.dataset.remove === "none") c.textContent = "철거 없음";
+      else if (c.dataset.remove === "no") c.textContent = "철거 (수거 미포함) · " + (remNo.nego ? "협의" : remNo.fee.toLocaleString() + "원");
+      else c.textContent = "철거 + 수거 포함 · " + (remYes.nego ? "협의" : remYes.fee.toLocaleString() + "원");
+    });
+
+    document.querySelectorAll("#breaker-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.breaker === breakerSel);
+      const k = c.dataset.breaker;
+      if (k === "none") c.textContent = "없음";
+      else if (k === "s20") c.textContent = "단상 20~30A · " + getNum("cfg_breaker_s20").toLocaleString() + "원";
+      else if (k === "s40") c.textContent = "단상 40~50A · " + getNum("cfg_breaker_s40").toLocaleString() + "원";
+      else c.textContent = "삼상 · " + getNum("cfg_breaker_tri").toLocaleString() + "원";
+    });
+
+    document.querySelectorAll("#angle-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.angle === angleSel);
+      const k = c.dataset.angle;
+      if (k === "none") c.textContent = "없음";
+      else if (k === "small") c.textContent = "소 (900mm 이하) · " + getNum("cfg_angle_small").toLocaleString() + "원";
+      else if (k === "mid") c.textContent = "중 (1000~1150mm) · " + getNum("cfg_angle_mid").toLocaleString() + "원";
+      else if (k === "large") c.textContent = "대 (1200mm) · " + getNum("cfg_angle_large").toLocaleString() + "원";
+      else c.textContent = "보유 앵글 · " + getNum("cfg_angle_own").toLocaleString() + "원";
+    });
+
+    document.getElementById("hero-summary").textContent = getCfg("cfg_notice");
+    renderQuotePreview();
+  }
+
+  function renderQuotePreview() {
+    const t = calcTotals();
+    const name = document.getElementById("cust-name").value.trim() || "(미입력)";
+    const phone = document.getElementById("cust-phone").value.trim() || "(미입력)";
+    const addr = document.getElementById("cust-addr").value.trim() || "(미입력)";
+    const date = document.getElementById("cust-date").value.trim() || "(미입력)";
+    const opts = t.selectedOptLabels.length ? t.selectedOptLabels.join(", ") : "없음";
+
+    const lines = [
+      `[${getCfg("cfg_kicker").split("·")[0].trim()} 에어컨 설치 신청]`,
+      `- 제품: ${t.model.name} (${t.model.code})`,
+      t.included
+        ? `- 기본설치: 포함 · ${t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원"}`
+        : "- 설치: 기기만 구매 (설치 미포함)"
+    ];
+    if (t.included) {
+      lines.push(`- 배관 길이: ${t.pipeMeters}m (${isCeilingCat(t.model.cat) ? "기본배관 미포함" : "기본 5m 포함"} · 추가 ${t.extraM}m × ${t.pipeUnit.toLocaleString()}원 = ${t.pipeCost.toLocaleString()}원)`);
+      lines.push(`- 층간운반비: ${t.carry.nego ? "협의 (10층 이상 고층)" : (t.carryFee > 0 ? t.carry.label + " " + t.carryFee.toLocaleString() + "원" : "없음")}`);
+      lines.push(`- 추가 항목: ${opts}`);
+    }
+    lines.push(`- 예상 합계: ${t.grandTotal.toLocaleString()}원 (기기 ${t.unitPrice.toLocaleString()} / 기본설치 ${t.included ? (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString()) : "미포함"} / 배송 ${t.shipPrice.toLocaleString()} / 추가설치 ${t.extraCost.toLocaleString()})`);
+    lines.push("");
+    lines.push(`- 성함: ${name}`);
+    lines.push(`- 연락처: ${phone}`);
+    lines.push(`- 설치 주소: ${addr}`);
+    lines.push(`- 설치 희망일: ${date}`);
+    document.getElementById("quote-preview").textContent = lines.join("\n");
+  }
+
+  ["cust-name", "cust-phone", "cust-addr", "cust-date"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderQuotePreview);
+  });
+
+  document.getElementById("pipe-minus").addEventListener("click", () => {
+    const minM = isCeilingCat(getSelectedModel().cat) ? 0 : 5;
+    if (pipeMeters > minM) {
+      pipeMeters--;
+      localStorage.setItem("ac_pipe", String(pipeMeters));
+      renderCost();
+    }
+  });
+  document.getElementById("pipe-plus").addEventListener("click", () => {
+    if (pipeMeters < 30) {
+      pipeMeters++;
+      localStorage.setItem("ac_pipe", String(pipeMeters));
+      renderCost();
+    }
+  });
+
+  extraChks.forEach(chk => {
+    const k = chk.dataset.key;
+    if (localStorage.getItem(k) === "1") chk.checked = true;
+    chk.addEventListener("change", () => {
+      localStorage.setItem(k, chk.checked ? "1" : "0");
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#install-mode-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      installMode = c.dataset.mode === "device_only" ? "device_only" : "included";
+      localStorage.setItem("ac_install_mode", installMode);
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#floor-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      floorSel = c.dataset.floor || "none";
+      localStorage.setItem("ac_floor", floorSel);
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#remove-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      removeSel = c.dataset.remove || "none";
+      localStorage.setItem("opt_remove", removeSel);
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#breaker-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      breakerSel = c.dataset.breaker || "none";
+      localStorage.setItem("opt_breaker", breakerSel);
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#angle-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      angleSel = c.dataset.angle || "none";
+      localStorage.setItem("opt_angle", angleSel);
+      renderCost();
+    });
+  });
+
+  document.getElementById("nitro-minus").addEventListener("click", () => {
+    if (nitroCount > 0) {
+      nitroCount--;
+      localStorage.setItem("opt_nitro", String(nitroCount));
+      renderCost();
+    }
+  });
+  document.getElementById("nitro-plus").addEventListener("click", () => {
+    if (nitroCount < 10) {
+      nitroCount++;
+      localStorage.setItem("opt_nitro", String(nitroCount));
+      renderCost();
+    }
+  });
+
+  // (Live preview replaces clipboard API)
+
+  // Size guide
+  const sizeChips = document.querySelectorAll("#size-chips .chip");
+  function renderSize(key) {
+    const s = SIZES[key] || SIZES.room1;
+    sizeChips.forEach(c => c.classList.toggle("selected", c.dataset.size === key));
+    document.getElementById("size-tag").textContent = s.tag;
+    document.getElementById("size-title").textContent = s.title;
+    document.getElementById("size-desc").textContent = s.desc;
+  }
+  sizeChips.forEach(c => {
+    c.addEventListener("click", () => {
+      localStorage.setItem("ac_size", c.dataset.size);
+      renderSize(c.dataset.size);
+    });
+  });
+  renderSize(localStorage.getItem("ac_size") || "room1");
+
+  document.querySelectorAll(".pre-chk").forEach(chk => {
+    const k = chk.dataset.key;
+    if (localStorage.getItem(k) === "1") chk.checked = true;
+    chk.addEventListener("change", () => {
+      localStorage.setItem(k, chk.checked ? "1" : "0");
+    });
+  });
+
+  // ---- 설치 신청 접수 (FormSubmit AJAX) ----
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/torokk0510@naver.com";
+  const applyForm = document.getElementById("apply-form");
+  const submitBtn = document.getElementById("submit-request");
+  const copyBtn = document.getElementById("copy-request");
+  const statusEl = document.getElementById("submit-status");
+  const copyMsgEl = document.getElementById("copy-msg");
+  const quoteEl = document.getElementById("quote-preview");
+  let submitting = false;
+
+  function setStatus(kind, text) {
+    statusEl.className = "submit-status" + (kind ? " " + kind : "");
+    statusEl.textContent = text || "";
+  }
+  function setCopyMsg(text) {
+    copyMsgEl.textContent = text;
+  }
+  function getCustomer() {
+    return {
+      name: document.getElementById("cust-name").value.trim(),
+      phone: document.getElementById("cust-phone").value.trim(),
+      addr: document.getElementById("cust-addr").value.trim(),
+      date: document.getElementById("cust-date").value.trim()
+    };
+  }
+
+  function buildSubmitPayload() {
+    const t = calcTotals();
+    const c = getCustomer();
+    return {
+      _subject: `[푸른공조 설치신청] ${c.name} / ${t.model.name}`,
+      _template: "table",
+      _captcha: "false",
+      "성함": c.name,
+      "연락처": c.phone,
+      "설치 주소": c.addr,
+      "설치 희망일": c.date || "(미입력)",
+      "제품": `${t.model.name} (${t.model.code})`,
+      "예상 합계": `${t.grandTotal.toLocaleString()}원`,
+      "접수 시각": new Date().toLocaleString("ko-KR"),
+      "신청 내역": quoteEl.textContent
+    };
+  }
+
+  applyForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    const c = getCustomer();
+    const missing = [];
+    if (!c.name) missing.push("성함");
+    if (!c.phone) missing.push("연락처");
+    if (!c.addr) missing.push("설치 주소");
+    if (missing.length) {
+      setStatus("error", missing.join(", ") + "을(를) 입력해 주세요.");
+      const firstId = !c.name ? "cust-name" : (!c.phone ? "cust-phone" : "cust-addr");
+      document.getElementById(firstId).focus();
+      return;
+    }
+    if (c.phone.replace(/[^0-9]/g, "").length < 9) {
+      setStatus("error", "연락처를 정확히 입력해 주세요. (예: 010-1234-5678)");
+      document.getElementById("cust-phone").focus();
+      return;
+    }
+
+    submitting = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "전송 중…";
+    setStatus("pending", "신청 내용을 푸른공조로 전송하고 있습니다…");
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(buildSubmitPayload())
+      });
+      let data = null;
+      try { data = await res.json(); } catch (err) { data = null; }
+      // FormSubmit answers HTTP 200 even on refusal; success is the string "true".
+      if (res.ok && data && String(data.success) === "true") {
+        setStatus("success", "설치 신청이 접수되었습니다.\n확인 후 입력하신 연락처로 연락드리겠습니다.");
+      } else {
+        const msg = data && data.message ? String(data.message) : ("HTTP " + res.status);
+        if (/activation/i.test(msg)) {
+          setStatus("error", "접수 준비(메일 인증)가 아직 완료되지 않았습니다.\n아래 '신청 내역 복사'로 내용을 복사해 카톡이나 문자로 보내주세요.");
+        } else {
+          setStatus("error", "전송에 실패했습니다.\n잠시 후 다시 시도하시거나 '신청 내역 복사'로 카톡·문자 접수해 주세요.");
+        }
+      }
+    } catch (err) {
+      setStatus("error", "네트워크 오류로 전송하지 못했습니다.\n'신청 내역 복사'로 내용을 복사해 카톡이나 문자로 보내주세요.");
+    } finally {
+      submitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "설치 신청하기";
+    }
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const text = quoteEl.textContent;
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (err) { ok = false; }
+    if (!ok) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (err) { ok = false; }
+    }
+    if (ok) {
+      setCopyMsg("신청 내역을 복사했습니다. 카톡이나 문자로 붙여넣어 보내주세요.");
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(quoteEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      setCopyMsg("복사가 자동으로 되지 않았습니다. 선택된 내용을 길게 눌러 복사해 주세요.");
+    }
+  });
+
+  if (!catHasModels(currentBrand, currentCat)) {
+    currentCat = firstAvailableCat(currentBrand);
+  }
+  renderTextAndPrices();
+  renderBrandsAndModels();
+  renderCost();
+})();
+</script>
+</body>
+</html>
