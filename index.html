@@ -785,6 +785,71 @@
     color: var(--quiet);
   }
   .note-list li + li { margin-top: 4px; }
+
+  /* 현장 추가비용 강조 안내 */
+  .extra-warn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 13px 14px;
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-left: 5px solid #F59E0B;
+    border-radius: 14px;
+    color: #92400E;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    box-shadow: 0 1px 4px rgb(245 158 11 / .10);
+  }
+  .extra-warn .warn-ico { flex-shrink: 0; font-size: 17px; line-height: 1.2; }
+
+  /* 취소 · 위약금 안내 (페이지 하단) */
+  .cancel-notice {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+  }
+  .cancel-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 9px;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .cancel-title .warn-ico { font-size: 16px; line-height: 1.2; }
+  .cancel-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cancel-list li {
+    position: relative;
+    padding-left: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .cancel-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .62em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
 </style>
 </head>
 <body>
@@ -1063,6 +1128,11 @@
         </div>
       </div>
 
+      <div class="extra-warn" id="extra-warn" role="note">
+        <span class="warn-ico" aria-hidden="true">⚠️</span>
+        <span>이외 추가비용이 현장에 따라 발생할 수 있습니다.</span>
+      </div>
+
       <details class="note-details">
         <summary>기타 현장 발생 가능 항목 보기</summary>
         <ul class="note-list">
@@ -1202,6 +1272,15 @@
       </div>
     </div>
   </section>
+
+  <!-- 취소 · 위약금 안내 -->
+  <footer class="cancel-notice" id="cancel-notice" aria-label="취소 및 위약금 안내">
+    <div class="cancel-title"><span class="warn-ico" aria-hidden="true">⚠️</span>취소 및 위약금 안내</div>
+    <ul class="cancel-list">
+      <li>추가비용으로 인한 취소 및 단순변심 취소는 취소 위약금이 발생합니다.(5만원)</li>
+      <li>설치전 영업일 기준 3일전에는 무상 취소가 가능합니다.</li>
+    </ul>
+  </footer>
 </div>
 
 <script>
