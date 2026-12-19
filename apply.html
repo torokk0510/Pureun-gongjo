@@ -218,28 +218,48 @@
     .promo-call svg { width: 15px; height: 15px; }
     .promo-call-num { font-size: 13px; }
   }
-  .promo-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 12px 5px 10px;
-    border-radius: 999px;
-    background: #EFF6FF;
+  .promo-banner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #EFF6FF 0%, #F5F9FF 100%);
     border: 1px solid #BFDBFE;
+    box-shadow: 0 2px 8px rgb(0 102 204 / .10), inset 0 1px 0 rgb(255 255 255 / .75);
     color: var(--brand-ink);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
     line-height: 1.2;
-    box-shadow: 0 1px 3px rgb(0 102 204 / .08);
   }
-  .promo-badge-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #0066CC;
-    box-shadow: 0 0 0 3px rgb(0 102 204 / .14);
+  .promo-banner-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 22px;
+    white-space: nowrap;
+  }
+  .promo-banner-item + .promo-banner-item {
+    border-left: 1px solid #C7DCFA;
+  }
+  .promo-banner-icon {
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
+    display: block;
+    color: #0066CC;
+  }
+  .promo-banner-text {
+    min-width: 0;
+  }
+  @media (max-width: 380px) {
+    .promo-banner { padding: 11px 8px; font-size: 13.5px; }
+    .promo-banner-item { gap: 4px; }
+    .promo-banner-icon { width: 15px; height: 15px; }
   }
 
   .tabs {
@@ -1010,7 +1030,20 @@
           </span>
         </a>
       </div>
-      <span class="promo-badge"><span class="promo-badge-dot" aria-hidden="true"></span>친절상담</span>
+      <div class="promo-banner" role="note" aria-label="연중무휴 · 친절상담 · 전국배송">
+        <span class="promo-banner-item">
+          <svg class="promo-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.2V12l3.2 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="promo-banner-text">연중무휴</span>
+        </span>
+        <span class="promo-banner-item">
+          <svg class="promo-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 13.5v-1.7a7.8 7.8 0 0 1 15.6 0v1.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="3" y="12.6" width="4" height="6.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="17" y="12.6" width="4" height="6.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M19 18.8a3.2 3.2 0 0 1-3.1 2.4h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="promo-banner-text">친절상담</span>
+        </span>
+        <span class="promo-banner-item">
+          <svg class="promo-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 6.4h10.6v9.2H2.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.4 9.2h3.9l3.4 3.2v3.2h-7.3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="7" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="17.8" r="1.9" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+          <span class="promo-banner-text">전국배송</span>
+        </span>
+      </div>
     </div>
   </section>
 
