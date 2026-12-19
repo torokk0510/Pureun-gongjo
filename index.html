@@ -740,6 +740,9 @@
   .install-fee { font-size: 20px; font-weight: 700; color: var(--brand); }
   .install-fee.nego { font-size: 16px; }
   .install-box .row-desc { margin-top: 6px; }
+  .pipe-type-block { margin-top: 14px; }
+  .pipe-type-label { margin: 0 0 8px; font-weight: 600; }
+  #pipe-type-note { margin-top: 8px; }
   .opt-block {
     margin-top: 8px;
     padding: 12px 14px;
@@ -958,6 +961,14 @@
       <div class="chips" id="install-mode-chips">
         <button type="button" class="chip selected" data-mode="included">기본설치 포함</button>
         <button type="button" class="chip" data-mode="device_only">기기만 구매 (설치 미포함)</button>
+      </div>
+      <div class="pipe-type-block" id="pipe-type-wrap">
+        <div class="row-desc pipe-type-label">배관 기준</div>
+        <div class="chips" id="pipe-type-chips">
+          <button type="button" class="chip selected" data-pipetype="normal">일반 배관 기준</button>
+          <button type="button" class="chip" data-pipetype="embedded">매립 배관 기준</button>
+        </div>
+        <div class="row-desc" id="pipe-type-note">기본 배관 5M 포함 기준 금액입니다.</div>
       </div>
       <div class="install-box" id="install-box">
         <div class="install-model" id="install-model"></div>
@@ -1611,6 +1622,9 @@
     cfg_base_home_stand: "150000",
     cfg_base_home_2in1: "300000",
     cfg_base_home_stand_hc: "300000",
+    cfg_base_emb_wall: "150000",
+    cfg_base_emb_home_stand: "200000",
+    cfg_base_emb_home_2in1: "350000",
     cfg_base_ind_stand_low: "300000",
     cfg_base_ind_stand_high: "600000",
     cfg_base_ind_stand_hc_low: "300000",
@@ -1694,6 +1708,8 @@
   if (isNaN(pipeMeters) || pipeMeters < 0) pipeMeters = 5;
 
   let installMode = localStorage.getItem("ac_install_mode") === "device_only" ? "device_only" : "included";
+  // 배관 기준: normal(일반 배관) / embedded(매립 배관)
+  let pipeType = localStorage.getItem("ac_pipe_type") === "embedded" ? "embedded" : "normal";
   let floorSel = localStorage.getItem("ac_floor") || "none";
   // legacy 저장값("4"~"9")은 4층 이상 협의("high")로 마이그레이션
   if (["4", "5", "6", "7", "8", "9"].indexOf(floorSel) !== -1) {
@@ -1953,40 +1969,67 @@
     return c === "ind_stand" || c === "ind_stand_hc" || c === "ceiling_ac" || c === "ceiling_hc";
   }
 
+  // 기본설치비 표시 문구: 협의(nego) → '협의', + 협의(plusNego) → '300,000원 + 협의'
+  function baseFeeText(info) {
+    if (!info) return "";
+    if (info.nego) return "협의";
+    return info.fee.toLocaleString() + "원" + (info.plusNego ? " + 협의" : "");
+  }
+
   function getBaseInstall(model) {
     const py = Number(model.pyeong);
     const c = model.cat;
+    const emb = pipeType === "embedded";
     if (c === "wall_ac") {
+      if (emb) return { fee: getNum("cfg_base_emb_wall"), nego: false, plusNego: false, desc: "벽걸이 에어컨 · 매립 배관 기준 · 전기작업 별도 · 기본배관 5M 포함" };
       return py <= 13
-        ? { fee: getNum("cfg_base_wall_ac_low"), nego: false, desc: "벽걸이 에어컨 6~13평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
-        : { fee: getNum("cfg_base_wall_ac_high"), nego: false, desc: "벽걸이 에어컨 15~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
+        ? { fee: getNum("cfg_base_wall_ac_low"), nego: false, plusNego: false, desc: "벽걸이 에어컨 6~13평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
+        : { fee: getNum("cfg_base_wall_ac_high"), nego: false, plusNego: false, desc: "벽걸이 에어컨 15~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
     }
     if (c === "wall_hc") {
+      const normal = py <= 10 ? getNum("cfg_base_wall_hc_low") : getNum("cfg_base_wall_hc_high");
+      const range = py <= 10 ? "7~10평" : "11~16평";
+      if (emb) return { fee: Math.max(normal, getNum("cfg_base_emb_wall")), nego: false, plusNego: true, desc: "벽걸이 냉난방기 " + range + " 기준 · 매립 배관 기준 · 기본배관 5M 포함 · 현장 확인 후 협의" };
       return py <= 10
-        ? { fee: getNum("cfg_base_wall_hc_low"), nego: false, desc: "벽걸이 냉난방기 7~10평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
-        : { fee: getNum("cfg_base_wall_hc_high"), nego: false, desc: "벽걸이 냉난방기 11~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
+        ? { fee: getNum("cfg_base_wall_hc_low"), nego: false, plusNego: false, desc: "벽걸이 냉난방기 7~10평 기준 · 전기작업 별도 · 기본배관 5M 포함" }
+        : { fee: getNum("cfg_base_wall_hc_high"), nego: false, plusNego: false, desc: "벽걸이 냉난방기 11~16평 기준 · 전기작업 별도 · 기본배관 5M 포함" };
     }
-    if (c === "home_stand") return { fee: getNum("cfg_base_home_stand"), nego: false, desc: "가정용 스탠드 에어컨 · 모든 평수 기준 · 기본배관 5M 포함" };
+    if (c === "home_stand") {
+      if (emb) return { fee: getNum("cfg_base_emb_home_stand"), nego: false, plusNego: false, desc: "가정용 스탠드 에어컨 · 매립 배관 기준 · 모든 평수 기준 · 기본배관 5M 포함" };
+      return { fee: getNum("cfg_base_home_stand"), nego: false, plusNego: false, desc: "가정용 스탠드 에어컨 · 모든 평수 기준 · 기본배관 5M 포함" };
+    }
     if (c === "home_2in1") {
-      let d = "가정용 투인원 에어컨 · 모든 평수 기준 · 기본배관 5M 포함";
+      let d = "가정용 투인원 에어컨 · " + (emb ? "매립 배관 기준 · " : "") + "모든 평수 기준 · 기본배관 5M 포함";
       if (model.brand === "samsung") d += " · 삼성 투인원은 스마트링크 별도 " + getNum("cfg_smartlink").toLocaleString() + "원(개당 1만 원 × 4)";
-      return { fee: getNum("cfg_base_home_2in1"), nego: false, desc: d };
+      return { fee: emb ? getNum("cfg_base_emb_home_2in1") : getNum("cfg_base_home_2in1"), nego: false, plusNego: false, desc: d };
     }
-    if (c === "home_stand_hc") return { fee: getNum("cfg_base_home_stand_hc"), nego: false, desc: "가정용 냉난방 스탠드 · 40평 이하 기준 · 기본배관 5M 포함" };
+    if (c === "home_stand_hc") {
+      const normal = getNum("cfg_base_home_stand_hc");
+      if (emb) return { fee: Math.max(normal, getNum("cfg_base_emb_home_stand")), nego: false, plusNego: true, desc: "가정용 냉난방 스탠드 · 매립 배관 기준 · 40평 이하 기준 · 기본배관 5M 포함 · 현장 확인 후 협의" };
+      return { fee: normal, nego: false, plusNego: false, desc: "가정용 냉난방 스탠드 · 40평 이하 기준 · 기본배관 5M 포함" };
+    }
     if (c === "ind_stand") {
-      if (py > 80) return { fee: 0, nego: true, desc: "산업용 스탠드 에어컨 80평 초과 규격 · 기본배관 5M 포함 · 현장 협의" };
-      if (py > 40) return { fee: getNum("cfg_base_ind_stand_high"), nego: false, desc: "산업용 스탠드 에어컨 41~80평 기준 · 기본배관 5M 포함" };
-      return { fee: getNum("cfg_base_ind_stand_low"), nego: false, desc: "산업용 스탠드 에어컨 40평 이하 기준 · 기본배관 5M 포함" };
+      if (py > 80) return { fee: 0, nego: true, plusNego: false, desc: "산업용 스탠드 에어컨 80평 초과 규격 · 기본배관 5M 포함 · 현장 협의" };
+      const fee = py > 40 ? getNum("cfg_base_ind_stand_high") : getNum("cfg_base_ind_stand_low");
+      if (emb) return { fee: fee, nego: false, plusNego: true, desc: "산업용 스탠드 에어컨 " + (py > 40 ? "41~80평" : "40평 이하") + " 기준 · 매립 배관 기준 · 기본배관 5M 포함 · 현장 확인 후 협의" };
+      return py > 40
+        ? { fee: fee, nego: false, plusNego: false, desc: "산업용 스탠드 에어컨 41~80평 기준 · 기본배관 5M 포함" }
+        : { fee: fee, nego: false, plusNego: false, desc: "산업용 스탠드 에어컨 40평 이하 기준 · 기본배관 5M 포함" };
     }
     if (c === "ind_stand_hc") {
-      if (py > 80) return { fee: 0, nego: true, desc: "산업용 스탠드 냉난방기 80평 초과 규격 · 전기작업 협의 · 현장 협의" };
-      if (py > 40) return { fee: getNum("cfg_base_ind_stand_hc_high"), nego: false, desc: "산업용 스탠드 냉난방기 41~80평 기준 · 전기작업 협의 · 기본배관 5M 포함" };
-      return { fee: getNum("cfg_base_ind_stand_hc_low"), nego: false, desc: "산업용 스탠드 냉난방기 40평 이하 기준 · 전기작업 협의 · 기본배관 5M 포함" };
+      if (py > 80) return { fee: 0, nego: true, plusNego: false, desc: "산업용 스탠드 냉난방기 80평 초과 규격 · 전기작업 협의 · 현장 협의" };
+      const fee = py > 40 ? getNum("cfg_base_ind_stand_hc_high") : getNum("cfg_base_ind_stand_hc_low");
+      if (emb) return { fee: fee, nego: false, plusNego: true, desc: "산업용 스탠드 냉난방기 " + (py > 40 ? "41~80평" : "40평 이하") + " 기준 · 매립 배관 기준 · 전기작업 협의 · 기본배관 5M 포함 · 현장 확인 후 협의" };
+      return py > 40
+        ? { fee: fee, nego: false, plusNego: false, desc: "산업용 스탠드 냉난방기 41~80평 기준 · 전기작업 협의 · 기본배관 5M 포함" }
+        : { fee: fee, nego: false, plusNego: false, desc: "산업용 스탠드 냉난방기 40평 이하 기준 · 전기작업 협의 · 기본배관 5M 포함" };
     }
     if (c === "ceiling_ac" || c === "ceiling_hc") {
-      return { fee: getNum("cfg_base_ceiling"), nego: false, desc: "천장형 " + (c === "ceiling_ac" ? "에어컨" : "냉난방기") + " · 모든 평수 기준 · 기본배관·드레인 미포함 · 진공작업 및 타공 1회 포함 · 전기작업 별도" };
+      const nm = "천장형 " + (c === "ceiling_ac" ? "에어컨" : "냉난방기");
+      if (emb) return { fee: getNum("cfg_base_ceiling"), nego: false, plusNego: true, desc: nm + " · 매립 배관 기준 · 모든 평수 기준 · 기본배관·드레인 미포함 · 진공작업 및 타공 1회 포함 · 전기작업 별도 · 현장 확인 후 협의" };
+      return { fee: getNum("cfg_base_ceiling"), nego: false, plusNego: false, desc: nm + " · 모든 평수 기준 · 기본배관·드레인 미포함 · 진공작업 및 타공 1회 포함 · 전기작업 별도" };
     }
-    return { fee: 0, nego: true, desc: "" };
+    return { fee: 0, nego: true, plusNego: false, desc: "" };
   }
 
   function getPipeUnit(model) {
@@ -2131,13 +2174,21 @@
     document.getElementById("hero-selected-name").textContent = t.model.name + " · " + t.model.code;
     document.getElementById("hero-total").innerHTML = t.grandTotal.toLocaleString() + '<span class="unit">원</span>';
     document.getElementById("hb-unit").textContent = t.unitPrice.toLocaleString() + "원";
-    document.getElementById("hb-base").textContent = !t.included ? "미포함" : (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원");
+    document.getElementById("hb-base").textContent = !t.included ? "미포함" : baseFeeText(t.baseInfo);
     document.getElementById("hb-ship").textContent = t.shipPrice === 0 ? "무료" : t.shipPrice.toLocaleString() + "원";
     document.getElementById("hb-inst").textContent = t.extraCost.toLocaleString() + "원";
 
     document.querySelectorAll("#install-mode-chips .chip").forEach(c => {
       c.classList.toggle("selected", c.dataset.mode === installMode);
     });
+    document.querySelectorAll("#pipe-type-chips .chip").forEach(c => {
+      c.classList.toggle("selected", c.dataset.pipetype === pipeType);
+    });
+    document.getElementById("pipe-type-wrap").style.display = t.included ? "" : "none";
+    document.getElementById("pipe-type-chips").style.display = t.included ? "" : "none";
+    document.getElementById("pipe-type-note").textContent = pipeType === "embedded"
+      ? "기존 매립배관을 사용하는 현장 기준 금액입니다."
+      : "기본 배관 5M 포함 기준 금액입니다.";
     document.getElementById("install-model").textContent = t.model.name + " · " + t.model.code;
     const feeEl = document.getElementById("install-fee");
     const boxEl = document.getElementById("install-box");
@@ -2147,8 +2198,8 @@
       boxEl.classList.add("off");
       document.getElementById("install-desc").textContent = "기기만 구매 — 기본설치비와 추가 설치비(배관·층간운반·현장 항목)가 합계에서 제외됩니다.";
     } else {
-      feeEl.textContent = t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원";
-      feeEl.classList.toggle("nego", !!t.baseInfo.nego);
+      feeEl.textContent = baseFeeText(t.baseInfo);
+      feeEl.classList.toggle("nego", !!t.baseInfo.nego || !!t.baseInfo.plusNego);
       boxEl.classList.remove("off");
       document.getElementById("install-desc").textContent = t.baseInfo.desc;
     }
@@ -2253,7 +2304,7 @@
       `[푸른공조 에어컨 설치 신청]`,
       `- 제품: ${t.model.name} (${t.model.code})`,
       t.included
-        ? `- 기본설치: 포함 · ${t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + "원"}`
+        ? `- 기본설치: 포함 (${pipeType === "embedded" ? "매립 배관" : "일반 배관"}) · ${baseFeeText(t.baseInfo)}`
         : "- 설치: 기기만 구매 (설치 미포함)"
     ];
     if (t.included) {
@@ -2261,7 +2312,10 @@
       lines.push(`- 층간운반비: ${t.carry.nego ? "협의 (4층 이상 고층)" : (t.carryFee > 0 ? t.carry.label + " " + t.carryFee.toLocaleString() + "원" : "없음")}`);
       lines.push(`- 추가 항목: ${opts}`);
     }
-    lines.push(`- 예상 합계: ${t.grandTotal.toLocaleString()}원 (기기 ${t.unitPrice.toLocaleString()} / 기본설치 ${t.included ? (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString()) : "미포함"} / 배송 ${t.shipPrice.toLocaleString()} / 추가설치 ${t.extraCost.toLocaleString()})`);
+    const baseSummary = t.included
+      ? (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString() + (t.baseInfo.plusNego ? " + 협의" : ""))
+      : "미포함";
+    lines.push(`- 예상 합계: ${t.grandTotal.toLocaleString()}원 (기기 ${t.unitPrice.toLocaleString()} / 기본설치 ${baseSummary} / 배송 ${t.shipPrice.toLocaleString()} / 추가설치 ${t.extraCost.toLocaleString()})`);
     lines.push("");
     lines.push(`- 성함: ${name}`);
     lines.push(`- 연락처: ${phone}`);
@@ -2348,6 +2402,14 @@
     c.addEventListener("click", () => {
       installMode = c.dataset.mode === "device_only" ? "device_only" : "included";
       localStorage.setItem("ac_install_mode", installMode);
+      renderCost();
+    });
+  });
+
+  document.querySelectorAll("#pipe-type-chips .chip").forEach(c => {
+    c.addEventListener("click", () => {
+      pipeType = c.dataset.pipetype === "embedded" ? "embedded" : "normal";
+      localStorage.setItem("ac_pipe_type", pipeType);
       renderCost();
     });
   });
@@ -2451,6 +2513,7 @@
     const c = getCustomer();
     const hasNego = t.included && (
       !!t.baseInfo.nego ||
+      !!t.baseInfo.plusNego ||
       !!t.carry.nego ||
       t.selectedOptLabels.some(function (s) { return s.indexOf("(협의)") !== -1; })
     );
