@@ -1862,7 +1862,7 @@
     if (isHcCat(model.cat)) {
       if (py <= 10) return getNum("cfg_pipe_hc_1");
       if (py <= 14) return getNum("cfg_pipe_hc_2");
-      if (py <= 29) return getNum("cfg_pipe_hc_3");
+      if (py < 40) return getNum("cfg_pipe_hc_3");
       return getNum("cfg_pipe_hc_4");
     }
     if (py <= 10) return getNum("cfg_pipe_cool_1");
@@ -2366,7 +2366,7 @@
       } else {
         const msg = data && data.message ? String(data.message) : ("HTTP " + res.status);
         if (/activation/i.test(msg)) {
-          setStatus("error", "접수 준비(메일 인증)가 아직 완료되지 않았습니다.\n아래 '신청 내역 복사'로 내용을 복사해 카톡이나 문자로 보내주세요.");
+          setStatus("error", "FormSubmit 메일 활성화(Activate Form)가 아직 안 되어 있습니다.\n네이버 메일(torokk0510@naver.com)로 활성화 메일을 방금 보냈습니다.\n메일 안의 ACTIVATE FORM 버튼을 한 번 누르시면, 지금 신청한 내용과 구매 알림 문자가 그대로 메일로 도착합니다.\n급하시면 아래 '신청 내역 복사'로 내용을 복사해 카톡이나 문자로 보내주세요.");
         } else {
           setStatus("error", "전송에 실패했습니다.\n잠시 후 다시 시도하시거나 '신청 내역 복사'로 카톡·문자 접수해 주세요.");
         }
