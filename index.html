@@ -1011,10 +1011,10 @@
 
       <div class="opt-block" id="row-remove">
         <div class="row-title">기존 제품 철거</div>
-        <div class="row-desc" id="remove-note">기존 제품 철거 비용은 기기 종류에 맞게 자동 적용됩니다. 냉난방기 철거는 협의입니다.</div>
+        <div class="row-desc" id="remove-note">벽걸이 2만 · 스탠드 3만 · 투인원 5만 · 중대형/산업용 5만부터 (천장형·가정용 냉난방기는 협의, 중대형·산업용은 현장 조건에 따라 추가 협의)</div>
         <div class="chips" id="remove-chips">
           <button type="button" class="chip selected" data-remove="none">철거 없음</button>
-          <button type="button" class="chip" data-remove="no">철거 (수거 미포함)</button>
+          <button type="button" class="chip" data-remove="no">철거</button>
         </div>
       </div>
 
@@ -1571,7 +1571,8 @@
     cfg_replace_multi: "100000",
     cfg_remove_wall: "20000",
     cfg_remove_stand: "30000",
-    cfg_remove_multi: "40000",
+    cfg_remove_multi: "50000",
+    cfg_remove_ind: "50000",
     cfg_smartlink: "40000",
     cfg_safety: "50000",
     cfg_breaker_s20: "50000",
@@ -1948,10 +1949,13 @@
   }
 
   function getRemoveCost(model) {
-    if (isHcCat(model.cat) || model.cat === "ceiling_ac") return { fee: 0, nego: true };
-    if (model.cat === "wall_ac") return { fee: getNum("cfg_remove_wall"), nego: false };
-    if (model.cat === "home_2in1") return { fee: getNum("cfg_remove_multi"), nego: false };
-    return { fee: getNum("cfg_remove_stand"), nego: false };
+    const c = model.cat;
+    if (c === "wall_ac") return { fee: getNum("cfg_remove_wall"), nego: false, from: false };
+    if (c === "home_stand") return { fee: getNum("cfg_remove_stand"), nego: false, from: false };
+    if (c === "home_2in1") return { fee: getNum("cfg_remove_multi"), nego: false, from: false };
+    if (c === "ind_stand" || c === "ind_stand_hc") return { fee: getNum("cfg_remove_ind"), nego: false, from: true };
+    // 천장형(에어컨·냉난방기) · 가정용 냉난방기(벽걸이·스탠드)는 협의
+    return { fee: 0, nego: true, from: false };
   }
 
   function getSafetyCost() {
@@ -1984,6 +1988,7 @@
 
   function optionLabelWithPrice(label, info) {
     if (info.nego) return label + " (협의)";
+    if (info.from) return label + " (" + info.fee.toLocaleString() + "원~)";
     return label + " (" + info.fee.toLocaleString() + "원)";
   }
 
@@ -2019,9 +2024,9 @@
     let optCost = 0;
     const selectedOptLabels = [];
     if (included) {
-      const pushOpt = (label, fee, nego) => {
+      const pushOpt = (label, fee, nego, from) => {
         optCost += fee || 0;
-        selectedOptLabels.push(optionLabelWithPrice(label, { fee: fee || 0, nego: !!nego }));
+        selectedOptLabels.push(optionLabelWithPrice(label, { fee: fee || 0, nego: !!nego, from: !!from }));
       };
       if (wireM > 0) {
         pushOpt("전기선 추가 " + wireM + "m", wireCost, false);
@@ -2038,7 +2043,7 @@
       }
       if (removeSel !== "none") {
         const r = getRemoveCost(model);
-        pushOpt("기존 철거(수거 미포함)", r.fee, r.nego);
+        pushOpt("기존 제품 철거", r.fee, r.nego, r.from);
       }
       if (model.brand === "samsung" && model.cat === "home_2in1" && isChkOn("opt_smartlink")) {
         pushOpt("삼성 스마트링크", getNum("cfg_smartlink"), false);
@@ -2152,7 +2157,7 @@
     document.querySelectorAll("#remove-chips .chip").forEach(c => {
       c.classList.toggle("selected", c.dataset.remove === removeSel);
       if (c.dataset.remove === "none") c.textContent = "철거 없음";
-      else if (c.dataset.remove === "no") c.textContent = "철거 (수거 미포함) · " + (remNo.nego ? "협의" : remNo.fee.toLocaleString() + "원");
+      else if (c.dataset.remove === "no") c.textContent = "철거 · " + (remNo.nego ? "협의" : remNo.fee.toLocaleString() + "원" + (remNo.from ? "~" : ""));
     });
 
     document.querySelectorAll("#breaker-chips .chip").forEach(c => {
