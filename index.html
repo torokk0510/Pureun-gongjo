@@ -2136,12 +2136,58 @@
     };
   }
 
+  function formatHopeDate(iso) {
+    if (!iso) return "";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    return `${m[1]}년 ${parseInt(m[2], 10)}월 ${parseInt(m[3], 10)}일`;
+  }
+
+  // 고객에게 보내는 [푸른공조시스템 구매 알림 문자] 양식.
+  // FormSubmit basic 메일 템플릿은 값을 <pre style="white-space: pre-wrap"> 안에 넣어
+  // 줄바꿈과 빈 줄(단락)을 그대로 보존한다.
+  function buildCustomerNotice(t) {
+    const c = getCustomer();
+    const hasNego = t.included && (
+      !!t.baseInfo.nego ||
+      !!t.carry.nego ||
+      t.selectedOptLabels.some(function (s) { return s.indexOf("(협의)") !== -1; })
+    );
+    const totalText = t.grandTotal.toLocaleString() + "원" + (hasNego ? " (현장 협의 항목 별도)" : "");
+    const dateText = c.date ? formatHopeDate(c.date) : "추후 협의";
+    return [
+      "[푸른공조시스템 구매 알림 문자]",
+      "고객님, 에어컨 설치일정 및 정보 안내드립니다.",
+      "",
+      `● 고객(전화번호): ${c.name} (${c.phone})`,
+      `● 설치 상세주소: ${c.addr}`,
+      `● 모델명: ${t.model.name} (${t.model.code})`,
+      `● 설치 일정: ${dateText}`,
+      "(전날 밤 혹은 당일 아침에 기사님 해피콜)",
+      `● 총금액: ${totalText}`,
+      "● 예약금: ",
+      "> 카카오 3333-03-4216950",
+      "(이용화)",
+      "● 잔금: ",
+      "(설치 후 쿠팡결제, 플랫폼결제 가능하십니다)",
+      "(실내외기, 기본설치비, 배송비 포함)",
+      "추가설치비 발생 할 수 있습니다.",
+      "부가세별도입니다.",
+      "*설치 취소는 불가합니다*",
+      "(취소 위약금 발생)",
+      "기사님 방문 전날 저녁~ 밤이나, 해당일 아침 중으로 전화 드릴 예정이며,",
+      "기사님과 통화 후 시간 조율하시면 됩니다.",
+      "설치관련 문의나 변경사항 있으시면 언제든 편하게 연락 주세요 😊",
+      "감사합니다!"
+    ].join("\n");
+  }
+
   function buildSubmitPayload() {
     const t = calcTotals();
     const c = getCustomer();
     return {
       _subject: `[푸른공조 설치신청] ${c.name} / ${t.model.name}`,
-      _template: "table",
+      _template: "basic",
       _captcha: "false",
       "성함": c.name,
       "연락처": c.phone,
@@ -2150,7 +2196,8 @@
       "제품": `${t.model.name} (${t.model.code})`,
       "예상 합계": `${t.grandTotal.toLocaleString()}원`,
       "접수 시각": new Date().toLocaleString("ko-KR"),
-      "신청 내역": quoteEl.textContent
+      "신청 내역": quoteEl.textContent,
+      "안내문자 양식": buildCustomerNotice(t)
     };
   }
 
