@@ -2305,11 +2305,20 @@
     ].join("\n");
   }
 
+  // UTF-8 문자열을 Base64URL(A-Za-z0-9_-)로 인코딩한다. 메일 앱 자동 링크 인식이
+  // 괄호·별표·느낌표·% 같은 문자에서 URL을 끊지 못하도록 URL에는 이 문자들만 넣는다.
+  function toBase64Url(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
   function buildSubmitPayload() {
     const t = calcTotals();
     const c = getCustomer();
     const noticeText = buildCustomerNotice(t);
-    const copyUrl = new URL("copy.html", window.location.href).href.split("?")[0] + "?text=" + encodeURIComponent(noticeText);
+    const copyUrl = new URL("copy.html", window.location.href).href.split("?")[0] + "?d=" + toBase64Url(noticeText);
     return {
       _subject: `[푸른공조 설치신청] ${c.name} / ${t.model.name}`,
       _template: "basic",
