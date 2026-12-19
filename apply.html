@@ -962,12 +962,16 @@
 
   <div class="card">
     <h2 class="sec-title">설치 신청 정보 작성</h2>
-    <p class="sec-sub">성함·연락처·설치 주소를 입력하시고 <b>설치 신청하기</b>를 누르시면 푸른공조로 바로 접수됩니다.</p>
+    <p class="sec-sub">성함·제품명·연락처·설치 주소를 입력하시고 <b>설치 신청하기</b>를 누르시면 푸른공조로 바로 접수됩니다.</p>
     <form id="apply-form" novalidate>
     <div class="form-grid">
       <div class="field-group">
         <label for="cust-name">성함</label>
         <input id="cust-name" type="text" placeholder="예) 홍길동" autocomplete="name">
+      </div>
+      <div class="field-group">
+        <label for="cust-model">제품명</label>
+        <input id="cust-model" type="text" placeholder="예) 삼성 벽걸이 에어컨 6평 / 모델명" autocomplete="off">
       </div>
       <div class="field-group">
         <label for="cust-phone">연락처</label>
@@ -1043,6 +1047,7 @@
   function getCustomer() {
     return {
       name: document.getElementById("cust-name").value.trim(),
+      model: document.getElementById("cust-model").value.trim(),
       phone: document.getElementById("cust-phone").value.trim(),
       addr: document.getElementById("cust-addr").value.trim(),
       date: document.getElementById("cust-date").value.trim()
@@ -1057,8 +1062,8 @@
   }
 
   // 고객에게 보내는 [푸른공조시스템 구매 알림 문자] 양식.
-  // 간편 접수에는 제품·금액 선택이 없으므로 모델명·총금액은 '확인 후 안내'로 두어
-  // 사용자가 확인 후 직접 채워 보낼 수 있게 한다.
+  // 간편 접수에는 제품·금액 선택이 없으므로 모델명은 입력한 제품명(미입력 시 '(미입력)'),
+  // 총금액은 '확인 후 안내'로 둔다.
   function buildCustomerNotice() {
     const c = getCustomer();
     const dateText = c.date ? formatHopeDate(c.date) : "추후 협의";
@@ -1068,7 +1073,7 @@
       "",
       `● 고객(전화번호): ${c.name} (${c.phone})`,
       `● 설치 상세주소: ${c.addr}`,
-      "● 모델명: 확인 후 안내",
+      `● 모델명: ${c.model || "(미입력)"}`,
       `● 설치 일정: ${dateText}`,
       "(전날 밤 혹은 당일 아침에 기사님 해피콜)",
       "● 총금액: 확인 후 안내",
@@ -1102,6 +1107,7 @@
     const lines = [
       "[푸른공조 에어컨 설치 신청]",
       `- 성함: ${c.name || "(미입력)"}`,
+      `- 제품: ${c.model || "(미입력)"}`,
       `- 연락처: ${c.phone || "(미입력)"}`,
       `- 설치 주소: ${c.addr || "(미입력)"}`,
       `- 설치 희망일: ${c.date ? formatHopeDate(c.date) : "추후 협의"}`
@@ -1118,6 +1124,7 @@
       _template: "basic",
       _captcha: "false",
       "성함": c.name,
+      "제품": c.model || "(미입력)",
       "연락처": c.phone,
       "설치 주소": c.addr,
       "설치 희망일": c.date ? formatHopeDate(c.date) : "추후 협의",
@@ -1221,7 +1228,7 @@
     }
   });
 
-  ["cust-name", "cust-phone", "cust-addr", "cust-date"].forEach(id => {
+  ["cust-name", "cust-model", "cust-phone", "cust-addr", "cust-date"].forEach(id => {
     const el = document.getElementById(id);
     el.addEventListener("input", renderQuotePreview);
     el.addEventListener("change", renderQuotePreview);
