@@ -964,26 +964,6 @@
           <span class="opt-price" id="price-replace">+0원</span>
         </label>
 
-        <div class="opt-block" id="row-nitro">
-          <div class="opt-row static">
-            <span class="opt-left">
-              <span>
-                <div class="row-title">매립배관 질소브로윙</div>
-                <div class="row-desc">실내기 1대당 단가 · 매립배관 재사용 시 (냉난방기 배관·전기 재사용 시 질소브로윙 10만 + 전기인입비 10만 별도)</div>
-              </span>
-            </span>
-            <span class="opt-price" id="price-nitro-total">0원</span>
-          </div>
-          <div class="row-between stepper-row">
-            <div class="row-desc" id="nitro-unit-desc">대당 50,000원</div>
-            <div class="stepper">
-              <button type="button" class="step-btn" id="nitro-minus" aria-label="질소브로윙 대수 줄이기">−</button>
-              <span class="step-val" id="nitro-val">0대</span>
-              <button type="button" class="step-btn" id="nitro-plus" aria-label="질소브로윙 대수 늘리기">+</button>
-            </div>
-          </div>
-        </div>
-
         <label class="opt-row" id="row-smartlink">
           <span class="opt-left">
             <input type="checkbox" class="chk" data-key="opt_smartlink" data-label="삼성 스마트링크">
@@ -1000,10 +980,10 @@
             <input type="checkbox" class="chk" data-key="opt_safety" data-label="안전작업비">
             <span>
               <div class="row-title">안전작업비</div>
-              <div class="row-desc">2M 이상 사다리 작업 (컨테이너 지붕·경비실 포함) · 6~15평 3만 / 16평 이상 5만</div>
+              <div class="row-desc">2M 이상 사다리 작업 (컨테이너 지붕·경비실 포함) · 50,000원</div>
             </span>
           </span>
-          <span class="opt-price" id="price-safety">+30,000원</span>
+          <span class="opt-price" id="price-safety">+50,000원</span>
         </label>
 
         <label class="opt-row" id="row-pump">
@@ -1031,11 +1011,10 @@
 
       <div class="opt-block" id="row-remove">
         <div class="row-title">기존 제품 철거</div>
-        <div class="row-desc" id="remove-note">수거까지 포함하시면 더 낮은 단가가 적용됩니다. 냉난방기 철거는 협의입니다.</div>
+        <div class="row-desc" id="remove-note">기존 제품 철거 비용은 기기 종류에 맞게 자동 적용됩니다. 냉난방기 철거는 협의입니다.</div>
         <div class="chips" id="remove-chips">
           <button type="button" class="chip selected" data-remove="none">철거 없음</button>
           <button type="button" class="chip" data-remove="no">철거 (수거 미포함)</button>
-          <button type="button" class="chip" data-remove="yes">철거 + 수거 포함</button>
         </div>
       </div>
 
@@ -1201,8 +1180,8 @@
           <span class="opt-left">
             <input type="checkbox" class="chk pre-chk" data-key="pre_pipe">
             <span>
-              <div class="row-title">매립배관 여부 확인</div>
-              <div class="row-desc">벽 안쪽 매립배관 집은 질소브로잉·용접이 추가될 수 있습니다</div>
+              <div class="row-title">매립배관 질소브로윙 확인</div>
+              <div class="row-desc">매립배관 재사용 시 질소브로윙(실내기 1대당 5만 원)이 필요할 수 있습니다. 냉난방기 배관·전기 재사용 시 질소브로윙 10만 원 + 전기인입비 10만 원 별도입니다.</div>
             </span>
           </span>
         </label>
@@ -1236,6 +1215,7 @@
         <div class="info-item"><span class="k">전기선 추가</span><span class="v">1m당 10,000원 · 산업용 스탠드(에어컨·냉난방기), 벽걸이 냉난방기 10평 이상, 천장형(에어컨·냉난방기)</span></div>
         <div class="info-item"><span class="k">일반타공</span><span class="v">1회 무상 · 2회부터 회당 10,000원</span></div>
         <div class="info-item"><span class="k">난타공</span><span class="v">무상 없음 · 회당 30,000원~ (현장 난이도에 따라 추가될 수 있음)</span></div>
+        <div class="info-item"><span class="k">매립배관 질소브로윙</span><span class="v">매립배관 재사용 시 실내기 1대당 50,000원 · 냉난방기 배관·전기 재사용 시 질소브로윙 100,000원 + 전기인입비 100,000원 별도</span></div>
       </div>
     </div>
   </section>
@@ -1590,15 +1570,10 @@
     cfg_replace_stand: "60000",
     cfg_replace_multi: "100000",
     cfg_remove_wall: "20000",
-    cfg_remove_wall_take: "10000",
     cfg_remove_stand: "30000",
-    cfg_remove_stand_take: "20000",
     cfg_remove_multi: "40000",
-    cfg_remove_multi_take: "30000",
-    cfg_nitro: "50000",
     cfg_smartlink: "40000",
-    cfg_safety_low: "30000",
-    cfg_safety_high: "50000",
+    cfg_safety: "50000",
     cfg_breaker_s20: "50000",
     cfg_breaker_s40: "70000",
     cfg_breaker_tri: "100000",
@@ -1664,15 +1639,13 @@
   let removeSel = localStorage.getItem("opt_remove") || "none";
   if (removeSel === "1") removeSel = "no";
   else if (removeSel === "0") removeSel = "none";
-  if (["none", "no", "yes"].indexOf(removeSel) === -1) removeSel = "none";
+  if (["none", "no"].indexOf(removeSel) === -1) removeSel = "none";
   let breakerSel = localStorage.getItem("opt_breaker") || "none";
   if (["none", "s20", "s40", "tri"].indexOf(breakerSel) === -1) breakerSel = "none";
   let angleSel = localStorage.getItem("opt_angle") || "none";
   if (angleSel === "1") angleSel = "mid";
   else if (angleSel === "0") angleSel = "none";
   if (["none", "small", "mid", "large", "own"].indexOf(angleSel) === -1) angleSel = "none";
-  let nitroCount = parseInt(localStorage.getItem("opt_nitro") || "0", 10);
-  if (isNaN(nitroCount) || nitroCount < 0) nitroCount = 0;
   let wireMeters = parseInt(localStorage.getItem("opt_wire") || "0", 10);
   if (isNaN(wireMeters) || wireMeters < 0) wireMeters = 0;
   if (wireMeters > 50) wireMeters = 50;
@@ -1974,16 +1947,15 @@
     return { fee: getNum("cfg_replace_stand"), nego: false };
   }
 
-  function getRemoveCost(model, take) {
-    const yes = take === true || take === "yes";
+  function getRemoveCost(model) {
     if (isHcCat(model.cat) || model.cat === "ceiling_ac") return { fee: 0, nego: true };
-    if (model.cat === "wall_ac") return { fee: yes ? getNum("cfg_remove_wall_take") : getNum("cfg_remove_wall"), nego: false };
-    if (model.cat === "home_2in1") return { fee: yes ? getNum("cfg_remove_multi_take") : getNum("cfg_remove_multi"), nego: false };
-    return { fee: yes ? getNum("cfg_remove_stand_take") : getNum("cfg_remove_stand"), nego: false };
+    if (model.cat === "wall_ac") return { fee: getNum("cfg_remove_wall"), nego: false };
+    if (model.cat === "home_2in1") return { fee: getNum("cfg_remove_multi"), nego: false };
+    return { fee: getNum("cfg_remove_stand"), nego: false };
   }
 
-  function getSafetyCost(model) {
-    return { fee: Number(model.pyeong) <= 15 ? getNum("cfg_safety_low") : getNum("cfg_safety_high") };
+  function getSafetyCost() {
+    return { fee: getNum("cfg_safety") };
   }
 
   function getPumpCost(model) {
@@ -2065,17 +2037,14 @@
         pushOpt("동배관 교체", r.fee, r.nego);
       }
       if (removeSel !== "none") {
-        const r = getRemoveCost(model, removeSel === "yes");
-        pushOpt(removeSel === "yes" ? "기존 철거(수거 포함)" : "기존 철거(수거 미포함)", r.fee, r.nego);
-      }
-      if (nitroCount > 0) {
-        pushOpt("매립배관 질소브로윙 " + nitroCount + "대", nitroCount * getNum("cfg_nitro"), false);
+        const r = getRemoveCost(model);
+        pushOpt("기존 철거(수거 미포함)", r.fee, r.nego);
       }
       if (model.brand === "samsung" && model.cat === "home_2in1" && isChkOn("opt_smartlink")) {
         pushOpt("삼성 스마트링크", getNum("cfg_smartlink"), false);
       }
       if (isWallCat(model.cat) && isChkOn("opt_safety")) {
-        pushOpt("안전작업비", getSafetyCost(model).fee, false);
+        pushOpt("안전작업비", getSafetyCost().fee, false);
       }
       if (isChkOn("opt_pump")) pushOpt("배수펌프", getPumpCost(model), false);
       if (isChkOn("opt_base")) pushOpt("실외기 베이스", getNum("cfg_base_outdoor"), false);
@@ -2167,9 +2136,6 @@
 
     const rep = getReplaceCost(t.model);
     document.getElementById("price-replace").textContent = rep.nego ? "협의" : "+" + rep.fee.toLocaleString() + "원";
-    document.getElementById("nitro-val").textContent = nitroCount + "대";
-    document.getElementById("nitro-unit-desc").textContent = "대당 " + getNum("cfg_nitro").toLocaleString() + "원";
-    document.getElementById("price-nitro-total").textContent = (nitroCount * getNum("cfg_nitro")).toLocaleString() + "원";
 
     const smartRow = document.getElementById("row-smartlink");
     smartRow.style.display = (t.model.brand === "samsung" && t.model.cat === "home_2in1") ? "" : "none";
@@ -2177,18 +2143,16 @@
 
     const safetyRow = document.getElementById("row-safety");
     safetyRow.style.display = isWallCat(t.model.cat) ? "" : "none";
-    document.getElementById("price-safety").textContent = "+" + getSafetyCost(t.model).fee.toLocaleString() + "원";
+    document.getElementById("price-safety").textContent = "+" + getSafetyCost().fee.toLocaleString() + "원";
 
     document.getElementById("price-pump").textContent = "+" + getPumpCost(t.model).toLocaleString() + "원";
     document.getElementById("price-base").textContent = "+" + getNum("cfg_base_outdoor").toLocaleString() + "원";
 
-    const remNo = getRemoveCost(t.model, "no");
-    const remYes = getRemoveCost(t.model, "yes");
+    const remNo = getRemoveCost(t.model);
     document.querySelectorAll("#remove-chips .chip").forEach(c => {
       c.classList.toggle("selected", c.dataset.remove === removeSel);
       if (c.dataset.remove === "none") c.textContent = "철거 없음";
       else if (c.dataset.remove === "no") c.textContent = "철거 (수거 미포함) · " + (remNo.nego ? "협의" : remNo.fee.toLocaleString() + "원");
-      else c.textContent = "철거 + 수거 포함 · " + (remYes.nego ? "협의" : remYes.fee.toLocaleString() + "원");
     });
 
     document.querySelectorAll("#breaker-chips .chip").forEach(c => {
@@ -2355,21 +2319,6 @@
       localStorage.setItem("opt_angle", angleSel);
       renderCost();
     });
-  });
-
-  document.getElementById("nitro-minus").addEventListener("click", () => {
-    if (nitroCount > 0) {
-      nitroCount--;
-      localStorage.setItem("opt_nitro", String(nitroCount));
-      renderCost();
-    }
-  });
-  document.getElementById("nitro-plus").addEventListener("click", () => {
-    if (nitroCount < 10) {
-      nitroCount++;
-      localStorage.setItem("opt_nitro", String(nitroCount));
-      renderCost();
-    }
   });
 
   // (Live preview replaces clipboard API)
