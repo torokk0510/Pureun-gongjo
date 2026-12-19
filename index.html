@@ -933,17 +933,11 @@
 
     <div class="card" id="carry-card">
       <h2 class="sec-title">4. 층간운반비</h2>
-      <p class="sec-sub">1~2층이거나 엘리베이터가 있으면 '없음(0원)'을 선택하세요. 3층부터는 층당 운반비가 붙고 10층 이상은 협의입니다.</p>
+      <p class="sec-sub">1~2층이거나 엘리베이터가 있으면 '없음(0원)'을 선택하세요. 3층은 운반비가 붙고 4층 이상은 현장 협의입니다.</p>
       <div class="chips" id="floor-chips">
         <button type="button" class="chip selected" data-floor="none">없음 (1~2층·엘리베이터)</button>
         <button type="button" class="chip" data-floor="3">3층</button>
-        <button type="button" class="chip" data-floor="4">4층</button>
-        <button type="button" class="chip" data-floor="5">5층</button>
-        <button type="button" class="chip" data-floor="6">6층</button>
-        <button type="button" class="chip" data-floor="7">7층</button>
-        <button type="button" class="chip" data-floor="8">8층</button>
-        <button type="button" class="chip" data-floor="9">9층</button>
-        <button type="button" class="chip" data-floor="high">10층 이상 (협의)</button>
+        <button type="button" class="chip" data-floor="high">4층 이상 (협의)</button>
       </div>
       <div class="row-desc" id="carry-desc" style="margin-top:10px;"></div>
     </div>
@@ -953,17 +947,6 @@
       <p class="sec-sub">해당하는 경우에만 비용이 추가됩니다. 단가는 선택한 기기·평형에 맞게 자동 적용됩니다.</p>
 
       <div class="opt-list" id="extra-opts">
-        <label class="opt-row" id="row-replace">
-          <span class="opt-left">
-            <input type="checkbox" class="chk" data-key="opt_pipe_replace" data-label="동배관 교체">
-            <span>
-              <div class="row-title">동배관 교체</div>
-              <div class="row-desc">기존 배관을 새 동배관으로 교체 · 벽걸이 4만 / 스탠드 6만 / 투인원 10만</div>
-            </span>
-          </span>
-          <span class="opt-price" id="price-replace">+0원</span>
-        </label>
-
         <label class="opt-row" id="row-smartlink">
           <span class="opt-left">
             <input type="checkbox" class="chk" data-key="opt_smartlink" data-label="삼성 스마트링크">
@@ -1005,7 +988,7 @@
               <div class="row-desc">실외기 받침대 설치</div>
             </span>
           </span>
-          <span class="opt-price" id="price-base">+50,000원</span>
+          <span class="opt-price" id="price-base">+40,000원</span>
         </label>
       </div>
 
@@ -1566,9 +1549,6 @@
     cfg_core_normal: "10000",
     cfg_core_hard: "30000",
     cfg_carry_floor: "10000",
-    cfg_replace_wall: "40000",
-    cfg_replace_stand: "60000",
-    cfg_replace_multi: "100000",
     cfg_remove_wall: "20000",
     cfg_remove_stand: "30000",
     cfg_remove_multi: "50000",
@@ -1585,7 +1565,7 @@
     cfg_pump_1: "100000",
     cfg_pump_2: "120000",
     cfg_pump_3: "150000",
-    cfg_base_outdoor: "50000"
+    cfg_base_outdoor: "40000"
   };
 
   function getCfg(key) {
@@ -1636,7 +1616,12 @@
 
   let installMode = localStorage.getItem("ac_install_mode") === "device_only" ? "device_only" : "included";
   let floorSel = localStorage.getItem("ac_floor") || "none";
-  if (["none", "3", "4", "5", "6", "7", "8", "9", "high"].indexOf(floorSel) === -1) floorSel = "none";
+  // legacy 저장값("4"~"9")은 4층 이상 협의("high")로 마이그레이션
+  if (["4", "5", "6", "7", "8", "9"].indexOf(floorSel) !== -1) {
+    floorSel = "high";
+    localStorage.setItem("ac_floor", "high");
+  }
+  if (["none", "3", "high"].indexOf(floorSel) === -1) floorSel = "none";
   let removeSel = localStorage.getItem("opt_remove") || "none";
   if (removeSel === "1") removeSel = "no";
   else if (removeSel === "0") removeSel = "none";
@@ -1883,6 +1868,11 @@
     if (c === "wall_hc") return Number(model.pyeong) >= 10;
     return false;
   }
+  // 차단기 추가 대상: 산업용 스탠드(에어컨·냉난방기), 천장형(에어컨·냉난방기)
+  function isBreakerTarget(model) {
+    const c = model.cat;
+    return c === "ind_stand" || c === "ind_stand_hc" || c === "ceiling_ac" || c === "ceiling_hc";
+  }
 
   function getBaseInstall(model) {
     const py = Number(model.pyeong);
@@ -1935,17 +1925,10 @@
   }
 
   function getCarryInfo() {
-    if (floorSel === "high") return { fee: 0, nego: true, label: "10층 이상" };
+    if (floorSel === "high") return { fee: 0, nego: true, label: "4층 이상" };
     if (floorSel === "none") return { fee: 0, nego: false, label: "없음" };
     const f = parseInt(floorSel, 10) || 0;
     return { fee: f * getNum("cfg_carry_floor"), nego: false, label: f + "층" };
-  }
-
-  function getReplaceCost(model) {
-    if (model.cat === "wall_ac" || model.cat === "wall_hc") return { fee: getNum("cfg_replace_wall"), nego: false };
-    if (model.cat === "home_2in1") return { fee: getNum("cfg_replace_multi"), nego: false };
-    if (isCeilingCat(model.cat)) return { fee: 0, nego: true };
-    return { fee: getNum("cfg_replace_stand"), nego: false };
   }
 
   function getRemoveCost(model) {
@@ -2037,10 +2020,6 @@
       if (coreHardCount >= 1) {
         pushOpt("난타공 " + coreHardCount + "회", coreHardCost, false);
       }
-      if (isChkOn("opt_pipe_replace")) {
-        const r = getReplaceCost(model);
-        pushOpt("동배관 교체", r.fee, r.nego);
-      }
       if (removeSel !== "none") {
         const r = getRemoveCost(model);
         pushOpt("기존 제품 철거", r.fee, r.nego, r.from);
@@ -2053,7 +2032,7 @@
       }
       if (isChkOn("opt_pump")) pushOpt("배수펌프", getPumpCost(model), false);
       if (isChkOn("opt_base")) pushOpt("실외기 베이스", getNum("cfg_base_outdoor"), false);
-      if (breakerSel !== "none") pushOpt("차단기 " + (BREAKER_LABEL[breakerSel] || breakerSel), getBreakerFee(), false);
+      if (isBreakerTarget(model) && breakerSel !== "none") pushOpt("차단기 " + (BREAKER_LABEL[breakerSel] || breakerSel), getBreakerFee(), false);
       if (angleSel !== "none") pushOpt("실외기 앵글 " + (ANGLE_LABEL[angleSel] || angleSel), getAngleFee(), false);
     }
 
@@ -2132,15 +2111,12 @@
       c.classList.toggle("selected", c.dataset.floor === floorSel);
       const f = c.dataset.floor;
       if (f === "none") c.textContent = "없음 (1~2층·엘리베이터)";
-      else if (f === "high") c.textContent = "10층 이상 (협의)";
+      else if (f === "high") c.textContent = "4층 이상 (협의)";
       else c.textContent = f + "층 (" + (parseInt(f, 10) * carryUnit).toLocaleString() + "원)";
     });
     document.getElementById("carry-desc").textContent = t.carry.nego
-      ? "10층 이상 고층 · 현장 협의"
+      ? "4층 이상 고층 · 현장 협의"
       : (t.carryFee > 0 ? t.carry.label + " · " + t.carryFee.toLocaleString() + "원" : "없음 (1~2층 또는 엘리베이터) · 0원");
-
-    const rep = getReplaceCost(t.model);
-    document.getElementById("price-replace").textContent = rep.nego ? "협의" : "+" + rep.fee.toLocaleString() + "원";
 
     const smartRow = document.getElementById("row-smartlink");
     smartRow.style.display = (t.model.brand === "samsung" && t.model.cat === "home_2in1") ? "" : "none";
@@ -2152,6 +2128,9 @@
 
     document.getElementById("price-pump").textContent = "+" + getPumpCost(t.model).toLocaleString() + "원";
     document.getElementById("price-base").textContent = "+" + getNum("cfg_base_outdoor").toLocaleString() + "원";
+
+    // 차단기: 산업용 스탠드·천장형(에어컨·냉난방기)에서만 표시·합산
+    document.getElementById("row-breaker").style.display = isBreakerTarget(t.model) ? "" : "none";
 
     const remNo = getRemoveCost(t.model);
     document.querySelectorAll("#remove-chips .chip").forEach(c => {
@@ -2200,7 +2179,7 @@
     ];
     if (t.included) {
       lines.push(`- 배관 길이: ${t.pipeMeters}m (${isCeilingCat(t.model.cat) ? "기본배관 미포함" : "기본 5m 포함"} · 추가 ${t.extraM}m × ${t.pipeUnit.toLocaleString()}원 = ${t.pipeCost.toLocaleString()}원)`);
-      lines.push(`- 층간운반비: ${t.carry.nego ? "협의 (10층 이상 고층)" : (t.carryFee > 0 ? t.carry.label + " " + t.carryFee.toLocaleString() + "원" : "없음")}`);
+      lines.push(`- 층간운반비: ${t.carry.nego ? "협의 (4층 이상 고층)" : (t.carryFee > 0 ? t.carry.label + " " + t.carryFee.toLocaleString() + "원" : "없음")}`);
       lines.push(`- 추가 항목: ${opts}`);
     }
     lines.push(`- 예상 합계: ${t.grandTotal.toLocaleString()}원 (기기 ${t.unitPrice.toLocaleString()} / 기본설치 ${t.included ? (t.baseInfo.nego ? "협의" : t.baseFee.toLocaleString()) : "미포함"} / 배송 ${t.shipPrice.toLocaleString()} / 추가설치 ${t.extraCost.toLocaleString()})`);
