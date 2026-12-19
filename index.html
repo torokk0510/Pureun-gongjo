@@ -753,6 +753,9 @@
   .opt-row.static { background: transparent; padding: 0; min-height: 0; cursor: default; }
   .opt-row.static:active { transform: none; }
   .stepper-row { min-height: 40px; padding: 4px 0; }
+  .wire-row { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .core-block .row-title { font-size: 15px; font-weight: 600; }
+  .core-row-title { font-size: 14px; font-weight: 600; }
   .note-details {
     margin-top: 10px;
     padding: 12px 14px;
@@ -915,6 +918,17 @@
           <button class="step-btn" id="pipe-plus" aria-label="배관 길이 늘리기">+</button>
         </div>
       </div>
+      <div class="row-between wire-row" id="row-wire" style="display:none;">
+        <div>
+          <div class="row-title">전기선 추가 (별도)</div>
+          <div class="row-desc" id="wire-desc">1m당 10,000원 · 산업용 스탠드·천장형 · 벽걸이 냉난방기 10평 이상</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="wire-minus" aria-label="전기선 길이 줄이기">−</button>
+          <span class="step-val" id="wire-val">0m</span>
+          <button type="button" class="step-btn" id="wire-plus" aria-label="전기선 길이 늘리기">+</button>
+        </div>
+      </div>
     </div>
 
     <div class="card" id="carry-card">
@@ -1048,15 +1062,55 @@
         </div>
       </div>
 
+      <div class="opt-block core-block" id="row-core">
+        <div class="row-title">타공 추가</div>
+        <div class="row-desc">일반타공은 1회 무상, 1회 이후부터 회당 10,000원 · 난타공은 무상 없이 회당 30,000원부터</div>
+        <div class="opt-row static" id="row-core-normal">
+          <span class="opt-left">
+            <span>
+              <div class="row-title">일반타공</div>
+              <div class="row-desc" id="core-normal-desc">1회 무상 · 초과 1회당 10,000원</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-core-normal">0원</span>
+        </div>
+        <div class="row-between stepper-row">
+          <div class="row-desc">0회~10회 · 0~1회는 무상</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="core-normal-minus" aria-label="일반타공 횟수 줄이기">−</button>
+            <span class="step-val" id="core-normal-val">1회</span>
+            <button type="button" class="step-btn" id="core-normal-plus" aria-label="일반타공 횟수 늘리기">+</button>
+          </div>
+        </div>
+        <div class="opt-row static" id="row-core-hard">
+          <span class="opt-left">
+            <span>
+              <div class="row-title">난타공</div>
+              <div class="row-desc" id="core-hard-desc">무상 없음 · 회당 30,000원~ (현장 난이도에 따라 추가될 수 있음)</div>
+            </span>
+          </span>
+          <span class="opt-price" id="price-core-hard">0원</span>
+        </div>
+        <div class="row-between stepper-row">
+          <div class="row-desc">0회~10회</div>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="core-hard-minus" aria-label="난타공 횟수 줄이기">−</button>
+            <span class="step-val" id="core-hard-val">0회</span>
+            <button type="button" class="step-btn" id="core-hard-plus" aria-label="난타공 횟수 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+
       <details class="note-details">
         <summary>기타 현장 발생 가능 항목 보기</summary>
         <ul class="note-list">
-          <li>추가타공: 25cm 미만 콘크리트벽 20,000원 · 25cm 이상 두께벽·샌드위치판넬·샷시 등 30,000원 · 일반유리·대리석·고급타일 협의(대리석 50,000~70,000원)</li>
-          <li>난타공 30,000원 · 특수배관(주름관) 30,000원 · 전기 인입비 대당 100,000원 · 실외기 전원선 1m당 8,000~12,000원</li>
+          <li>일반타공: 1회 무상 · 2회부터 회당 10,000원 (25cm 이상 두께벽·샌드위치판넬·샷시 등 현장 난이도에 따라 협의)</li>
+          <li>난타공: 무상 없음 · 회당 30,000원~ (현장 난이도에 따라 추가될 수 있음)</li>
+          <li>전기선 추가: 1m당 10,000원 (산업용 스탠드 에어컨·냉난방기, 벽걸이 냉난방기 10평 이상, 천장형 에어컨·냉난방기) · 특수배관(주름관) 30,000원 · 전기 인입비 대당 100,000원</li>
           <li>냉매 보충: 가정용 추가배관 5m 미만 30,000원 / 5m 초과 50,000원~ · 업소용 50,000원 / 70,000원~ (10m 초과 시 협의)</li>
           <li>특수차량(사다리차·스카이·크레인)·주차비: 고객 부담 (안전작업비 별도) · 승강기 없는 5층 이상 고층은 협의</li>
           <li>연기비(설치 미완료·재방문) 50,000원 · 선배관 150,000원(현장 방문 횟수 당)</li>
-          <li>천장형은 기본배관·드레인 미포함(진공작업·타공 1회 포함, 전기작업 별도)입니다.</li>
+          <li>천장형은 기본배관·드레인 미포함(진공작업·타공 1회 무상 포함, 전기작업 별도)입니다.</li>
         </ul>
       </details>
     </div>
@@ -1170,6 +1224,18 @@
             </span>
           </span>
         </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">추가 배관 · 전기선 · 타공 기준</h2>
+      <p class="sec-sub">기본설치비 외에 현장에서 추가되는 항목의 기준입니다.</p>
+      <div class="info-list">
+        <div class="info-item"><span class="k">추가배관 · 냉방 전용</span><span class="v">벽걸이·스탠드·투인원 에어컨 · 1m당 20,000 / 22,000 / 25,000 / 28,000원 (평형별)</span></div>
+        <div class="info-item"><span class="k">추가배관 · 냉난방 기준</span><span class="v">냉난방기 · 산업용 스탠드 에어컨 · 천장형(에어컨·냉난방기) · 1m당 25,000 / 28,000 / 30,000 / 38,000원 (평형별)</span></div>
+        <div class="info-item"><span class="k">전기선 추가</span><span class="v">1m당 10,000원 · 산업용 스탠드(에어컨·냉난방기), 벽걸이 냉난방기 10평 이상, 천장형(에어컨·냉난방기)</span></div>
+        <div class="info-item"><span class="k">일반타공</span><span class="v">1회 무상 · 2회부터 회당 10,000원</span></div>
+        <div class="info-item"><span class="k">난타공</span><span class="v">무상 없음 · 회당 30,000원~ (현장 난이도에 따라 추가될 수 있음)</span></div>
       </div>
     </div>
   </section>
@@ -1516,6 +1582,9 @@
     cfg_pipe_hc_2: "28000",
     cfg_pipe_hc_3: "30000",
     cfg_pipe_hc_4: "38000",
+    cfg_wire_per_m: "10000",
+    cfg_core_normal: "10000",
+    cfg_core_hard: "30000",
     cfg_carry_floor: "10000",
     cfg_replace_wall: "40000",
     cfg_replace_stand: "60000",
@@ -1604,6 +1673,15 @@
   if (["none", "small", "mid", "large", "own"].indexOf(angleSel) === -1) angleSel = "none";
   let nitroCount = parseInt(localStorage.getItem("opt_nitro") || "0", 10);
   if (isNaN(nitroCount) || nitroCount < 0) nitroCount = 0;
+  let wireMeters = parseInt(localStorage.getItem("opt_wire") || "0", 10);
+  if (isNaN(wireMeters) || wireMeters < 0) wireMeters = 0;
+  if (wireMeters > 50) wireMeters = 50;
+  let coreNormalCount = parseInt(localStorage.getItem("opt_core_normal") || "1", 10);
+  if (isNaN(coreNormalCount) || coreNormalCount < 0) coreNormalCount = 1;
+  if (coreNormalCount > 10) coreNormalCount = 10;
+  let coreHardCount = parseInt(localStorage.getItem("opt_core_hard") || "0", 10);
+  if (isNaN(coreHardCount) || coreHardCount < 0) coreHardCount = 0;
+  if (coreHardCount > 10) coreHardCount = 10;
 
   function catHasModels(brand, cat) {
     return MODELS.some(m => m.brand === brand && m.cat === cat);
@@ -1820,6 +1898,17 @@
   function isCeilingCat(cat) { return cat === "ceiling_ac" || cat === "ceiling_hc"; }
   function isHcCat(cat) { return cat === "wall_hc" || cat === "home_stand_hc" || cat === "ind_stand_hc" || cat === "ceiling_hc"; }
   function isWallCat(cat) { return cat === "wall_ac" || cat === "wall_hc"; }
+  // 추가배관 '냉난방' 단가표를 쓰는 분류: 냉난방기 4종 + 산업용 스탠드 에어컨 + 천장형 에어컨
+  function isHcPipeCat(cat) {
+    return cat === "wall_hc" || cat === "home_stand_hc" || cat === "ind_stand" || cat === "ind_stand_hc" || cat === "ceiling_ac" || cat === "ceiling_hc";
+  }
+  // 전기선 추가(1m당) 대상: 산업용 스탠드(에어컨·냉난방기), 천장형(에어컨·냉난방기), 벽걸이 냉난방기 10평 이상
+  function isWireTarget(model) {
+    const c = model.cat;
+    if (c === "ind_stand" || c === "ind_stand_hc" || c === "ceiling_ac" || c === "ceiling_hc") return true;
+    if (c === "wall_hc") return Number(model.pyeong) >= 10;
+    return false;
+  }
 
   function getBaseInstall(model) {
     const py = Number(model.pyeong);
@@ -1859,7 +1948,7 @@
 
   function getPipeUnit(model) {
     const py = Number(model.pyeong);
-    if (isHcCat(model.cat)) {
+    if (isHcPipeCat(model.cat)) {
       if (py <= 10) return getNum("cfg_pipe_hc_1");
       if (py <= 14) return getNum("cfg_pipe_hc_2");
       if (py < 40) return getNum("cfg_pipe_hc_3");
@@ -1949,6 +2038,12 @@
     const carry = getCarryInfo();
     const carryFee = included ? carry.fee : 0;
 
+    const wireEligible = isWireTarget(model);
+    const wireM = wireEligible ? wireMeters : 0;
+    const wireCost = included ? wireM * getNum("cfg_wire_per_m") : 0;
+    const coreNormalCost = included ? Math.max(0, coreNormalCount - 1) * getNum("cfg_core_normal") : 0;
+    const coreHardCost = included ? coreHardCount * getNum("cfg_core_hard") : 0;
+
     let optCost = 0;
     const selectedOptLabels = [];
     if (included) {
@@ -1956,6 +2051,15 @@
         optCost += fee || 0;
         selectedOptLabels.push(optionLabelWithPrice(label, { fee: fee || 0, nego: !!nego }));
       };
+      if (wireM > 0) {
+        pushOpt("전기선 추가 " + wireM + "m", wireCost, false);
+      }
+      if (coreNormalCount >= 2) {
+        pushOpt("일반타공 " + coreNormalCount + "회", coreNormalCost, false);
+      }
+      if (coreHardCount >= 1) {
+        pushOpt("난타공 " + coreHardCount + "회", coreHardCost, false);
+      }
       if (isChkOn("opt_pipe_replace")) {
         const r = getReplaceCost(model);
         pushOpt("동배관 교체", r.fee, r.nego);
@@ -1985,6 +2089,7 @@
     return {
       model, unitPrice, shipPrice, baseInfo, baseFee, included,
       pipeUnit, basePipeM, pipeMeters: effMeters, extraM, pipeCost,
+      wireEligible, wireMeters: wireM, wireCost, coreNormalCost, coreHardCost,
       carry, carryFee, optCost, extraCost, instCost, grandTotal, selectedOptLabels
     };
   }
@@ -2031,6 +2136,22 @@
         : "기본 5m 내외 (추가 없음)";
     }
     document.getElementById("pipe-val").textContent = t.pipeMeters + "m";
+
+    // 전기선 추가 (별도): 대상 모델에서만 표시·합산
+    document.getElementById("row-wire").style.display = t.wireEligible ? "" : "none";
+    document.getElementById("wire-val").textContent = wireMeters + "m";
+    const wireUnit = getNum("cfg_wire_per_m");
+    document.getElementById("wire-desc").textContent = wireMeters > 0
+      ? `${wireMeters}m × ${wireUnit.toLocaleString()}원 = ${(wireMeters * wireUnit).toLocaleString()}원`
+      : `1m당 ${wireUnit.toLocaleString()}원 · 산업용 스탠드·천장형 · 벽걸이 냉난방기 10평 이상`;
+
+    // 타공 추가: 일반타공은 1회 무상(2회부터 과금), 난타공은 무상 없이 1회부터 과금
+    document.getElementById("core-normal-val").textContent = coreNormalCount + "회";
+    document.getElementById("core-normal-desc").textContent = `1회 무상 · 초과 1회당 ${getNum("cfg_core_normal").toLocaleString()}원`;
+    document.getElementById("price-core-normal").textContent = t.coreNormalCost.toLocaleString() + "원";
+    document.getElementById("core-hard-val").textContent = coreHardCount + "회";
+    document.getElementById("core-hard-desc").textContent = `무상 없음 · 회당 ${getNum("cfg_core_hard").toLocaleString()}원~ (현장 난이도에 따라 추가될 수 있음)`;
+    document.getElementById("price-core-hard").textContent = t.coreHardCost.toLocaleString() + "원";
 
     const carryUnit = getNum("cfg_carry_floor");
     document.querySelectorAll("#floor-chips .chip").forEach(c => {
@@ -2138,6 +2259,51 @@
     if (pipeMeters < 30) {
       pipeMeters++;
       localStorage.setItem("ac_pipe", String(pipeMeters));
+      renderCost();
+    }
+  });
+
+  document.getElementById("wire-minus").addEventListener("click", () => {
+    if (wireMeters > 0) {
+      wireMeters--;
+      localStorage.setItem("opt_wire", String(wireMeters));
+      renderCost();
+    }
+  });
+  document.getElementById("wire-plus").addEventListener("click", () => {
+    if (wireMeters < 50) {
+      wireMeters++;
+      localStorage.setItem("opt_wire", String(wireMeters));
+      renderCost();
+    }
+  });
+
+  document.getElementById("core-normal-minus").addEventListener("click", () => {
+    if (coreNormalCount > 0) {
+      coreNormalCount--;
+      localStorage.setItem("opt_core_normal", String(coreNormalCount));
+      renderCost();
+    }
+  });
+  document.getElementById("core-normal-plus").addEventListener("click", () => {
+    if (coreNormalCount < 10) {
+      coreNormalCount++;
+      localStorage.setItem("opt_core_normal", String(coreNormalCount));
+      renderCost();
+    }
+  });
+
+  document.getElementById("core-hard-minus").addEventListener("click", () => {
+    if (coreHardCount > 0) {
+      coreHardCount--;
+      localStorage.setItem("opt_core_hard", String(coreHardCount));
+      renderCost();
+    }
+  });
+  document.getElementById("core-hard-plus").addEventListener("click", () => {
+    if (coreHardCount < 10) {
+      coreHardCount++;
+      localStorage.setItem("opt_core_hard", String(coreHardCount));
       renderCost();
     }
   });
@@ -2320,7 +2486,7 @@
     const noticeText = buildCustomerNotice(t);
     const copyUrl = new URL("copy.html", window.location.href).href.split("?")[0] + "?d=" + toBase64Url(noticeText);
     return {
-      _subject: `[푸른공조 설치신청] ${c.name} / ${t.model.name}`,
+      _subject: `${c.name} · ${c.addr} - 푸른공조 설치신청`,
       _template: "basic",
       _captcha: "false",
       "성함": c.name,
