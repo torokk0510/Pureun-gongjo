@@ -1219,11 +1219,11 @@
       <div class="ship-grid" id="ship-region-chips" role="group" aria-label="배송 지역 선택">
         <button type="button" class="chip ship-region selected" data-region="free" aria-pressed="true">
           <span class="ship-top"><span class="ship-name">서울 · 근교 <span class="ship-name-sub">(인천/경기 일부)</span></span><span class="ship-badge">무료</span></span>
-          <span class="ship-desc">서울 전역 · 인천(강화 제외) · 성남·부천·고양·의정부·김포·파주·광명·구리 등</span>
+          <span class="ship-desc">서울 전역 · 인천(강화 제외) · 성남·부천·고양·의정부·김포·광명·구리 등</span>
         </button>
         <button type="button" class="chip ship-region" data-region="r30" aria-pressed="false">
-          <span class="ship-top"><span class="ship-name">경기 남부 · 동부 · 강화도</span><span class="ship-badge">3만 원</span></span>
-          <span class="ship-desc">수원·용인·화성·동탄·안양·안산·시흥·군포·의왕·과천·하남·광주·남양주·오산·동두천·강화도</span>
+          <span class="ship-top"><span class="ship-name">경기 남부 · 동부 · 파주 · 강화도</span><span class="ship-badge">3만 원</span></span>
+          <span class="ship-desc">수원·용인·화성·동탄·안양·안산·시흥·군포·의왕·과천·하남·광주·남양주·오산·동두천·파주·강화도</span>
         </button>
         <button type="button" class="chip ship-region" data-region="r50" aria-pressed="false">
           <span class="ship-top"><span class="ship-name">경기 외곽 · 대부도</span><span class="ship-badge">5만 원</span></span>
@@ -2003,8 +2003,8 @@
 
   // 배송 지역 (8개 권역) — 기본값 free(서울·근교 무료), 선택은 ac_ship_region에 저장
   const SHIP_REGIONS = [
-    { id: "free", name: "서울 · 근교 (인천/경기 일부)", feeKey: "cfg_ship_free", summary: "서울 전역 · 인천(강화 제외) · 성남·부천·고양·의정부·김포·파주·광명·구리 등" },
-    { id: "r30", name: "경기 남부 · 동부 · 강화도", feeKey: "cfg_ship_30", summary: "수원·용인·화성·동탄·안양·안산·시흥·군포·의왕·과천·하남·광주·남양주·오산·동두천·강화도" },
+    { id: "free", name: "서울 · 근교 (인천/경기 일부)", feeKey: "cfg_ship_free", summary: "서울 전역 · 인천(강화 제외) · 성남·부천·고양·의정부·김포·광명·구리 등" },
+    { id: "r30", name: "경기 남부 · 동부 · 파주 · 강화도", feeKey: "cfg_ship_30", summary: "수원·용인·화성·동탄·안양·안산·시흥·군포·의왕·과천·하남·광주·남양주·오산·동두천·파주·강화도" },
     { id: "r50", name: "경기 외곽 · 대부도", feeKey: "cfg_ship_50", summary: "평택·안성·이천·여주·포천·가평·청평·양평·대부도" },
     { id: "r70", name: "천안", feeKey: "cfg_ship_70", summary: "천안 전역" },
     { id: "r100", name: "충남 서북부 · 충북 북부 · 강원 영서", feeKey: "cfg_ship_100", summary: "아산·당진·서산·예산·홍성 · 음성 · 춘천·원주·철원·홍천" },
