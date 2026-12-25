@@ -15403,7 +15403,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   .v14cmpbox .v14cmpport{flex:none;display:flex;align-items:center;gap:8px;margin-top:auto;}
   .v14cmpbox .v14cmpport img{width:54px;height:74px;object-fit:cover;object-position:50% 12%;border-radius:8px;border:1px solid rgba(200,164,93,.35);background:#0b0c12;}
   .v14cmpbox .v14cmpport span{font:800 10px/1.4 "Noto Sans KR";color:#9aa7ba;}
-  .v14cmpbox .v14jgo{margin:6px 0 0;}
+  .v14cmpbox .v14jgo{margin:6px 0 0;flex:0 0 auto!important;align-self:flex-start!important;}
   .v14sjob.final{background:linear-gradient(180deg,#fff3c2,#e0a93a)!important;color:#1c1204!important;box-shadow:0 0 12px rgba(255,214,120,.55);}
   .v14slot.t4{border-color:#ffd76a!important;box-shadow:0 0 0 1.5px #ffd76a,0 0 26px rgba(255,200,90,.32)!important;}
   .v14tierchip{display:inline-flex;align-items:center;margin-left:5px;padding:1px 6px;border-radius:4px;font:900 9px/1.5 "Noto Sans KR",sans-serif;letter-spacing:-.02em;vertical-align:middle;color:#0b1420;background:linear-gradient(180deg,#d8f4ff,#7fb6d6);border:1px solid #eafaff;white-space:nowrap;}
@@ -15420,7 +15420,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
     html body #selectscreen .screen-inner > h1.title, html body .screen-inner.compact h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
     .v14road{padding:5px 0 2px;} .v14rd b{font-size:8px;} .v14rd em{display:none;} .v14rd small{font-size:7.5px;}
-    .v14cmp{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:7px;padding-top:6px;overflow:auto;}
+    .v14cmp{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start;gap:7px;padding-top:6px;overflow:auto;}
     .v14cmpbox{padding:8px 10px;} .v14cmpbox h4{font-size:14px;} .v14cmpbox li{font-size:10px;}
   }
   @media (orientation:landscape) and (max-height:430px){
