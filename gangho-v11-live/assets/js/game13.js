@@ -14287,16 +14287,19 @@ function v100HwayeongBladeField(c, g, f, age) {
     + '#v70skill{display:none!important;visibility:hidden!important;pointer-events:none!important}'
     + 'body.v132-ultonly #v2ult{border-radius:15px!important}'
     + '@media (max-width:480px){'
-    + ' body #hud #v3wheel #v2ult,body #v2ult{right:12px!important;bottom:14px!important;width:84px!important;height:84px!important;border-radius:15px!important}'
+    + ' body #v3wheel{transform:none!important}'
+    + ' body #hud #v3wheel #v2ult,body #v2ult{width:76px!important;height:76px!important;right:14px!important;bottom:10px!important;border-radius:14px!important;top:auto!important;left:auto!important}'
+    + ' body #hud #v3wheel #v2ult b{font-size:12px!important;bottom:11px!important}'
+    + ' body #hud #v3wheel #v2ult small{font-size:8.5px!important;top:11px!important}'
     + '}'
     + '@media (max-width:480px) and (max-height:620px){'
-    + ' body #hud #v3wheel #v2ult,body #v2ult{width:70px!important;height:70px!important;right:8px!important;bottom:8px!important}'
+    + ' body #hud #v3wheel #v2ult,body #v2ult{width:62px!important;height:62px!important;right:8px!important;bottom:8px!important}'
     + '}';
 
   function ensureStyle() {
     if (document.getElementById('v132-uniq-style')) return;
     const st = document.createElement('style'); st.id = 'v132-uniq-style'; st.textContent = CSS;
-    document.head.appendChild(st);
+    (document.body || document.head).appendChild(st);   /* 최후미 — 기존 !important 규칙을 문서 순서로 제압 */
   }
 
   function decorateCards() {
