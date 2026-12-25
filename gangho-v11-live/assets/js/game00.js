@@ -9031,9 +9031,13 @@ function openLevelUp(){
   const weaponCount=Object.keys(G.weapons).length;
   const passiveCount=Object.keys(G.passives).length;
   const hpRatio=G.player.hp/G.stats.maxHp;
+  const _v132q=window.V132Uniq;
+  const _v132uq=_v132q?_v132q.idForHero(G.hero.id):null;
   for(const id in WEAPONS){
     const cur=G.weapons[id]||0;
     if(cur>=5||G.evolved[id]) continue;
+    if(WEAPONS[id].heroOnly&&WEAPONS[id].heroOnly!==G.hero.id) continue;
+    if(_v132q&&id===_v132uq) continue;
     if(cur===0&&weaponCount>=4) continue;
     /* 이미 익힌 무공 강화와 시너지 짝 무공이 더 자주 나온다 */
     let w=cur===0?(weaponCount<2?1.25:0.8):1.65;
@@ -9077,6 +9081,14 @@ function openLevelUp(){
     const chosen=drawFrom(pool);
     picks.push(chosen);
     pool.splice(pool.indexOf(chosen),1);
+  }
+  if(_v132q&&_v132uq&&!G.evolved[_v132uq]){
+    const _ucur=G.weapons[_v132uq]||0;
+    if(_ucur<5&&!picks.some(function(p){return p.id===_v132uq;})){
+      const _ucard={id:_v132uq,def:WEAPONS[_v132uq],cur:_ucur,kind:"weapon",w:1,build:_ucur>0};
+      if(picks.length>=3){ if(evos.length<3) picks[2]=_ucard; }
+      else picks.push(_ucard);
+    }
   }
   const specials=[
     {id:"_heal",kind:"special",cur:0,def:{name:"영약 복용",hanja:"藥",color:"#86efac",desc:()=>"체력을 45% 회복한다"}},

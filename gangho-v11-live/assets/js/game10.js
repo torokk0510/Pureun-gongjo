@@ -65,8 +65,9 @@ window.fireWeapons=function(dt){const g=G;if(!g?.hero)return oldFire.apply(this,
  if(g===G&&(g.timers[g.hero.start]||0)>old+.08){const st=state(g);if(!st.pose||st.pose.type==='basic'||g.time-st.pose.time>=st.pose.life)create(g,'basic',a);}return r;};
 function hitWave(g,f,i){
  const p=g.player,id=f.id,st=g.stats,c=palette[id][2],ult=f.type==='ultimate',d=g.v2;
- const base=ult?(32+g.level*6)*V2ULTS[id][3]*(1+(d?.rank||0)*.055+(d?.master||0)*.02):28+g.level*4;
- const A=(ult?V2ULTS[id][2]:id==='mukya'?235:id==='cheonma'?205:185)*f.scale;
+ let base=ult?(32+g.level*6)*V2ULTS[id][3]*(1+(d?.rank||0)*.055+(d?.master||0)*.02):28+g.level*4;
+ if(f.uniqK)base*=f.uniqK; /* V13.2 전용 무공 레벨 위력 */
+ const A=(ult?V2ULTS[id][2]:id==='mukya'?235:id==='cheonma'?205:185)*f.scale*(f.hitK||1);
  const a=f.aim,ca=Math.cos(a),sa=Math.sin(a);
  const VP=(ult&&window.V80Timeline)?V80Timeline.hitParams(f,i):null;
  const priority=VP?VP.prio:(ult?[.57,.63,.92]:id==='hwaryeong'?[.64,.60,.76]:[.80,1.05])[i]||.8;
@@ -249,7 +250,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.1 · 초고화질 샤프 플립북';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.1 초고화질 샤프 플립북';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.2 · 궁극기 단독 · 선택 무공';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.2 선택 무공';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}
