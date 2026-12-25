@@ -15217,14 +15217,15 @@ function v100HwayeongBladeField(c, g, f, age) {
     .v14slot .v14sart{flex:0 0 34%;}
     .v14slot .v14sart:after{display:none;}
     .v14smeta{padding:22px 6px 0 0;flex:1;min-width:0;}
-    .v14sbtns{flex-direction:column;flex:0 0 86px;padding:22px 8px 8px 0;}
-    .v14go{font-size:11.5px;padding:8px 4px;}
+    .v14sbtns{flex-direction:column;flex:0 0 92px;padding:20px 8px 8px 0;justify-content:flex-start;gap:6px;align-items:stretch;}
+    .v14sbtns .v14go{flex:0 0 auto;font-size:12px;padding:9px 4px;}
+    .v14sbtns .v14go.alt{font-size:11px;padding:8px 4px;}
     .v14skingrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;padding-top:7px;}
     .v14jdesc{display:none;}
     .v14jobcard{flex-direction:row;}
     .v14jobcard .v14jart{flex:0 0 34%;} .v14jobcard .v14jart:after{display:none;}
     .v14jmeta{padding:22px 6px 0 0;flex:1;}
-    .v14jgo{flex:0 0 78px;margin:22px 8px 8px 0;font-size:11.5px;padding:8px 4px;}
+    .v14jgo{flex:0 0 86px;margin:22px 8px 8px 0;font-size:11.5px;line-height:1.25;padding:8px 4px;align-self:flex-start;display:flex;align-items:center;justify-content:center;text-align:center;}
     #v14lobbybar{bottom:66px;}
   }
   @media (orientation:landscape) and (max-height:430px){
