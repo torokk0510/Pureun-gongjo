@@ -15200,8 +15200,8 @@ function v100HwayeongBladeField(c, g, f, age) {
     font:800 10px/1 "Noto Sans KR";color:#cfe9f6;background:rgba(10,16,24,.82);border:1px solid rgba(120,200,230,.5);box-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;}
   #v14unionchip.show{display:inline-flex;}
   #v14unionchip b{color:#f0fbff;font-weight:900;}
-  #v14pauseSkin{display:none;}
-  body.v14paused #content #v14pauseSkin, #pausescreen:not(.hidden) #v14pauseSkin{display:inline-flex;}
+  #v14pauseSkin{display:none!important;}
+  #pausescreen:not(.hidden) #v14pauseSkin{display:block!important;}
   /* 토스트 */
   #v14toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99995;display:none;padding:9px 16px;border-radius:10px;background:rgba(12,14,20,.94);
     border:1px solid rgba(232,196,130,.55);color:#ffe9b0;font:800 12px/1.3 "Noto Sans KR";box-shadow:0 8px 22px rgba(0,0,0,.6);text-align:center;max-width:86vw;}
@@ -15789,7 +15789,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const ps = document.getElementById('pausescreen'); if (!ps || document.getElementById('v14pauseSkin')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'v14pauseSkin'; b.className = 'menubtn'; b.textContent = '✦ 스킨 상점 (묵야 현대 테마 4종)';
-    b.style.cssText = 'display:none;margin-top:8px;cursor:pointer;';
+    b.style.cssText = 'margin-top:8px;cursor:pointer;';
     b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openSkinShop('pause'); });
     const anchor = document.getElementById('resumebtn');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling); else ps.appendChild(b);
