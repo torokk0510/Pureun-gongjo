@@ -12942,9 +12942,10 @@ function v100HwayeongBladeField(c, g, f, age) {
 
   /* V13.2 — Lv3+ 에코 타격 시각(플립북 피크 프레임 재발사). 타격 자체는 hitWave로 별도 판정 */
   const ECHO_V = {
-    mukya:     { at: [0.630, 0.815], frames: [3, 4], k: [4.20, 3.95], al: [0.78, 0.64] },
-    cheonma:   { at: [0.880, 1.045], frames: [3, 4], k: [4.55, 4.30], al: [0.68, 0.58] },
-    hwaryeong: { at: [0.705, 0.855], frames: [3, 4], k: [4.05, 3.80], al: [0.68, 0.58] }
+    /* 스킬 이벤트 수명(mukya 0.80 · cheonma 1.05 · hwaryeong 0.82) 안에 반드시 끝나도록 배치 */
+    mukya:     { at: [0.600, 0.745], frames: [3, 4], k: [4.20, 3.95], al: [0.78, 0.64] },
+    cheonma:   { at: [0.840, 0.985], frames: [3, 4], k: [4.55, 4.30], al: [0.68, 0.58] },
+    hwaryeong: { at: [0.660, 0.770], frames: [3, 4], k: [4.05, 3.80], al: [0.68, 0.58] }
   };
   function echoCount(f) {
     if (!f || f.type !== 'skill' || !HEROES13[f.id]) return 0;
