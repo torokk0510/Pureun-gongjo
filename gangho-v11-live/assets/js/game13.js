@@ -11797,8 +11797,8 @@ function v100HwayeongBladeField(c, g, f, age) {
   const V120Ult = {
     version: '12.0',
     BOSS_BARS: 10,        // 보스 멀티 체력바 줄 수(×10)
-    bossBars: 2.0,        // 목표: 궁극기 1회 피해 = 보스 체력 2.0통(줄)
-    bossBarsCap: 2.4,     // 하드 캡: 1회 시전 총 피해 ≤ 2.4줄
+    bossBars: 2.15,       // 목표: 궁극기 1회 피해 = 보스 체력 2.15통(줄)
+    bossBarsCap: 2.5,     // 하드 캡: 1회 시전 총 피해 ≤ 2.5줄
     bossRaw(g, f, e, raw) {
       if (!e || !e.boss || !f || f.type !== 'ultimate') return raw;
       try {
@@ -12058,11 +12058,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     + '#bossouter{position:relative}'
     + '#bossnext{position:absolute;left:0;top:0;bottom:0;width:100%;background:#3a2a2e;opacity:.42;pointer-events:none;z-index:0}'
     + '#hud #bossfill{position:relative;z-index:1}'
-    + '#bossmult{position:absolute;right:2px;top:4px;z-index:3;pointer-events:none;display:none;align-items:center;justify-content:center;'
+    + '#bossmult{position:absolute;left:2px;right:auto;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;display:none;align-items:center;justify-content:center;'
     + 'min-width:34px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:rgba(10,8,12,.9);border:1.5px solid #e0492f;'
     + 'font:900 12px/1 "Noto Sans KR",system-ui,sans-serif;color:#ffd9a8;text-shadow:0 1px 2px #000;letter-spacing:.01em}'
     + '#bossmult.on{display:inline-flex}'
-    + '@media(max-height:430px){#bossmult{top:0;height:17px;min-width:30px;font-size:10.5px;border-radius:5px}}';
+    + '@media(max-height:430px){#bossmult{height:16px;min-width:30px;font-size:10.5px;border-radius:5px}}';
   var built = false, open = false, vis = false;
   function $(id) { return document.getElementById(id); }
   function build() {
