@@ -12079,8 +12079,8 @@ function v100HwayeongBladeField(c, g, f, age) {
     pn.id = 'v112panel'; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'V12.0 스킬 체험');
     var html = '<div class="hd"><b>스킬 체험 <small>V12.0 통합 리빌드</small></b><button type="button" data-act="close" aria-label="닫기">×</button></div>'
       + '<div class="sec">✦ 원화 히어로 스킬 (V12.0)</div><div class="grid">'
-      + '<button type="button" class="sb unique" data-act="unique">✦ 고유 스킬 즉시 발사</button>'
-      + '<button type="button" class="sb boss" data-act="boss">☠ 보스 소환</button>'
+      + '<button type="button" class="sb unique wide" data-act="unique">✦ 고유 스킬 즉시 발사</button>'
+      + '<button type="button" class="sb boss wide" data-act="boss">☠ 보스 소환 · 10줄 체력바</button>'
       + '</div><div class="sec">진화 무공 7종 (V11.3)</div><div class="grid">';
     for (var i = 0; i < SKILLS.length; i++) {
       var s = SKILLS[i];
