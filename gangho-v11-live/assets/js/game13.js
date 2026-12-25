@@ -14889,6 +14889,12 @@ function v100HwayeongBladeField(c, g, f, age) {
     saveT = setTimeout(() => { saveT = 0; save(); }, 700);
   }
   loadAccount();
+  /* 탭 이탈·숨김 시 디바운스 대기분까지 즉시 저장 (슬롯·골드·스킨 유실 방지) */
+  try {
+    window.addEventListener('pagehide', () => save());
+    window.addEventListener('beforeunload', () => save());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+  } catch (e) {}
 
   function activeSlot() {
     return (ACC.activeSlot >= 0 && ACC.slots[ACC.activeSlot] && ACC.slots[ACC.activeSlot].exists) ? ACC.slots[ACC.activeSlot] : null;
