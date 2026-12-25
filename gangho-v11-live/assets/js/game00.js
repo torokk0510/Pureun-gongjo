@@ -992,8 +992,8 @@ function stageConfig(stage){
     gateName:MAP_FEATURES[Math.floor(t/10)][t%10]+" · "+GATE_EPITHETS[t%10],
     bossName,
     bossHanja:isFinal?"血魔 降臨":isBoss10?"大魔頭 出現":isBoss5?"守門將 出現":"分舵主 出現",
-    bossHp:Math.round((isBoss10?2350:1020)*Math.pow(hpMul,0.88)*(isBoss5&&!isBoss10?1.35:1)),
-    miniBossHp:Math.round(540*Math.pow(hpMul,0.85)),
+    bossHp:Math.round((isBoss10?2350:1020)*Math.pow(hpMul,0.88)*(isBoss5&&!isBoss10?1.35:1)*10), /* V12.0 보스 10통(×10) */
+    miniBossHp:Math.round(540*Math.pow(hpMul,0.85)*10), /* V12.0 중간보스 10통(×10) */
     stars:Math.round(1+t/49*9),
     modifier:isFinal?"혈마 강림 · 3페이즈 최종 결전 · 파쇄를 노려라":isBoss10?"대보스전 · 나선 탄막 · 강타 장판":isBoss5?"수문장전 · 정예 다수 출현"
       :s>=41?"본산 정예병 · 혈사제 축복 · 검귀 돌진":s>=31?"철갑 방패 무사 · 검귀 돌진 · 주술사 호위진":s>=21?"폭탄귀 무리 · 독문 자객 순간이동"
@@ -2594,7 +2594,7 @@ function bossSigPattern(e){
 function summonBoss(type,name,hanja,hp,isFinal,sigIdx){
   const e=spawnEnemy(type,false,type);
   e.bossName=name; e.isFinalBoss=!!isFinal;
-  e.hp=e.maxHp=hp;
+  e.hp=e.maxHp=hp; e.bossBars=window.V120Ult?window.V120Ult.BOSS_BARS:10; /* V12.0 ×10 멀티 체력바 */
   e.dmg=ENEMY_TYPES[type].dmg*G.cfg.dmgMul*(isFinal?0.85:0.7);
   e.speed=ENEMY_TYPES[type].speed*(1+Math.min(0.3,G.cfg.t*0.006));
   const pos=offscreenPoint(rand(0,Math.PI*2),40);

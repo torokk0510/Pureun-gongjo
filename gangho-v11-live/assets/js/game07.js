@@ -1162,7 +1162,7 @@ try{
    --------------------------------------------------------------------- */
 function v46Labels(){
   try{
-    if(document.title !== '강호특공대 V11.3 — 완전판 웹게임') document.title = '강호특공대 V11.3 — 완전판 웹게임';
+    if(document.title !== '강호특공대 V12.0 — 통합 리빌드') document.title = '강호특공대 V12.0 — 통합 리빌드';
     const md = qs('meta[name="description"]');
     if(md && md.content !== V46_DESC) md.content = V46_DESC;
     const sm = qs('.v35brand small'); if(sm && sm.textContent !== 'V6.0') sm.textContent = 'V6.0';

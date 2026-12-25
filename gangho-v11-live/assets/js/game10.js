@@ -89,7 +89,10 @@ function hitWave(g,f,i){
  if(VP){ if(VP.slow)e.slowT=Math.max(e.slowT||0,VP.slow); }
  else if(id==='mukya')e.slowT=Math.max(e.slowT||0,.65);
  if(VP&&!e.boss&&VP.push){ const pa=VP.ka!==undefined?VP.ka:(VP.test&&id==='mukya'?Math.atan2(e.y-f.y,e.x-f.x):aa); e.kbx+=Math.cos(pa)*VP.push; e.kby+=Math.sin(pa)*VP.push; }
- const before=g.texts.length,hpBefore=e.hp;g.v71Silent=true;try{damageEnemy(e,base*priority,aa,kb,c)}finally{g.v71Silent=false;}hits++;
+ const _v12raw=(e.boss&&window.V120Ult)?V120Ult.bossRaw(g,f,e,base*priority):base*priority;
+ const before=g.texts.length,hpBefore=e.hp;g.v71Silent=true;try{damageEnemy(e,_v12raw,aa,kb,c)}finally{g.v71Silent=false;}
+ if(e.boss&&window.V120Ult){ e.hp=V120Ult.bossCap(g,f,e,hpBefore,e.hp); }
+ hits++;
  const dealt=Math.max(0,hpBefore-Math.max(0,e.hp));totalDamage+=dealt;hitX+=e.x;hitY+=e.y;
  if(VP){ e.flash=f.id==='cheonma'?(VP.flash||.02):f.id==='hwaryeong'?(VP.flash||.03):(VP.flash||.01); e.v80Hit={t:g.time,a:aa,p:VP.hitPow||1,i}; }
  if(window.V71FX){V71FX.impact(g,f,e,i,dealt);g.texts=g.texts.filter((z,k)=>k<before||!/^[0-9]+!?$/.test(String(z.str)));}
@@ -246,7 +249,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V11.3 · 완전판';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V11.3 완전판';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V12.0 · 통합 리빌드';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V12.0 통합 리빌드';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}
