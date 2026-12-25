@@ -550,7 +550,7 @@ setTimeout(v45ContentFix, 600);
    ====================================================================== */
 function v45Labels(){
   try{
-    if(document.title !== '강호특공대 V12.1 — 각도 스윕 리빌드') document.title = '강호특공대 V12.1 — 각도 스윕 리빌드';
+    if(document.title !== '강호특공대 V13.0 — 플립북·발광 리빌드') document.title = '강호특공대 V13.0 — 플립북·발광 리빌드';
     const sm = qs('.v35brand small'); if(sm && sm.textContent !== 'V6.0') sm.textContent = 'V6.0';
   }catch(e){}
 }
