@@ -3110,7 +3110,7 @@ try{
    ====================================================================== */
 function v41Labels(){
   try{
-    document.title = '강호특공대 V13.2 — 궁극기 단독·선택 무공·번개/화영 교정';
+    document.title = '강호특공대 V13.3 — 무기 끝 밀착·콤팩트 범위·순차 타격';
     const md = document.querySelector('meta[name="description"]');
     if(md) md.content = '강호특공대 V6.0 — 장비 연성·세트 효과 배지·무공 기여도 전투 리포트·신기록 배지·도감 수집률 달성 보상·킬 마일스톤 칭호까지 담은 가로형 무협 성장 액션 로그라이트 (고유 절기 컷인 · 보스 인장 · 보옥 스킨 상점)';
     const sm = qs('.v35brand small'); if(sm) sm.textContent = 'V6.0';

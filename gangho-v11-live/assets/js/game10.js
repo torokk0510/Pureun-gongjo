@@ -2,7 +2,7 @@
 (()=>{"use strict";
 const $id=id=>document.getElementById(id), T=Math.PI*2, C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=x=>1-Math.pow(1-C(x),3);
 const palette={mukya:['#181027','#7651ec','#c7a8ff','#f3e8ff'],cheonma:['#210e22','#ad35b6','#ed6eff','#fff0cd'],hwaryeong:['#552037','#da427a','#ff9cc4','#fff3f7']};
-const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.17,.47],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.36,.71],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.11,.32,.53],ultimate:[.34,.50,.66,.82,1.10,1.34]}};
+const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]}};
 const durations={mukya:{basic:.38,skill:.80,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60}};
 const frames={};let fxCount=0,drawCount=0;
 const path=(id,i)=>'assets/v70/'+id+'-'+String(i).padStart(2,'0')+'.png';
@@ -68,13 +68,15 @@ function hitWave(g,f,i){
  let base=ult?(32+g.level*6)*V2ULTS[id][3]*(1+(d?.rank||0)*.055+(d?.master||0)*.02):28+g.level*4;
  if(f.uniqK)base*=f.uniqK; /* V13.2 전용 무공 레벨 위력 */
  const A=(ult?V2ULTS[id][2]:id==='mukya'?235:id==='cheonma'?205:185)*f.scale*(f.hitK||1);
+ const VG=(!ult&&window.V133Tight&&window.V133Tight.hitFor)?window.V133Tight.hitFor(f,i):null; /* V13.3 개별 타격 히트박스(무기 끝 밀착·시각 동기) */
  const a=f.aim,ca=Math.cos(a),sa=Math.sin(a);
  const VP=(ult&&window.V80Timeline)?V80Timeline.hitParams(f,i):null;
- const priority=VP?VP.prio:(ult?[.57,.63,.92]:id==='hwaryeong'?[.64,.60,.76]:[.80,1.05])[i]||.8;
- const cx=VP?VP.cx:f.x, cy=VP?VP.cy:f.y;
+ const priority=VP?VP.prio:(VG?VG.prio:(ult?[.57,.63,.92]:id==='hwaryeong'?[.64,.60,.76]:[.80,1.05])[i]||.8);
+ const cx=VP?VP.cx:(VG?VG.cx:f.x), cy=VP?VP.cy:(VG?VG.cy:f.y);
  const victims=[];
  for(const e of g.enemies){ if(e.hp<=0||e.spawnT>0)continue; let inside=false;
  if(VP){ inside=VP.test(e); }
+ else if(VG){ inside=VG.test(e); }
  else { const dx=e.x-f.x,dy=e.y-f.y,l=Math.hypot(dx,dy),front=dx*ca+dy*sa,cross=Math.abs(dx*sa-dy*ca);
  if(id==='mukya')inside=front>=-40&&front<=A*(1.13+i*.14)+e.r&&cross<(38+i*13)*f.scale+e.r;
  else if(id==='cheonma')inside=l<A*(.72+i*.24)+e.r&&front>=-A*.42;
@@ -84,10 +86,11 @@ function hitWave(g,f,i){
  let hits=0,totalDamage=0,hitX=0,hitY=0;
  for(const e of victims.slice(0,ult?90:40)){if(e.hp<=0)continue;
  const dx0=e.x-f.x,dy0=e.y-f.y;
- const aa=VP?(VP.ka!==undefined?VP.ka:Math.atan2(e.y-cy,e.x-cx)):Math.atan2(dy0,dx0);
- const kb=VP?VP.kb:(id==='cheonma'?220:id==='mukya'?160:105);
- if(e.boss)addBreak(e,VP?VP.brk:(id==='cheonma'?8:id==='mukya'?7:3));
+ const aa=VP?(VP.ka!==undefined?VP.ka:Math.atan2(e.y-cy,e.x-cx)):(VG?Math.atan2(e.y-cy,e.x-cx):Math.atan2(dy0,dx0));
+ const kb=VP?VP.kb:(VG?VG.kb:(id==='cheonma'?220:id==='mukya'?160:105));
+ if(e.boss)addBreak(e,VP?VP.brk:(VG?VG.brk:(id==='cheonma'?8:id==='mukya'?7:3)));
  if(VP){ if(VP.slow)e.slowT=Math.max(e.slowT||0,VP.slow); }
+ else if(VG){ if(VG.slow)e.slowT=Math.max(e.slowT||0,VG.slow); }
  else if(id==='mukya')e.slowT=Math.max(e.slowT||0,.65);
  if(VP&&!e.boss&&VP.push){ const pa=VP.ka!==undefined?VP.ka:(VP.test&&id==='mukya'?Math.atan2(e.y-f.y,e.x-f.x):aa); e.kbx+=Math.cos(pa)*VP.push; e.kby+=Math.sin(pa)*VP.push; }
  const _v12raw=(e.boss&&window.V120Ult)?V120Ult.bossRaw(g,f,e,base*priority):base*priority;
@@ -96,6 +99,7 @@ function hitWave(g,f,i){
  hits++;
  const dealt=Math.max(0,hpBefore-Math.max(0,e.hp));totalDamage+=dealt;hitX+=e.x;hitY+=e.y;
  if(VP){ e.flash=f.id==='cheonma'?(VP.flash||.02):f.id==='hwaryeong'?(VP.flash||.03):(VP.flash||.01); e.v80Hit={t:g.time,a:aa,p:VP.hitPow||1,i}; }
+ else if(VG){ e.flash=Math.max(e.flash||0,VG.flash||.02); }
  if(window.V71FX){V71FX.impact(g,f,e,i,dealt);g.texts=g.texts.filter((z,k)=>k<before||!/^[0-9]+!?$/.test(String(z.str)));}
  else if(hits>5&&!e.boss){g.texts=g.texts.filter((z,k)=>k<before||!/^\d+$/.test(String(z.str)));}
  }
@@ -103,11 +107,13 @@ function hitWave(g,f,i){
  if(ult&&id==='hwaryeong'&&hits>0&&i===3)p.hp=Math.min(st.maxHp,p.hp+st.maxHp*.06);
  state(g).impactCount+=hits;
  if(window.V71FX)V71FX.wave(g,f,i,hits,Math.round(totalDamage),hits?hitX/hits:cx,hits?hitY/hits:cy);
- if(typeof V3Settings==='undefined'||V3Settings.shake)g.cam.shake=Math.max(g.cam.shake,ult?(window.V80Timeline?V80Timeline.shake(id,i):5):id==='cheonma'?5:2.5);
+ if(typeof V3Settings==='undefined'||V3Settings.shake)g.cam.shake=Math.max(g.cam.shake,ult?(window.V80Timeline?V80Timeline.shake(id,i):5):id==='cheonma'?4.2:2.2);
  if(typeof V3Settings==='undefined'||V3Settings.hitstop)g.hitStop=Math.max(g.hitStop||0,ult?(window.V80Timeline?V80Timeline.hitstop(id,i):.05):.024);
  if(!window.V71FX)try{id==='cheonma'?AudioSys.boom():AudioSys.shoot();}catch(e){}
  if(ult&&i===3&&id==='hwaryeong')p.speedBurstT=Math.max(p.speedBurstT,2.3);
 }
+window.hitWave=hitWave; /* V13.3 — 순차 타격(에코 포함)을 엔진에서 직접 호출 */
+
 function castSkill(){if(screen!=='playing'||!G?.v2||G.winT>0)return false;const s=state(G),p=G.player,id=G.hero.id,def=V70_STORY[id];if(s.cooldown>0||s.pose?.type==='ultimate'&&G.time-s.pose.time<s.pose.life)return false;
  s.cooldown=def.cooldown;create(G,'skill',angleTo(p,650));
  if(id==='cheonma')p.shield=Math.max(p.shield,G.stats.maxHp*.075);
@@ -250,7 +256,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.2 · 궁극기 단독 · 선택 무공';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.2 선택 무공';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.3 · 밀착 · 콤팩트 · 순차 타격';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.3 순차 타격';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}

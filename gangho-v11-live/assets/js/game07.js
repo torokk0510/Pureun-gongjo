@@ -1162,7 +1162,7 @@ try{
    --------------------------------------------------------------------- */
 function v46Labels(){
   try{
-    if(document.title !== '강호특공대 V13.2 — 궁극기 단독·선택 무공·번개/화영 교정') document.title = '강호특공대 V13.2 — 궁극기 단독·선택 무공·번개/화영 교정';
+    if(document.title !== '강호특공대 V13.3 — 무기 끝 밀착·콤팩트 범위·순차 타격') document.title = '강호특공대 V13.3 — 무기 끝 밀착·콤팩트 범위·순차 타격';
     const md = qs('meta[name="description"]');
     if(md && md.content !== V46_DESC) md.content = V46_DESC;
     const sm = qs('.v35brand small'); if(sm && sm.textContent !== 'V6.0') sm.textContent = 'V6.0';
