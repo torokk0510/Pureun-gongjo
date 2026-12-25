@@ -15231,7 +15231,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     .v14jobcard{flex-direction:row;}
     .v14jobcard .v14jart{flex:0 0 34%;} .v14jobcard .v14jart:after{display:none;}
     .v14jmeta{padding:22px 6px 0 0;flex:1;}
-    .v14jgo{flex:0 0 86px;margin:22px 8px 8px 0;font-size:11.5px;line-height:1.25;padding:8px 4px;align-self:flex-start;display:flex;align-items:center;justify-content:center;text-align:center;}
+    .v14jgo{flex:0 0 86px;margin:22px 8px 8px 0;font-size:10.5px;line-height:1.3;padding:6px 2px;align-self:flex-start;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all;overflow-wrap:anywhere;min-height:34px;}
     #v14lobbybar{bottom:66px;}
   }
   @media (orientation:landscape) and (max-height:430px){
