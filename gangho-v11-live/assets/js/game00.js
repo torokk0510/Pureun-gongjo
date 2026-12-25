@@ -37,6 +37,24 @@ const HEROES = [
     stats:{체력:3,공격:3,속도:4,범위:3},
     element:"俠", trait:"기력 폭발 — 모은 기력을 터뜨려 주변을 밀쳐낸다 (1차 전직 전 간이 절기)", tags:["무명","초보자","수묵 검객"],
     diff:"쉬움", pitch:520 },
+  { id:"cheongun", name:"청운", hanja:"靑雲 · 太淸風雷仙", role:"청운문 풍뇌술사 · 백학선 부채", sect:"청운문", img:"assets/portraits/cheongun.webp",
+    quote:"“바람이 부는 곳에 내 부채가 있다.”",
+    desc:"청운문의 풍뇌술사. 길게 흐르는 흑청발과 청록 도포, 백학 깃으로 엮은 선(扇)을 들고 청풍과 뇌기를 부린다. 시원하고 영롱한 아쿠아빛 바람의 술사 — 콤팩트 회오리 연격형.",
+    weapon:"시작 무공 — 풍신선 (扇) · 풍술", start:"fan",
+    hp:116, speed:238, dmg:1.06, crit:0.14, magnet:104, regen:0.28,
+    hair:"#16343f", hairDark:"#08161d", robe:"#2fa9a6", robeDark:"#0e4a52", accent:"#4fe0c8", skin:"#f3e2d2",
+    stats:{체력:3,공격:4,속도:5,범위:4},
+    element:"風", trait:"청풍뇌선 — 부채 끝에 바람과 번개가 깃든다", tags:["청운문","풍뇌술사","회오리 연격"],
+    diff:"보통", pitch:880 },
+  { id:"hyeonmu", name:"현무", hanja:"玄武 · 眞武拳帝", role:"현무장 파쇄권사 · 금강 권갑", sect:"현무장", img:"assets/portraits/hyeonmu.webp",
+    quote:"“무너뜨리지 못할 대지는 없다.”",
+    desc:"현무장의 권사. 높이 묶은 흑발과 청동·황금 무복, 금강 철갑 권갑으로 대지를 부수는 황금 충격파를 날린다. 묵직한 3연 강타와 지면 파쇄가 특징인 근접 파쇄형.",
+    weapon:"시작 무공 — 금강장 (掌) · 권법", start:"geumgangjang",
+    hp:128, speed:226, dmg:1.16, crit:0.12, magnet:100, regen:0.30,
+    hair:"#15110c", hairDark:"#070503", robe:"#8a6320", robeDark:"#3b260c", accent:"#ffc94d", skin:"#f3d9c0",
+    stats:{체력:5,공격:5,속도:3,범위:3},
+    element:"岩", trait:"금강파쇄 — 권갑의 충격이 대지를 갈라놓는다", tags:["현무장","파쇄권사","황금 충격파"],
+    diff:"보통", pitch:660 },
 ];
 
 // V7.0 story bible — these are the only playable heroes.
@@ -44,9 +62,11 @@ const V70_STORY={
  mukya:{title:"검은 빚",age:27,alias:"흑린문의 마지막 창",identity:"관통 · 단죄 · 기동",act:"흑린일섬",cooldown:7.0,passive:"묵린각성",quote:"진실을 갚기 전에는, 이 창을 놓지 않는다.",intro:"흑린문이 멸문하던 밤, 묵야는 스승의 부러진 옥패만 품고 살아남았다. 강호는 그녀를 혈교의 내통자로 불렀지만, 그날 도착한 밀서는 봉인부터 위조되어 있었다.",chapters:[["1장 · 잿빛 귀환","문파의 잿더미에서 은밀히 회수한 반쪽 옥패에 한 자의 이름이 새겨져 있었다. 복수는 아직 시작되지 않았다."],["2장 · 검은 밀서","정파의 명부와 마교의 사령패가 같은 필체로 쓰였음을 알아낸다. 정의를 가장한 권력이 진짜 적임을 깨닫는다."],["3장 · 남은 빚","인질을 버리면 원수에게 닿을 수 있다. 묵야는 창의 방향을 돌려 살아 있는 사람부터 구한다. 그 날부터 복수는 단죄가 된다."]],appearance:"먹빛 장발 · 깊은 쌍꺼풀 · 무표정 · 짙은 회백색 붕대 무복 · 흑요석 파천창 · 부러진 비취 장식",basic:"파천창 · 준비 자세에서 깊게 내지르는 장거리 찌르기와 회수 베기.",skill:"흑린일섬 · 전방을 꿰뚫는 두 차례 창격. 적을 둔화시키고 보스의 방어를 깎는다.",ult:"흑룡강림 · 창에 모인 마기가 흑룡의 비늘처럼 뻗는다. 전방으로 세 번 관통하며 마지막 일격이 집중 파쇄한다."},
  cheonma:{title:"폐관의 왕관",age:32,alias:"왕관을 부순 마교주",identity:"광역 · 파쇄 · 압도",act:"마중붕천",cooldown:9.0,passive:"천마강림",quote:"내가 왕이 된 것은, 무릎 꿇을 자를 없애기 위해서다.",intro:"천마는 어린 제자들을 내공 제물로 바치는 전대 교주의 의식을 막고 왕관을 빼앗았다. 마교를 두려워하는 강호는 그녀의 개혁마저 폭정이라 불렀다. 그런데 흑린문의 멸문 명령에 자신의 낙인이 찍혀 있었다.",chapters:[["1장 · 닫힌 전각","금관은 권력의 증표이자 자신이 막아낸 희생을 기억하는 족쇄다. 전대의 의식장을 폐쇄하고 살아남은 아이들을 보낸다."],["2장 · 붉은 위조","교주의 어새가 도난당했다. 자신의 이름으로 내려진 처형 명령들이 마교와 정파를 동시에 갈라놓는다."],["3장 · 왕관의 무게","모든 문파가 자신을 적으로 선언한다. 천마는 권좌와 명예를 지키기보다 위조된 명령의 진실을 공개하고 전장에서 맞서기로 한다."]],appearance:"붉은 안광 · 위엄 있는 표정 · 금뿔 관 · 흑금 찰갑 · 진홍 도포 · 보라 마검 · 평평한 전투화",basic:"천마검 · 대검을 들어 올린 뒤 크게 전방을 베고 반대 방향으로 회수한다.",skill:"마중붕천 · 대검을 내리꽂아 전방을 파쇄하고 적을 밀쳐낸다. 짧은 보호막을 얻는다.",ult:"멸천마역 · 마검으로 공간을 베어 세 번의 광역 참격을 발생시킨다. 마지막 중량 있는 강타가 적의 진형을 붕괴시킨다."},
  hwaryeong:{title:"화산에 묻은 약속",age:25,alias:"봄을 지키는 매화검",identity:"연격 · 회피 · 회복",act:"낙화연무",cooldown:6.5,passive:"매화잔향",quote:"꽃이 지더라도, 다시 피울 사람은 남겨야지.",intro:"화산의 약초꾼 집안에서 자란 화영은 정파와 마교의 전투로 마을을 잃었다. 검을 배운 이유는 승자가 되기 위해서가 아니라 부상자를 지키기 위해서였다. 죽은 사형의 품에서 발견된 밀서에는 흑린문과 마교의 이름이 함께 적혀 있었다.",chapters:[["1장 · 눈 속의 매화","겨울 끝에 구조한 아이가 내민 매화 비녀를 머리에 꽂는다. 검을 드는 손에는 늘 약초 냄새가 난다."],["2장 · 칼끝의 약속","사형을 죽인 자를 쫓다가 위조된 밀서의 인장을 발견한다. 적이라 믿었던 부상병을 치료하고 진실에 한 걸음 다가간다."],["3장 · 만개의 계절","화영은 자신만의 검법으로 퇴로를 열어 민간인을 구한다. 꽃잎은 애도의 표시가 아니라 살아남은 이들의 새로운 봄이 된다."]],appearance:"적갈색 긴 머리 · 매화 비녀 · 부드럽고 단호한 눈 · 장밋빛/상아색 자수 무복 · 은빛 매화검 · 낮은 장화",basic:"매화검기 · 빠른 사선 검격과 휘감는 매화 검기를 번갈아 발사한다.",skill:"낙화연무 · 짧게 가속하며 세 차례 매화 검격. 적중하면 소량 체력을 회복한다.",ult:"매화만개 · 세 방향의 검무가 이어지며 꽃잎처럼 여러 갈래의 검기가 퍼지고, 마지막 검격 뒤 이동이 빨라진다."},
- mugmyeong:{title:"무명의 첫 검",age:19,alias:"이름 없는 초보 협객",identity:"기본 검술 · 기공 · 성장",act:"기력 폭발",cooldown:6.0,passive:"기력 폭발",quote:"이름은 없다. 그러나 검은 있다.",intro:"강호의 변방 작은 마을에서 이름 없이 자란 소년이 낡은 검 한 자루를 들고 길을 나섰다. 아직 문파도, 무공의 이름도 없다. 다만 Lv.5에 이르면 세 갈래 강호의 길(묵야·천마·화영) 중 하나를 택해 1차 전직을 맞는다.",chapters:[["1장 · 무명의 길","이름 없는 협객이 처음으로 검을 들어 마을을 습격한 도적 떼를 몰아냈다."],["2장 · 세 갈래","강호에는 세 가지 길이 있다. 흑룡의 창, 혈마의 검, 매화의 검."],["3장 · 1차 전직","Lv.5에 이르면 스스로의 길을 고른다. 그날부터 이름 없는 협객은 강호에 이름을 새긴다."]],appearance:"검은 머리 상투 · 옅은 머리끈 · 회백색 수묵 무복 · 청회색 허리띠 · 낡은 강철 검",basic:"기공 평타 · 가까운 적을 향해 깔끔한 수묵 검 궤적과 검기를 날린다.",skill:"기력 폭발 · 모은 기력을 폭발시켜 주위 적을 밀쳐낸다.",ult:"기력 폭발 · Lv.5에 이르면 묵야·천마·화영 중 하나로 1차 전직해 진짜 궁극기를 해금한다."}
+ mugmyeong:{title:"무명의 첫 검",age:19,alias:"이름 없는 초보 협객",identity:"기본 검술 · 기공 · 성장",act:"기력 폭발",cooldown:6.0,passive:"기력 폭발",quote:"이름은 없다. 그러나 검은 있다.",intro:"강호의 변방 작은 마을에서 이름 없이 자란 소년이 낡은 검 한 자루를 들고 길을 나섰다. 아직 문파도, 무공의 이름도 없다. 다만 Lv.5에 이르면 다섯 갈래 강호의 길(묵야·천마·화영·청운·현무) 중 하나를 택해 1차 전직을 맞는다.",chapters:[["1장 · 무명의 길","이름 없는 협객이 처음으로 검을 들어 마을을 습격한 도적 떼를 몰아냈다."],["2장 · 다섯 갈래","강호에는 다섯 가지 길이 있다. 흑룡의 창, 혈마의 검, 매화의 검, 청운의 선, 현무의 권."],["3장 · 1차 전직","Lv.5에 이르면 스스로의 길을 고른다. 그날부터 이름 없는 협객은 강호에 이름을 새긴다."]],appearance:"검은 머리 상투 · 옅은 머리끈 · 회백색 수묵 무복 · 청회색 허리띠 · 낡은 강철 검",basic:"기공 평타 · 가까운 적을 향해 깔끔한 수묵 검 궤적과 검기를 날린다.",skill:"기력 폭발 · 모은 기력을 폭발시켜 주위 적을 밀쳐낸다.",ult:"기력 폭발 · Lv.5에 이르면 묵야·천마·화영·청운·현무 중 하나로 1차 전직해 진짜 궁극기를 해금한다."},
+ cheongun:{title:"바람과 뇌의 선",age:21,alias:"청운문의 풍뇌술사",identity:"회오리 연격 · 뇌풍 · 기동",act:"질풍선무",cooldown:7.8,passive:"청풍뇌선",quote:"바람이 부는 곳에 내 부채가 있다.",intro:"청운문의 산정에서 바람의 결을 읽으며 자란 술사. 백학의 깃으로 엮은 선(扇) 하나로 청풍을 불러 회오리 참격을 일으키고, Lv.5에 이르면 스스로의 직업 계열을 택해 1차 전직을 맞는다.",chapters:[["1장 · 바람의 첫 결","산정의 바람을 부채 끝에 묶어, 마을을 덮친 도적 떼를 회오리로 몰아냈다."],["2장 · 다섯 갈래 강호","강호에는 다섯 갈래 길이 있다. 흑룡의 창, 혈마의 검, 매화의 검, 청운의 선, 현무의 권."],["3장 · 1차 전직","Lv.5에 이르면 스스로의 길을 고른다. 그날부터 이름 없는 협객은 강호에 이름을 새긴다."]],appearance:"길게 흐르는 흑청발 · 옥비녀 · 청록 도포 · 백학선 부채 · 아쿠아빛 풍아우라",basic:"풍신선 · 부채에서 청록 바람 칼날이 부챗살처럼 퍼져 적을 밀치고 느리게 한다.",skill:"질풍선무 · 무기 끝에서 청록 회오리 바람 참격이 3연타로 순차 발동한다.",ult:"구천청풍진 · 전장 전체를 청록 뇌풍 소용돌이로 뒤덮어 다단 히트로 몰아친다."},
+ hyeonmu:{title:"대지를 가르는 주먹",age:24,alias:"현무장의 파쇄권사",identity:"파쇄 강타 · 충격파 · 근접",act:"파산붕권",cooldown:8.2,passive:"금강파쇄",quote:"무너뜨리지 못할 대지는 없다.",intro:"현무장의 무복을 걸치고 금강 철갑 권갑을 낀 파쇄권사. 한 방의 무게를 아는 주먹으로 대지를 갈라 황금 충격파를 일으키고, Lv.5에 이르면 스스로의 직업 계열을 택해 1차 전직을 맞는다.",chapters:[["1장 · 청동 주먹","첫 권갑이 완성되던 날, 스승의 시련을 단 한 방으로 부수었다."],["2장 · 다섯 갈래 강호","강호에는 다섯 갈래 길이 있다. 흑룡의 창, 혈마의 검, 매화의 검, 청운의 선, 현무의 권."],["3장 · 1차 전직","Lv.5에 이르면 스스로의 길을 고른다. 그날부터 이름 없는 협객은 강호에 이름을 새긴다."]],appearance:"높이 묶은 흑발 · 황금 띠 · 청동·황금 무복 · 금강 철갑 권갑 · 황금 기공 파동",basic:"금강장 · 권갑을 내지르며 황금 기공 충격을 부챗꼴로 뿜는다.",skill:"파산붕권 · 무기 끝에서 황금 충격파 강타가 3연타로 순차 발동한다.",ult:"현무파천격 · 전장 전체를 황금 대지 파쇄 충격파로 뒤덮어 다중 파쇄한다."}
 };
-for(const h of HEROES){const d=V70_STORY[h.id];h.quote='“'+d.quote+'”';h.desc=d.intro;h.tags=d.identity.split(' · ');h.role=d.alias;h.accent={mukya:'#9277ff',cheonma:'#dc72f4',hwaryeong:'#fc8eb4',mugmyeong:'#a9c7d6'}[h.id];}
+for(const h of HEROES){const d=V70_STORY[h.id];h.quote='“'+d.quote+'”';h.desc=d.intro;h.tags=d.identity.split(' · ');h.role=d.alias;h.accent={mukya:'#9277ff',cheonma:'#dc72f4',hwaryeong:'#fc8eb4',mugmyeong:'#a9c7d6',cheongun:'#4fe0c8',hyeonmu:'#ffc94d'}[h.id];}
 
 const WEAPONS = {
   cheonsubong:{name:"천수봉",hanja:"千",color:"#fbbf24",kind:"weapon",desc:l=>`주위 적에게 황금 광륜을 펼친다. 반경 ${122+l*24} · 피해 ${18+l*8} · 밀쳐냄`},
@@ -5333,7 +5353,7 @@ function update(dt){
     if(d<30){ g.got=true; G.pickupCombo++; G.comboT=0.7;
       AudioSys.pickup(G.pickupCombo); gainXp(g.v);
       /* 청운 특성 부적 연쇄: 내공을 모을수록 낙뢰가 떨어진다 */
-      if(G.hero.id==="cheongun"){
+      if(G.hero.id==="__legacy_cheongun"){
         G.gemCount++;
         if(G.gemCount%20===0){
           const targets=G.enemies.filter(e=>e.hp>0&&e.spawnT<=0
@@ -5573,8 +5593,8 @@ const HERO_PAL={
     deep:"#1d3f9e",deepDk:"#0d1f52",accent:"#2f6bff",accentLt:"#8fd0ff",eye:"#1d4ed8"},
   hongryeon:{hair:"#3d2f52",hairSh:"#120c1c",hairHi:"#b7a6d9",robe:"#352a44",robeSh:"#100a18",
     deep:"#b01a30",deepDk:"#42060f",accent:"#e0304a",accentLt:"#ff9aa8",eye:"#d90026"},
-  cheongun:{hair:"#a5e6c8",hairSh:"#2f8266",hairHi:"#f0fff8",robe:"#fdf8e8",robeSh:"#b7a678",
-    deep:"#0a6353",deepDk:"#04382f",accent:"#00c9a7",accentLt:"#7ef0d4",eye:"#008f73"},
+  cheongun:{hair:"#16343f",hairSh:"#08161d",hairHi:"#59b7b0",robe:"#2fa9a6",robeSh:"#186a6c",
+    deep:"#0e4a52",deepDk:"#06252b",accent:"#4fe0c8",accentLt:"#c8fff4",eye:"#0a2e33"},
   cheonma:{hair:"#241a30",hairSh:"#07050c",hairHi:"#8b7bb8",robe:"#241631",robeSh:"#0d0817",
     deep:"#8f1230",deepDk:"#3d0412",accent:"#d946ef",accentLt:"#f0abfc",eye:"#e11d48"},
   hwaryeong:{hair:"#c97084",hairSh:"#7c2d44",hairHi:"#ffd7e2",robe:"#fff4f6",robeSh:"#d98aa0",
@@ -5609,6 +5629,8 @@ const HERO_PAL={
     deep:"#0f3d3a",deepDk:"#03100f",accent:"#2dd4bf",accentLt:"#99f6e4",eye:"#134e4a"},
   mugmyeong:{hair:"#1c2126",hairSh:"#080b0e",hairHi:"#5a6b74",robe:"#d9d7cf",robeSh:"#8e9096",
     deep:"#6f8ea3",deepDk:"#324a5c",accent:"#a9c7d6",accentLt:"#e6f4fb",eye:"#1a1e24"},
+  hyeonmu:{hair:"#15110c",hairSh:"#070503",hairHi:"#5b4a2e",robe:"#8a6320",robeSh:"#4b3210",
+    deep:"#3b260c",deepDk:"#1c1004",accent:"#ffc94d",accentLt:"#fff0b8",eye:"#2a1b08"},
 };
 function heroSprite(hero,frame,blink,mood,look){
   look=look||0;
@@ -8546,7 +8568,7 @@ function applyHeroFilter(){
     b.classList.toggle("sel",b.dataset.f===heroFilter));
 }
 function buildHeroFilter(){
-  const defs=[["all","전체 4"],["orthodox","화산"],["dark","흑린 · 마교"]];
+  const defs=[["all","전체 6"],["orthodox","화산"],["dark","흑린 · 마교"]];
   $("herofilter").innerHTML=defs.map(([f,label])=>
     `<button data-f="${f}" class="${f===heroFilter?"sel":""}">${label}</button>`).join("");
   $("herofilter").querySelectorAll("button").forEach(b=>
@@ -9276,7 +9298,8 @@ const V2ULTS={
  mukya:["흑룡강림","pierce",290,2.3,"전방 창격 · 파쇄 +36"],
  seolhwa:["백화천검","guard",245,1.5,"검막 28% · 주변 검격"],
  hongryeon:["만천홍련","dagger",330,1.75,"연속 암기 · 치명 빌드 연계"],
- cheongun:["천뢰신벌","lightning",380,2.0,"원거리 낙뢰 · 다수 적 공격"],
+ cheongun:["구천청풍진","storm",292,1.95,"전장 전체 청록 뇌풍 소용돌이 · 다단 히트 · 파쇄"],
+ hyeonmu:["현무파천격","quake",286,2.20,"전장 전체 황금 대지 파쇄 충격파 · 다단 히트 · 파쇄"],
  cheonma:["멸천마역","domain",285,2.35,"마기 폭발 · 강한 파쇄"],
  hwaryeong:["매화만개","petal",285,1.6,"매화진 설치 · 이동 가속"],
  hyewon:["금강천벽","guard",240,1.65,"검막 40% · 적 밀쳐내기"],

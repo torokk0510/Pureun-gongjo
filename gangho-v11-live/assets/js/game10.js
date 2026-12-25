@@ -1,9 +1,9 @@
 /* V7.0 — three original heroes: fixed-step impact choreography and multi-pose sprite playback. */
 (()=>{"use strict";
 const $id=id=>document.getElementById(id), T=Math.PI*2, C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=x=>1-Math.pow(1-C(x),3);
-const palette={mukya:['#181027','#7651ec','#c7a8ff','#f3e8ff'],cheonma:['#210e22','#ad35b6','#ed6eff','#fff0cd'],hwaryeong:['#552037','#da427a','#ff9cc4','#fff3f7'],mugmyeong:['#10161c','#7d95a6','#d7e6ee','#f6fbff']};
-const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]},mugmyeong:{basic:[0,.12,.24,.33],skill:[.12,.26],ultimate:[.30,.68,1.08]}};
-const durations={mukya:{basic:.38,skill:.80,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60},mugmyeong:{basic:.36,skill:.70,ultimate:2.20}};
+const palette={mukya:['#181027','#7651ec','#c7a8ff','#f3e8ff'],cheonma:['#210e22','#ad35b6','#ed6eff','#fff0cd'],hwaryeong:['#552037','#da427a','#ff9cc4','#fff3f7'],mugmyeong:['#10161c','#7d95a6','#d7e6ee','#f6fbff'],cheongun:['#0b1f24','#219e9c','#6de6d2','#eafffa'],hyeonmu:['#2a1c08','#b9821f','#ffd166','#fff6dc']};
+const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]},mugmyeong:{basic:[0,.12,.24,.33],skill:[.12,.26],ultimate:[.30,.68,1.08]},cheongun:{basic:[0,.12,.24,.33],skill:[.13,.27,.41],ultimate:[0.40,0.62,0.84,1.06,1.28,1.50,1.86,2.36]},hyeonmu:{basic:[0,.15,.30,.45],skill:[.15,.30,.45],ultimate:[0.44,0.66,0.88,1.10,1.32,1.54,1.90,2.40]}};
+const durations={mukya:{basic:.38,skill:.80,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60},mugmyeong:{basic:.36,skill:.70,ultimate:2.20},cheongun:{basic:.38,skill:.86,ultimate:3.60},hyeonmu:{basic:.46,skill:.92,ultimate:3.60}};
 const frames={};let fxCount=0,drawCount=0;
 const path=(id,i)=>'assets/v70/'+id+'-'+String(i).padStart(2,'0')+'.png';
 for(const h of HEROES){frames[h.id]=Array.from({length:12},(_,i)=>{const im=new Image();im.src=path(h.id,i);return im;});}
@@ -258,7 +258,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V14.0 · 4차 전직 · 스킨 4종';const badge=$id('v3titleBadge');if(badge)badge.textContent='환생했더니 무림에 떨어졌다 · V14.0 4차 전직';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V14.1 · 5대 직업 · 4차 전직';const badge=$id('v3titleBadge');if(badge)badge.textContent='환생했더니 무림에 떨어졌다 · V14.1 5대 직업';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}

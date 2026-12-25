@@ -14796,7 +14796,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   'use strict';
   if (window.V140RPG) return;
 
-  const VERSION = '14.0';
+  const VERSION = '14.1';
   const LS_KEY = 'gangho-v14-account-v1';
   const SKIN_ORDER = ['santa', 'bunny', 'office', 'swimsuit'];
   const TARGET_BODY = 123 / 144, TARGET_BOTTOM = 5 / 144;
@@ -14825,9 +14825,15 @@ function v100HwayeongBladeField(c, g, f, age) {
                  desc: '마교의 정점에 선 여협객. 흑적뢰를 내리꽂는다 — 광역 · 파쇄형.' },
     hwaryeong: { id: 'hwaryeong', hero: 'hwaryeong', name: '화영', sub: '매화검', weapon: '매화검', skill: '낙화연무', ult: '매화만개', color: '#fc8eb4',
                  art: 'assets/fullbody/hwaryeong.webp', portrait: 'assets/portraits/hwaryeong.webp',
-                 desc: '화산제일검. 매화잎처럼 흩어지는 검무로 적을 벤다 — 회복 · 연격형.' }
+                 desc: '화산제일검. 매화잎처럼 흩어지는 검무로 적을 벤다 — 회복 · 연격형.' },
+    cheongun:  { id: 'cheongun', hero: 'cheongun', name: '청운', sub: '백학선 부채', weapon: '백학선 부채', skill: '질풍선무', ult: '구천청풍진', color: '#4fe0c8',
+                 art: 'assets/fullbody/cheongun.webp', portrait: 'assets/portraits/cheongun.webp',
+                 desc: '청운문의 풍뇌술사. 백학 깃 부채로 청록 회오리 바람 참격을 일으킨다 — 콤팩트 연격 · 뇌풍형.' },
+    hyeonmu:   { id: 'hyeonmu', hero: 'hyeonmu', name: '현무', sub: '금강 권갑', weapon: '금강 권갑', skill: '파산붕권', ult: '현무파천격', color: '#ffc94d',
+                 art: 'assets/fullbody/hyeonmu.webp', portrait: 'assets/portraits/hyeonmu.webp',
+                 desc: '현무장의 파쇄 권사. 금강 권갑으로 황금 충격파를 터뜨려 대지를 부순다 — 묵직한 3연 강타 · 파쇄형.' }
   };
-  const JOB_ORDER = ['mukya', 'cheonma', 'hwaryeong'];
+  const JOB_ORDER = ['mukya', 'cheonma', 'hwaryeong', 'cheongun', 'hyeonmu'];
   const SLOT_DEFAULT_NAMES = ['협객 1', '협객 2', '협객 3'];
   const UNION_ATK = 0.03, UNION_HP = 0.04;
   /* ── 4차 전직 트리 (차수별 개방 시스템 분리) ─────────────────────────────
@@ -14840,20 +14846,22 @@ function v100HwayeongBladeField(c, g, f, age) {
     none:      ['무명 협객', '무명 협객', '무명 협객', '무명 협객', '무명 협객'],
     mukya:     ['무명 협객', '흑룡수', '흑린 창객', '흑룡파 수장', '흑룡천존 묵야'],
     cheonma:   ['무명 협객', '혈마도', '적뢰 마장', '혈마교 사도', '멸천마제 천마'],
-    hwaryeong: ['무명 협객', '매화검수', '낙화 검객', '매화검종 장로', '만개검선 화영']
+    hwaryeong: ['무명 협객', '매화검수', '낙화 검객', '매화검종 장로', '만개검선 화영'],
+    cheongun:  ['무명 협객', '운풍도사', '뇌선 술사', '청운문주', '태청신선 청운'],
+    hyeonmu:   ['무명 협객', '철권무사', '금강 투신', '현무장주', '진무권제 현무']
   };
   const TIER_LEVELS = [1, 5, 10, 15, 20];        /* tier n 진입 레벨 */
   const TIER_HEAD = ['0차 입문', '1차 전직', '2차 전직', '3차 전직', '4차 최종 전직'];
   const TIER_LEVEL_LABEL = ['Lv.1', 'Lv.5', 'Lv.10', 'Lv.15', 'Lv.20'];
-  const TIER2_AURA = { mukya: '#b98cff', cheonma: '#ff5a66', hwaryeong: '#ff7ca8' };
-  const TIER4_AURA = { mukya: '#ffd76a', cheonma: '#b46bff', hwaryeong: '#ff5468' };   /* 금 · 자 · 적 */
-  const TIER4_AURA_NAME = { mukya: '금빛 천존 오라', cheonma: '자색 마제 오라', hwaryeong: '적염 검선 오라' };
-  const ORIG_ULT_NAME = { mukya: '흑룡강림', cheonma: '멸천마역', hwaryeong: '매화만개' };
+  const TIER2_AURA = { mukya: '#b98cff', cheonma: '#ff5a66', hwaryeong: '#ff7ca8', cheongun: '#59e6d0', hyeonmu: '#ffc04d' };
+  const TIER4_AURA = { mukya: '#ffd76a', cheonma: '#b46bff', hwaryeong: '#ff5468', cheongun: '#3df5d4', hyeonmu: '#ffd23d' };   /* 금 · 자 · 적 · 청록 · 황금 */
+  const TIER4_AURA_NAME = { mukya: '금빛 천존 오라', cheonma: '자색 마제 오라', hwaryeong: '적염 검선 오라', cheongun: '태청 청풍 오라', hyeonmu: '진무 금강 오라' };
+  const ORIG_ULT_NAME = { mukya: '흑룡강림', cheonma: '멸천마역', hwaryeong: '매화만개', cheongun: '구천청풍진', hyeonmu: '현무파천격' };
   const TIER_UNLOCK = {
-    1: ['직업 계열 선택 · 외형 도트 교체', '전용 무기 — 흑룡창 · 혈마검 · 매화검', '전용 선택 무공 풀 — 흑린일섬 · 마중붕천 · 낙화연무'],
+    1: ['직업 계열 선택 (5대 직업) · 외형 도트 교체', '전용 무기 — 흑룡창 · 혈마검 · 매화검 · 백학선 부채 · 금강 권갑', '전용 선택 무공 풀 — 흑린일섬 · 마중붕천 · 낙화연무 · 질풍선무 · 파산붕권'],
     2: ['전용 무공 에코(연타) 개방', '치명타 +8% · 공격 속도 +15% 패시브', '무기 · 발밑 2차 오라'],
-    3: ['전용 궁극기(Q) 정식 해금 — 흑룡강림 · 멸천마역 · 매화만개'],
-    4: ['최종 칭호 배지', '최종 오라 (금 · 자 · 적)', '궁극기 +25% · 전용 무공 +20% · 에코 최대', '계정 유니온 보너스 2배 (+6% 공격 · +8% HP)']
+    3: ['전용 궁극기(Q) 정식 해금 — 흑룡강림 · 멸천마역 · 매화만개 · 구천청풍진 · 현무파천격'],
+    4: ['최종 칭호 배지', '최종 오라 (금 · 자 · 적 · 청록 · 황금)', '궁극기 +25% · 전용 무공 +20% · 에코 최대', '계정 유니온 보너스 2배 (+6% 공격 · +8% HP)']
   };
 
   /* ── 유틸 ─────────────────────────────────────────────────────────────── */
@@ -15290,7 +15298,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   .v14foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px 0;font-size:10px;color:#8b7c62;}
   .v14foot b{color:#e6c57d;}
   /* 전직 모달 */
-  .v14jobgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:11px;}
+  .v14jobgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding-top:11px;}
   .v14jobcard{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;border:1.5px solid rgba(200,164,93,.36);
     background:linear-gradient(180deg,#171522,#0a090e);box-shadow:0 8px 22px rgba(0,0,0,.55);transition:border-color .18s,transform .18s;}
   .v14jobcard:hover{border-color:var(--tc,#ffe9b0);transform:translateY(-2px);}
@@ -15344,12 +15352,21 @@ function v100HwayeongBladeField(c, g, f, age) {
     border:1px solid rgba(232,196,130,.55);color:#ffe9b0;font:800 12px/1.3 "Noto Sans KR";box-shadow:0 8px 22px rgba(0,0,0,.6);text-align:center;max-width:86vw;}
   #v14toast.show{display:block;animation:v14toastIn .18s ease-out;}
   @keyframes v14toastIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+  /* V14.1 — 전직 모달이 열려 있을 때 토스트는 로드맵(2차 전직 노드)을 가리지 않도록 헤더 밴드 우측(모달 밖 안전 영역)으로 이동 */
+  #v14toast.safe{left:auto;right:108px;top:7px;transform:none;max-width:46vw;text-align:right;font-size:11.5px;padding:6px 11px;
+    border-color:rgba(255,210,122,.85);background:rgba(20,15,7,.97);box-shadow:0 4px 14px rgba(0,0,0,.72);animation:v14toastInSafe .18s ease-out;}
+  @keyframes v14toastInSafe{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  @media (max-width:560px){
+    /* 모바일(390×844): 헤더·로드맵·카드 버튼을 가리지 않도록 모달 하단 도크(정적 안내문 줄 위) */
+    #v14toast.safe{left:10px;right:10px;top:auto;bottom:6px;max-width:none;text-align:center;font-size:10.5px;padding:6px 10px;}
+  }
   /* 모바일 세로 */
   @media (max-width:560px){
     .v14panel{padding:9px 9px 9px;}
     .v14ttl b{font-size:16px;} .v14ttl i{font-size:9.5px;} .v14ttl s{display:none;}
     .v14acct{gap:4px;font-size:9px;padding-top:5px;} .v14acct span{padding:3px 6px;}
-    .v14slots,.v14jobgrid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;padding-top:7px;}
+    .v14slots{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;padding-top:7px;}
+    .v14jobgrid{grid-template-columns:1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:5px;padding-top:6px;}
     .v14slot{flex-direction:row;}
     .v14slot .v14sart{flex:0 0 34%;}
     .v14slot .v14sart:after{display:none;}
@@ -15434,10 +15451,18 @@ function v100HwayeongBladeField(c, g, f, age) {
     document.head.appendChild(st);
   }
 
+  function toastSafeSync() {
+    const t = $id('v14toast'); if (!t) return;
+    const open = isJobModalOpen();
+    if (open) t.classList.add('safe'); else t.classList.remove('safe');
+  }
   function toast(msg, ms) {
     let t = $id('v14toast');
     if (!t) { t = document.createElement('div'); t.id = 'v14toast'; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add('show');
+    t.textContent = msg; t.classList.remove('safe', 'show');
+    void t.offsetWidth;                               /* 애니메이션 재시작 */
+    toastSafeSync();
+    t.classList.add('show');
     clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), ms || 1800);
   }
 
@@ -15486,7 +15511,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     slotRoot.id = 'v14slotRoot'; slotRoot.className = 'v14root';
     slotRoot.innerHTML = '<div class="v14scrim"></div>'
       + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="3슬롯 캐릭터 선택">'
-      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.0 · 3 SLOTS · 4차 전직</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
+      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.1 · 3 SLOTS · 5대 직업</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
       + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SlotShop">✦ 스킨 상점</button><button type="button" class="v14tbtn" id="v14SlotClose">닫기 ✕</button></div></header>'
       + '<div class="v14acct" id="v14SlotAcct"></div>'
       + '<div class="v14slots" id="v14SlotGrid"></div>'
@@ -15686,9 +15711,9 @@ function v100HwayeongBladeField(c, g, f, age) {
     return '<div class="v14jobcard" data-v14job="' + jid + '" style="--tc:' + j.color + '" role="button" tabindex="0" aria-label="' + esc(j.name) + ' 계열 1차 전직">'
       + '<div class="v14jart"><span class="v14jtag">1차 · ' + esc(TIER_NAMES[jid][1]) + '</span><img src="' + j.portrait + '" alt="' + esc(j.name) + '"></div>'
       + '<div class="v14jmeta"><div class="v14jnm">' + esc(j.name) + '<em>' + esc(j.sub) + '</em></div>'
-      + '<div class="v14jline">1차 ' + esc(TIER_NAMES[jid][1]) + ' ｜ 전용 무공 · ' + esc(j.skill) + '</div>'
+      + '<div class="v14jline">1차 ' + esc(TIER_NAMES[jid][1]) + ' · ' + esc(j.skill) + '</div>'
       + '<div class="v14jdesc">' + esc(j.desc) + ' → ' + esc(TIER_NAMES[jid][2]) + ' → ' + esc(TIER_NAMES[jid][3]) + ' → ' + esc(TIER_NAMES[jid][4]) + '</div></div>'
-      + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(TIER_NAMES[jid][1]) + '(으)로 1차 전직</button></div>';
+      + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(TIER_NAMES[jid][1]) + ' 1차 전직</button></div>';
   }
   function cmpBoxHTML(jobId, tier, isNext) {
     const j = JOBS[jobId]; const col = tier >= 4 ? TIER4_AURA[jobId] : j.color;
@@ -15714,7 +15739,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const jobId = cur === 0 ? null : s.job;
     $id('v14JobTitle').textContent = TIER_HEAD[next];
     $id('v14JobHead').textContent = cur === 0 ? ('무명 협객 → ' + TIER_HEAD[1] + ' · 계열 선택') : (TIER_NAMES[jobId][cur] + ' → ' + TIER_NAMES[jobId][next]);
-    $id('v14JobSub').textContent = (jobCtx.from === 'battle' ? 'Lv.' + TIER_LEVELS[next] + ' 달성! ' : '') + '[' + s.name + '] ' + (cur === 0 ? '세 갈래 계열 중 하나를 선택하세요' : (TIER_HEAD[next] + '에서 열리는 시스템을 확인하세요'));
+    $id('v14JobSub').textContent = (jobCtx.from === 'battle' ? 'Lv.' + TIER_LEVELS[next] + ' 달성! ' : '') + '[' + s.name + '] ' + (cur === 0 ? '다섯 갈래 계열 중 하나를 선택하세요' : (TIER_HEAD[next] + '에서 열리는 시스템을 확인하세요'));
     $id('v14Road').innerHTML = roadmapHTML(jobId, cur, next);
     const grid = $id('v14JobGrid'), cmp = $id('v14JobCmp');
     if (cur === 0) {
@@ -15728,10 +15753,12 @@ function v100HwayeongBladeField(c, g, f, age) {
     $id('v14JobFoot').textContent = '전직 즉시 외형 도트 · 무기 · 전용 무공 풀이 해금되고 슬롯에 자동 저장됩니다 (2차 에코 · 3차 궁극기 · 4차 최종)';
     $id('v14JobFoot2').textContent = jobCtx.from === 'battle' ? '승급 즉시 전투가 재개됩니다 · 현재 레벨·무공 유지' : '로비/슬롯에서 빠른 전직 · 전직 후 전투에 즉시 반영됩니다';
     jobRoot.classList.add('on');
+    try { toastSafeSync(); } catch (e) {}
     return true;
   }
   function closeJobModal(keepScreen) {
     if (jobRoot) jobRoot.classList.remove('on');
+    try { toastSafeSync(); } catch (e) {}
     try {
       if (typeof screen !== 'undefined' && screen === 'jobadv') {
         if (keepScreen && typeof G !== 'undefined' && G) {   /* '나중에' — 다음 레벨업/다음 판에 다시 안내 */
@@ -16047,6 +16074,13 @@ function v100HwayeongBladeField(c, g, f, age) {
     } catch (e) {}
     return r;
   };
+  function lightMix(hex, k) {
+    const h = String(hex || '#ffffff').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const m = (c, t) => Math.round(c + (t - c) * k);
+    return '#' + [m(r, 255), m(g, 250), m(b, 232)].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  }
   function hexA(hex, a) {
     const h = String(hex || '#ffffff').replace('#', '');
     const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
@@ -16081,11 +16115,61 @@ function v100HwayeongBladeField(c, g, f, age) {
       g.addColorStop(0, hexA(col, isFinal ? 0.55 : 0.34)); g.addColorStop(1, hexA(col, 0));
       c.fillStyle = g; c.beginPath(); c.arc(wx, wy, gr, 0, Math.PI * 2); c.fill();
       if (isFinal) {
-        c.fillStyle = hexA(col, 0.6 * (0.45 + 0.55 * pulse));
-        for (let k = 0; k < 5; k++) {
-          const a = now * 1.3 + k * 1.2566, rr = baseR * (0.45 + 0.4 * Math.sin(now * 2 + k));
-          const mx = px + Math.cos(a) * rr, my = py - 8 * ZOOM - ((now * 24 + k * 13) % 36) * ZOOM;
-          c.beginPath(); c.arc(mx, my, 1.7 * ZOOM * 2, 0, Math.PI * 2); c.fill();
+        /* V14.1 — 4차 최종 오라: 계열색 회전 문양 + 룬 눈금 + 상승 광선 + 상승 불티 (0~3차와 한눈에 급 차이) */
+        const LT = lightMix(col, 0.46);                 /* 틴티드 하이라이트(순백 X) */
+        const TAU2 = Math.PI * 2, R0 = baseR * 1.32;
+        c.lineCap = 'round';
+        /* ① 지면 회전 마법진 — 점선 호 3겹(교대 회전) */
+        for (let layer = 0; layer < 3; layer++) {
+          const rr = R0 * (1 + layer * 0.33);
+          const rot = now * (layer % 2 ? -0.95 : 1.15) + layer * 0.7;
+          const segs = 18 + layer * 6;
+          c.beginPath();
+          for (let sg = 0; sg < segs; sg++) {
+            if (sg % 3 === 2) continue;
+            const a0 = rot + sg * (TAU2 / segs), a1 = a0 + (TAU2 / segs) * 0.60;
+            c.ellipse(px, py, rr, rr * 0.42, 0, a0, a1);
+          }
+          c.strokeStyle = hexA(layer === 1 ? LT : col, (0.70 - layer * 0.15) * (0.68 + 0.32 * pulse));
+          c.lineWidth = Math.max(1.2, (layer === 1 ? 2.1 : 1.6) * ZOOM * 2);
+          c.stroke();
+        }
+        /* ② 룬 눈금 12개 — 회전하는 바깥 링 */
+        for (let k = 0; k < 12; k++) {
+          const a = -now * 0.6 + k * (TAU2 / 12), rx = R0 * 1.98, ry = rx * 0.42;
+          const x0 = px + Math.cos(a) * rx, y0 = py + Math.sin(a) * ry;
+          const x1 = px + Math.cos(a) * rx * 1.16, y1 = py + Math.sin(a) * ry * 1.16;
+          c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
+          c.strokeStyle = hexA(LT, 0.62 * (0.55 + 0.45 * pulse)); c.lineWidth = Math.max(1, 1.5 * ZOOM * 2); c.stroke();
+          c.beginPath(); c.arc(x1, y1, Math.max(1.1, 1.6 * ZOOM * 2), 0, TAU2);
+          c.fillStyle = hexA(col, 0.62 * (0.5 + 0.5 * pulse)); c.fill();
+        }
+        /* ③ 상승 광선 8줄기 — 링 위로 피어오르는 미세한 빛줄기 */
+        for (let k = 0; k < 8; k++) {
+          const a = now * 0.45 + k * (TAU2 / 8);
+          const bx = px + Math.cos(a) * R0 * 1.05, by = py + Math.sin(a) * R0 * 0.42 * 1.05;
+          const len = (50 + 18 * Math.sin(now * 2.3 + k * 1.7) + 12 * Math.sin(now * 1.1 + k)) * ZOOM;
+          const lg = c.createLinearGradient(bx, by, bx, by - len);
+          lg.addColorStop(0, hexA(k % 2 ? LT : col, 0.34)); lg.addColorStop(1, hexA(col, 0));
+          c.strokeStyle = lg; c.lineWidth = Math.max(1, 1.7 * ZOOM * 2);
+          c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + Math.sin(now * 1.6 + k) * 3 * ZOOM, by - len); c.stroke();
+        }
+        /* ④ 은은한 상승 후광(세로 타원) */
+        const gy = py - 30 * ZOOM;
+        const g3 = c.createRadialGradient(px, gy, 0, px, gy, 56 * ZOOM);
+        g3.addColorStop(0, hexA(col, 0.22 + 0.10 * pulse)); g3.addColorStop(1, hexA(col, 0));
+        c.save(); c.translate(px, gy); c.scale(0.70, 1.28); c.translate(-px, -gy);
+        c.fillStyle = g3; c.beginPath(); c.arc(px, gy, 56 * ZOOM, 0, TAU2); c.fill(); c.restore();
+        /* ⑤ 상승 불티 14개 — 위로 떠오르며 사그라든다 */
+        for (let k = 0; k < 14; k++) {
+          const ph = (now * (0.40 + (k % 5) * 0.075) + k * 0.137) % 1;
+          const a = k * 2.399 + now * 0.5;
+          const rr = R0 * (0.50 + 0.52 * ((k % 3) / 2));
+          const mx = px + Math.cos(a) * rr + Math.sin(now * 3 + k) * 2.2 * ZOOM;
+          const my = py + Math.sin(a) * rr * 0.42 - ph * 66 * ZOOM;
+          const al = Math.abs(Math.sin(Math.PI * ph)) * (0.58 + 0.34 * Math.sin(now * 5 + k));
+          c.fillStyle = hexA(k % 3 === 0 ? LT : col, al);
+          c.beginPath(); c.arc(mx, my, (1.25 + (k % 3) * 0.45) * ZOOM * 2, 0, TAU2); c.fill();
         }
       }
       c.restore();
@@ -16146,6 +16230,7 @@ function v100HwayeongBladeField(c, g, f, age) {
       }
       updateLobbyBar();
       ensureSkillTestBtn();
+      try { toastSafeSync(); } catch (e) {}
       try { applyTierNames(); } catch (e) {}
       try { updateHudChip(); } catch (e) {}
     } catch (e) {}
@@ -16257,6 +16342,17 @@ function v100HwayeongBladeField(c, g, f, age) {
     /* 스킨 */
     openSkinShop: openSkinShop, closeSkinShop: closeSkinShop, isSkinShopOpen: isSkinShopOpen, setSkin: setSkin,
     skin: () => equipSkin(),
+    /* V14.1 — 토스트 safe 위치/QA */
+    toast: toast,
+    toastSafe: () => { const t = $id('v14toast'); return !!(t && t.classList.contains('safe')); },
+    jobOrder: JOB_ORDER.slice(), jobs: JOBS,
+    tier4AuraName: TIER4_AURA_NAME, tier4Aura: TIER4_AURA,
+    /* V14.1 — QA 직업 전환용 슬롯 설정 (신규 직업 체험: 3차 이상 · 4차 유지) */
+    setSlotJobForQA: (i, job) => {
+      const s = slotOf(i); if (!s || !s.exists || !JOBS[job] || job === 'none') return false;
+      s.job = job; s.tier = Math.max(3, Math.min(4, s.tier || 1));
+      ACC.activeSlot = i; ACC.codex.jobs[job] = 1; save(); return true;
+    },
     /* 렌더 훅 */
     ultK: ultK,
     spriteFor: spriteFor, metaFor: metaFor, skinMotion: skinMotion, shadowK: shadowK,
@@ -16297,5 +16393,924 @@ function v100HwayeongBladeField(c, g, f, age) {
   };
   window.V140RPG = API;
   window.V14RPG = API;
+})();
+
+/* ============================================================================
+   환생했더니 무림에 떨어졌다 V14.1 — 5대 직업 확장: ④ 청운(靑雲) · ⑤ 현무(玄武)
+   ────────────────────────────────────────────────────────────────────────────
+   ① 전용 선택 무공 (레벨업 카드 보장 · Lv.1~5 스케일 · 에코)
+      · 청운 「질풍선무」: 무기 끝(52~76px)에서 청록 회오리 바람 참격 3연타 순차 발동 + 바닥 회오리 잔흔
+      · 현무 「파산붕권」: 무기 끝(48~70px)에서 황금 충격파 강타 3연타 순차 발동 + 지면 균열 데칼 + 돌파편 + 반동
+   ② 전용 궁극기 (Q · 3차 해금 · 4차 +25%)
+      · 청운 「구천청풍진」: 전장 전체 청록 뇌풍 소용돌이 다단 히트
+      · 현무 「현무파천격」: 전장 전체 황금 대지 파쇄 충격파 다단 히트
+   ③ 판정 훅: V133Tight.hitFor(스킬 개별 타격) · V80FX/V80Timeline.hitParams(궁극기 전장 판정) · 에코 타수 발동
+   ④ 렌더러: V52Ink.ground(잔흔·마법진) / V52Ink.combat(전면 VFX) 훅에 자체 캔버스 드로잉 (런타임 blur 0회)
+   ⑤ 스킬 체험 QA 패널: 청운·현무 즉시 전환 · 전용 무공 시전 · 궁극기 시전
+   ⑥ window.V141Jobs = { version:'14.1', ... } (V140RPG/V14RPG·V133Tight 등 기존 별칭 유지)
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.V141Jobs) return;
+  const VERSION = '14.1';
+  const TAU = Math.PI * 2, PI = Math.PI;
+  const NEW = { cheongun: 1, hyeonmu: 1 };
+  const ORDER = ['cheongun', 'hyeonmu'];
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const out3 = (t) => { t = clamp01(t); return 1 - Math.pow(1 - t, 3); };
+  const pulse = (t, t0, tp, t1) => {
+    if (t <= t0 || t >= t1) return 0;
+    if (t < tp) { const u = (t - t0) / (tp - t0); return 1 - (1 - u) * (1 - u); }
+    const u = (t - tp) / (t1 - tp); return (1 - u) * (1 - u);
+  };
+  const h01 = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const PAL = {
+    cheongun: { core: [214, 255, 247], hot: [88, 240, 219], mid: [40, 188, 174], deep: [10, 74, 86], rim: '#4fe0c8', line: '#b4f9ee' },
+    hyeonmu:  { core: [255, 244, 212], hot: [255, 201, 80], mid: [212, 148, 36], deep: [92, 56, 10], rim: '#ffc94d', line: '#ffe4a2' }
+  };
+  const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp01(a).toFixed(3) + ')';
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ① 전용 선택 무공 — 스트라이크 테이블 (design px · V13.3 무기 끝 밀착 규격)
+     ══════════════════════════════════════════════════════════════════════ */
+  const UNIQ = {
+    cheongun: {
+      id: 'jilpung_seonmu', hero: 'cheongun', name: '질풍선무', hanja: '疾風', color: '#4fe0c8', icon: 'wind',
+      role: '전용 · 회오리 · 연격', cd0: 7.8, cdStep: 0.50, pow0: 0.72, powStep: 0.17, hitK0: 0.90, hitKStep: 0.05,
+      desc: (l) => `청록 회오리 바람 참격 ${3 + (l >= 5 ? 2 : l >= 3 ? 1 : 0)}연타 — 피해 ${Math.round((28 + l * 4) * (0.72 + (l - 1) * 0.17) * 0.80 * 3)} 내외 · 바닥 회오리 잔흔 · 둔화${l >= 3 ? ' · 추가 타격' : ''}`,
+      hits: [0.13, 0.27, 0.41], echoHits: [0.55, 0.69], life: 0.86,
+      strikes: [
+        { t: 0.13, echo: -1, fwd: 114, side:   0, hr: 82, k: 1.90, prio: 0.90, anim: 'vortex' },
+        { t: 0.27, echo: -1, fwd: 119, side: -14, hr: 80, k: 1.85, prio: 0.96, anim: 'vortex' },
+        { t: 0.41, echo: -1, fwd: 124, side:   0, hr: 94, k: 2.15, prio: 1.06, anim: 'vortexFin' },
+        { t: 0.55, echo:  0, fwd: 118, side:  22, hr: 84, k: 1.95, prio: 0.80, anim: 'vortex' },
+        { t: 0.69, echo:  1, fwd: 122, side: -22, hr: 90, k: 2.05, prio: 0.80, anim: 'vortexFin' }
+      ]
+    },
+    hyeonmu: {
+      id: 'pasan_bunggwon', hero: 'hyeonmu', name: '파산붕권', hanja: '崩山', color: '#ffc94d', icon: 'palm',
+      role: '전용 · 파쇄 · 강타', cd0: 8.4, cdStep: 0.55, pow0: 0.74, powStep: 0.18, hitK0: 0.90, hitKStep: 0.05,
+      desc: (l) => `황금 충격파 강타 ${3 + (l >= 5 ? 2 : l >= 3 ? 1 : 0)}연타 — 피해 ${Math.round((28 + l * 4) * (0.74 + (l - 1) * 0.18) * 0.82 * 3)} 내외 · 지면 균열 · 보스 파쇄${l >= 3 ? ' · 추가 타격' : ''}`,
+      hits: [0.15, 0.30, 0.45], echoHits: [0.60, 0.75], life: 0.92,
+      strikes: [
+        { t: 0.15, echo: -1, fwd: 104, side:   0, hr: 82, k: 1.90, prio: 0.90, anim: 'quake' },
+        { t: 0.30, echo: -1, fwd: 109, side:  12, hr: 82, k: 1.88, prio: 0.97, anim: 'quake' },
+        { t: 0.45, echo: -1, fwd: 115, side:   0, hr: 98, k: 2.20, prio: 1.10, anim: 'quakeFin' },
+        { t: 0.60, echo:  0, fwd: 108, side: -18, hr: 86, k: 1.96, prio: 0.80, anim: 'quake' },
+        { t: 0.75, echo:  1, fwd: 113, side:  18, hr: 92, k: 2.08, prio: 0.80, anim: 'quakeFin' }
+      ]
+    }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ② 전용 궁극기 — 전장 전체 다단 히트 타임라인 (3.60s · 8히트)
+     ══════════════════════════════════════════════════════════════════════ */
+  const ULT = {
+    cheongun: {
+      name: '구천청풍진', dur: 3.60,
+      hits: [0.40, 0.62, 0.84, 1.06, 1.28, 1.50, 1.86, 2.36],
+      prio: [0.62, 0.70, 0.78, 0.86, 0.94, 1.04, 1.20, 1.64],
+      kb:   180, kbStep: 14, brk: 8, brkStep: 0.5, slow: 1.2, push: 110, pushStep: 10, hitPow0: 0.85, hitPowStep: 0.07, flash: 0.012
+    },
+    hyeonmu: {
+      name: '현무파천격', dur: 3.60,
+      hits: [0.44, 0.66, 0.88, 1.10, 1.32, 1.54, 1.90, 2.40],
+      prio: [0.68, 0.78, 0.86, 0.94, 1.02, 1.12, 1.30, 1.72],
+      kb:   240, kbStep: 12, brk: 11, brkStep: 0.6, slow: 0.8, push: 60, pushStep: 6, hitPow0: 0.88, hitPowStep: 0.07, flash: 0.012
+    }
+  };
+
+  const stats = { echo: 0, skillHits: 0, ultHits: 0, casts: 0, ultCasts: 0, qaSwitches: 0, frames: 0 };
+
+  function echoCountOf(f) {
+    const lv = (f && f.uniqLv) || 5;
+    return lv >= 5 ? 2 : lv >= 3 ? 1 : 0;
+  }
+  function strikeActive(f, st) { return st.echo < 0 || echoCountOf(f) > st.echo; }
+  function strikePoint(f, st) {
+    const sc = f.scale || 1, A = f.aim || 0, ca = Math.cos(A), sa = Math.sin(A);
+    const fw = st.fwd * sc, sd = (st.side || 0) * sc;
+    return { x: f.x + ca * fw - sa * sd, y: f.y + sa * fw * 0.72 + ca * sd * 0.5, sc: sc };
+  }
+  function skillHitFor(f, i) {
+    if (!f || f.type !== 'skill' || !NEW[f.id]) return null;
+    const H = UNIQ[f.id]; const st = H && H.strikes[i];
+    if (!st || !strikeActive(f, st)) return null;
+    const pt = strikePoint(f, st), sc = pt.sc, r = st.hr * sc;
+    return {
+      i: i, cx: pt.x, cy: pt.y, r: r, box: 235 * sc * st.k, k: 1, prio: st.prio || 0.8,
+      kb: f.id === 'hyeonmu' ? 190 : 120, brk: f.id === 'hyeonmu' ? 9 : 5,
+      slow: f.id === 'cheongun' ? 0.55 : 0, push: 0, flash: 0.018,
+      test: function (e) { const dx = e.x - pt.x, dy = e.y - pt.y, rr = r + e.r; return dx * dx + dy * dy < rr * rr; }
+    };
+  }
+  function inView(e, m) {
+    const sx = (e.x - viewX) * ZOOM + W / 2, sy = (e.y - viewY) * ZOOM + H / 2;
+    return sx > -m && sx < W + m && sy > -m && sy < H + m;
+  }
+  function ultHit(f, i) {
+    const U = ULT[f.id]; if (!U) return undefined;
+    const sc = f.scale || 1, a = f.aim || 0, ca = Math.cos(a), sa = Math.sin(a);
+    const far = (f.id === 'hyeonmu' ? 210 : 180) * sc * (i % 2 ? 0.55 : 0.3);
+    return {
+      test: function (e) { return inView(e, 48); },
+      cx: f.x + ca * far, cy: f.y + sa * far * 0.45, ka: a,
+      prio: U.prio[i] || 1.0,
+      kb: U.kb + (i || 0) * U.kbStep,
+      brk: Math.round(U.brk + (i || 0) * U.brkStep),
+      slow: U.slow ? U.slow : 0,
+      push: U.push + (i || 0) * U.pushStep,
+      flash: U.flash,
+      hitPow: U.hitPow0 + (i || 0) * U.hitPowStep
+    };
+  }
+  function ultPose(id, age) {
+    const h = ULT[id].hits;
+    if (age < h[0] * 0.55) return 8;
+    if (age < h[0]) return 9;
+    for (let k = 0; k < h.length; k++) {
+      if (age < h[k] + 0.24) return k % 2 === 0 ? 10 : 6;
+      if (k < h.length - 1 && age < h[k + 1]) return 9;
+    }
+    return 11;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ③ 판정 훅 연결
+     ══════════════════════════════════════════════════════════════════════ */
+  try {
+    if (window.V133Tight && typeof window.V133Tight.hitFor === 'function') {
+      const _hf = window.V133Tight.hitFor;
+      window.V133Tight.hitFor = function (f, i) {
+        if (f && NEW[f.id] && f.type === 'skill') return skillHitFor(f, i);
+        return _hf.apply(this, arguments);
+      };
+    }
+  } catch (e) { console.error('V141 hitFor hook', e); }
+  try {
+    if (window.V80FX && typeof window.V80FX.hitParams === 'function') {
+      const _hp = window.V80FX.hitParams;
+      window.V80FX.hitParams = function (f, i) {
+        if (f && NEW[f.id]) return ultHit(f, i);
+        return _hp.apply(this, arguments);
+      };
+    }
+    if (window.V80Timeline) {
+      window.V80Timeline.hitParams = function (f, i) { return window.V80FX.hitParams(f, i); };
+      window.V80Timeline.hits = window.V80Timeline.hits || {};
+      for (const id in ULT) window.V80Timeline.hits[id] = ULT[id].hits.slice();
+      const _pose = window.V80Timeline.pose;
+      window.V80Timeline.pose = function (id, age) {
+        if (NEW[id]) return ultPose(id, age);
+        return _pose.apply(this, arguments);
+      };
+    }
+  } catch (e) { console.error('V141 ult hooks', e); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ④ 선택 무공 등록 (V132Uniq / WEAPONS / V102Auto)
+     ══════════════════════════════════════════════════════════════════════ */
+  try {
+    if (window.V132Uniq) {
+      for (const hid in UNIQ) {
+        const u = UNIQ[hid];
+        V132Uniq.UNIQ[hid] = u;
+        if (V132Uniq.BY_ID) V132Uniq.BY_ID[u.id] = u;
+        if (typeof WEAPONS !== 'undefined') {
+          WEAPONS[u.id] = { name: u.name, hanja: u.hanja, color: u.color, kind: 'weapon', heroOnly: hid, uniq: true, desc: (l) => u.desc(l) };
+          try { if (typeof WEAPON_ROLE !== 'undefined') WEAPON_ROLE[u.id] = u.role; } catch (e) {}
+          try { if (typeof V33_WEAPON_ICON_MAP === 'object' && V33_WEAPON_ICON_MAP) V33_WEAPON_ICON_MAP[u.id] = u.icon; } catch (e) {}
+        }
+      }
+    }
+    if (window.V102Auto && window.V102Auto.AUTO_RANGE) {
+      window.V102Auto.AUTO_RANGE.cheongun = 235 * 1.06;   /* 질풍선무 최대 도달(무기 끝 + 히트 반경) */
+      window.V102Auto.AUTO_RANGE.hyeonmu = 205 * 1.00;    /* 파산붕권 최대 도달 */
+      if (window.V102Auto.stats && window.V102Auto.stats.byHero) { window.V102Auto.stats.byHero.cheongun = 0; window.V102Auto.stats.byHero.hyeonmu = 0; }
+    }
+  } catch (e) { console.error('V141 uniq register', e); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑤ 에코 타수 발동 (Lv3+ 1회 · Lv5 2회) — V133Tight 는 3인 전용이므로 신규 2인은 여기서
+     ══════════════════════════════════════════════════════════════════════ */
+  function tickEcho() {
+    if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G || !G.v70 || !G.hero) return;
+    if (!NEW[G.hero.id]) return;
+    const evs = G.v70.events || [];
+    for (let ei = 0; ei < evs.length; ei++) {
+      const f = evs[ei];
+      if (!f || f.type !== 'skill' || !NEW[f.id]) continue;
+      const H = UNIQ[f.id]; const age = G.time - f.time;
+      const ec = echoCountOf(f);
+      for (let k = 0; k < ec; k++) {
+        const idx = 3 + k, st = H.strikes[idx]; if (!st) continue;
+        const key = '_v141e' + idx;
+        if (!f[key] && age >= st.t) {
+          f[key] = 1;
+          try { if (typeof window.hitWave === 'function') window.hitWave(G, f, idx); } catch (e) {}
+          stats.echo++;
+        }
+      }
+      if (age < 0.02 && !f._v141c) { f._v141c = 1; stats.casts++; }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑥ FX 상태 · 드로잉 헬퍼 (스크린 px · DPR 변환은 엔진이 유지)
+     ══════════════════════════════════════════════════════════════════════ */
+  const SCARS = [];          // { kind:'wind'|'quake', x,y (world), aim, t, seed, big }
+  const SEEN = {};           // 이벤트별 스트라이크 잔흔 1회 기록
+  const JAG = (a, b, seed, spread, N) => {
+    const pts = [a], dx = b[0] - a[0], dy = b[1] - a[1], dist = Math.hypot(dx, dy) || 1;
+    for (let k = 1; k < N; k++) {
+      const f = k / N, o = (h01(seed + k * 3.1) - 0.5) * dist * spread * Math.sin(PI * f);
+      pts.push([a[0] + dx * f - dy / dist * o, a[1] + dy * f + dx / dist * o]);
+    }
+    pts.push(b); return pts;
+  };
+  function strokePath(c, pts, col, w, a, comp) {
+    if (a <= 0.008 || w <= 0 || pts.length < 2) return;
+    c.save(); c.globalCompositeOperation = comp || 'screen'; c.globalAlpha = clamp01(a); c.strokeStyle = col;
+    c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
+    c.stroke(); c.restore();
+  }
+  function glowDot(c, x, y, r, col, a) {
+    if (a <= 0.01 || r <= 0.4) return;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(col, a)); g.addColorStop(0.55, rgba(col, a * 0.4)); g.addColorStop(1, rgba(col, 0));
+    c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = g;
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
+  }
+  function leaf(c, x, y, len, rot, col, a) {
+    if (a <= 0.015 || len < 0.8) return;
+    c.save(); c.translate(x, y); c.rotate(rot); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp01(a);
+    c.fillStyle = col; c.beginPath();
+    c.moveTo(-len, 0); c.quadraticCurveTo(0, -len * 0.52, len, 0); c.quadraticCurveTo(0, len * 0.52, -len, 0); c.fill();
+    c.restore();
+  }
+
+  /* ── ⑥-A 청운 질풍선무 — 청록 회오리 바람 참격 (전면) ─────────────────── */
+  function drawCheongunSkillFront(c, g, f, now) {
+    const P = PAL.cheongun, H = UNIQ.cheongun;
+    const sc = f.scale || 1, K = ZOOM;
+    const A = f.aim || 0;
+    for (let i = 0; i < H.strikes.length; i++) {
+      const st = H.strikes[i]; if (!strikeActive(f, st)) continue;
+      const age = now - f.time - st.t;
+      if (age < -0.05 || age > 0.34) continue;
+      const t = clamp01((age + 0.05) / 0.39);
+      const pt = strikePoint(f, st);
+      const sx = SX(pt.x), sy = SY(pt.y);
+      const grow = out3(clamp01(t / 0.55));
+      const fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
+      const R = (st.hr * 0.92 + (st.anim === 'vortexFin' ? 10 : 0)) * K * sc * (0.56 + 0.50 * grow);
+      const spin = (f.seed || 1) * 0.7 + i * 1.3 + t * 3.4;
+      const fin = st.anim === 'vortexFin';
+      c.save(); c.lineCap = 'round';
+      /* 바람 회오리 — 3겹 나선 아크 (깊은 청록 → 아쿠아 → 밝은 청록 코어) */
+      for (let layer = 0; layer < 3; layer++) {
+        const rr = R * (1 - layer * 0.20), ry = rr * 0.74;
+        const arms = fin ? 4 : 3;
+        for (let a = 0; a < arms; a++) {
+          const a0 = spin * (layer % 2 ? -1 : 1) + a * (TAU / arms);
+          const a1 = a0 + (fin ? 2.5 : 2.0) * (0.5 + 0.5 * grow);
+          c.beginPath(); c.ellipse(sx, sy, rr, ry, (i - 1) * 0.10, a0, a1);
+          c.strokeStyle = rgba(layer === 0 ? P.deep : (layer === 1 ? P.mid : P.hot), (layer === 0 ? 0.52 : layer === 1 ? 0.70 : 0.62) * fade);
+          c.lineWidth = Math.max(1, (layer === 0 ? 5.0 : layer === 1 ? 2.8 : 1.3) * K * 1.9);
+          c.globalCompositeOperation = layer === 0 ? 'source-over' : 'screen';
+          c.stroke();
+        }
+      }
+      /* 가로지르는 바람 칼날 (aim 방향 원호) */
+      c.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 2; k++) {
+        const rk = R * (0.86 + k * 0.22), sa0 = A - 0.86 * (0.5 + 0.5 * grow), sa1 = A + 0.86 * (0.5 + 0.5 * grow);
+        c.beginPath(); c.ellipse(sx - Math.cos(A) * R * 0.18, sy - Math.sin(A) * R * 0.10, rk, rk * 0.66, 0, sa0, sa1);
+        c.strokeStyle = rgba(k === 0 ? P.core : P.hot, (k === 0 ? 0.52 : 0.46) * fade);
+        c.lineWidth = Math.max(1, (k === 0 ? 1.35 : 2.8) * K * 1.9); c.stroke();
+      }
+      /* 잔바람 불꽃·잎사귀 모트 */
+      glowDot(c, sx, sy, R * 0.85, P.mid, 0.14 * fade);
+      for (let m = 0; m < 10; m++) {
+        const ma = spin * 0.8 + m * 0.9, md = R * (0.5 + 0.62 * h01((f.seed || 1) + i * 7 + m)) * (0.55 + 0.45 * grow);
+        const mx = sx + Math.cos(ma) * md, my = sy + Math.sin(ma) * md * 0.68 - (age > 0 ? age * 26 * K : 0);
+        leaf(c, mx, my, (2.5 + h01(m + i) * 2.6) * K * 1.9, ma + t * 6, m % 2 ? rgba(P.hot, 0.66 * fade) : rgba(P.mid, 0.72 * fade), 1);
+      }
+      /* 착탄 순간 링 플래시 */
+      if (age >= -0.01 && age < 0.14) {
+        const q = clamp01(age / 0.14);
+        c.beginPath(); c.ellipse(sx, sy, R * (0.45 + 0.55 * q), R * 0.30 * (0.45 + 0.55 * q), 0, 0, TAU);
+        c.strokeStyle = rgba(P.hot, 0.36 * (1 - q)); c.lineWidth = Math.max(1, 1.4 * K * 1.9); c.stroke();
+      }
+      c.restore();
+      /* 바닥 회오리 잔흔 1회 등록 */
+      const sk = '_v141s' + i;
+      if (!f[sk] && age >= -0.02) {
+        f[sk] = 1;
+        SCARS.push({ kind: 'wind', x: pt.x, y: pt.y + 8, aim: A, t: now, seed: (f.seed || 1) * 3.7 + i * 5.3, big: fin });
+        if (SCARS.length > 26) SCARS.shift();
+      }
+    }
+  }
+
+  /* ── ⑥-B 현무 파산붕권 — 황금 충격파 강타 + 돌파편 (전면) ──────────────── */
+  function drawHyeonmuSkillFront(c, g, f, now) {
+    const P = PAL.hyeonmu, H = UNIQ.hyeonmu;
+    const sc = f.scale || 1, K = ZOOM, A = f.aim || 0, ca = Math.cos(A), sa = Math.sin(A);
+    for (let i = 0; i < H.strikes.length; i++) {
+      const st = H.strikes[i]; if (!strikeActive(f, st)) continue;
+      const age = now - f.time - st.t;
+      if (age < -0.05 || age > 0.38) continue;
+      const t = clamp01((age + 0.05) / 0.43);
+      const pt = strikePoint(f, st);
+      const sx = SX(pt.x), sy = SY(pt.y) + 6 * K;
+      const grow = out3(clamp01(t / 0.5));
+      const fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
+      const R = (st.hr * 0.94 + (st.anim === 'quakeFin' ? 11 : 0)) * K * sc * (0.5 + 0.55 * grow);
+      const fin = st.anim === 'quakeFin';
+      c.save(); c.lineCap = 'round';
+      /* 황금 충격파 — 전방으로 퍼지는 3겹 타격파 아크 */
+      c.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 3; k++) {
+        const rk = R * (0.72 + k * 0.24), sp = 0.92 - k * 0.10;
+        c.beginPath(); c.ellipse(sx - ca * R * 0.35, sy, rk, rk * 0.62, A, A - sp, A + sp);
+        c.strokeStyle = rgba(k === 2 ? P.hot : (k === 1 ? P.mid : P.deep), (k === 2 ? 0.68 : k === 1 ? 0.66 : 0.5) * fade);
+        c.lineWidth = Math.max(1, (k === 2 ? 1.4 : k === 1 ? 2.8 : 5.4) * K * 1.9);
+        c.stroke();
+      }
+      /* 중심 충격 섬광 */
+      if (age >= -0.01 && age < 0.16) {
+        glowDot(c, sx, sy, R * (0.66 + 0.28 * grow), P.hot, 0.28 * (1 - age / 0.16));
+        c.beginPath(); c.arc(sx, sy, R * 0.14, 0, TAU); c.fillStyle = rgba(P.hot, 0.42 * (1 - age / 0.16)); c.fill();
+      }
+      /* 방사형 충격 스파이크 8줄기 */
+      c.globalCompositeOperation = 'screen';
+      for (let s = 0; s < 8; s++) {
+        const a = A + (s - 3.5) * 0.34, d0 = R * (0.42 + 0.10 * h01(s + i)), d1 = d0 + R * (0.42 + 0.2 * h01(s * 3 + i));
+        c.beginPath(); c.moveTo(sx + Math.cos(a) * d0, sy + Math.sin(a) * d0 * 0.62);
+        c.lineTo(sx + Math.cos(a) * d1, sy + Math.sin(a) * d1 * 0.62);
+        c.strokeStyle = rgba(s % 2 ? P.mid : P.hot, 0.52 * fade); c.lineWidth = Math.max(1, 1.5 * K * 1.9); c.stroke();
+      }
+      /* 돌파편 — 7개가 튀어 올랐다 떨어진다 (황금 각진 암편) */
+      for (let r = 0; r < 7; r++) {
+        const ra = A + (h01(r * 13.7 + i * 5 + (f.seed || 1)) - 0.5) * 2.0;
+        const spd = R * (0.65 + 0.8 * h01(r * 7.1 + i * 2.3));
+        const dt = Math.max(0, age);
+        const rx = sx + Math.cos(ra) * spd * out3(clamp01(dt / 0.35));
+        const ry = sy + Math.sin(ra) * spd * 0.55 * out3(clamp01(dt / 0.35)) - Math.sin(PI * clamp01(dt / 0.45)) * R * 0.72;
+        const sz = (3.2 + h01(r + i * 3) * 3.6) * K * 1.9;
+        const rot = (h01(r * 3 + i) - 0.5) * 7 + dt * 8 * (r % 2 ? 1 : -1);
+        c.save(); c.translate(rx, ry); c.rotate(rot); c.globalAlpha = Math.min(1, fade * 1.4);
+        c.fillStyle = r % 3 ? '#c98a2a' : '#f1c25a'; c.globalCompositeOperation = 'source-over';
+        c.beginPath(); c.moveTo(-sz, -sz * 0.5); c.lineTo(sz * 0.8, -sz * 0.7); c.lineTo(sz, sz * 0.6); c.lineTo(-sz * 0.6, sz * 0.9); c.closePath(); c.fill();
+        c.strokeStyle = rgba(P.hot, 0.9); c.lineWidth = Math.max(0.8, sz * 0.22); c.stroke();
+        c.restore();
+      }
+      c.restore();
+      /* 지면 균열 데칼 등록 + 묵직한 반동 */
+      const sk = '_v141s' + i;
+      if (!f[sk] && age >= -0.02) {
+        f[sk] = 1;
+        SCARS.push({ kind: 'quake', x: pt.x, y: pt.y + 10, aim: A, t: now, seed: (f.seed || 1) * 2.9 + i * 7.1, big: fin });
+        if (SCARS.length > 26) SCARS.shift();
+        try { if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, fin ? 4.6 : 2.6); } catch (e) {}
+        try { G.hitStop = Math.max(G.hitStop || 0, fin ? 0.045 : 0.02); } catch (e) {}
+      }
+    }
+  }
+
+  /* ── ⑥-C 기본 평타 플러시 (청운 부채 / 현무 권갑) ───────────────────────── */
+  function drawBasicFx(c, g, f, now) {
+    const age = now - f.time;
+    const life = f.life || 0.38;
+    if (age < 0 || age > life) return;
+    const t = clamp01(age / life);
+    const fade = t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
+    const P = PAL[f.id], A = f.aim || 0, K = ZOOM, sc = f.scale || 1;
+    const px = SX(f.x), py = SY(f.y - 8) + 6 * K;
+    const tipD = 70 * K * sc * (0.72 + 0.28 * out3(t * 2));
+    const tx = px + Math.cos(A) * tipD, ty = py + Math.sin(A) * tipD * 0.72;
+    c.save(); c.globalCompositeOperation = 'screen'; c.lineCap = 'round';
+    if (f.id === 'cheongun') {
+      for (let k = 0; k < 2; k++) {
+        c.beginPath(); c.arc(tx, ty, (11 + k * 6) * K * 2 * (0.7 + 0.5 * out3(t)), A - 0.75, A + 0.75);
+        c.strokeStyle = rgba(k === 0 ? P.hot : P.core, (k === 0 ? 0.75 : 0.85) * fade);
+        c.lineWidth = Math.max(1, (k === 0 ? 2.0 : 1.1) * K * 1.9); c.stroke();
+      }
+      for (let m = 0; m < 3; m++) {
+        const ma = A + (m - 1) * 0.45 + t * 1.4, md = (12 + 10 * t) * K * 2;
+        leaf(c, tx + Math.cos(ma) * md, ty + Math.sin(ma) * md * 0.7, 2.6 * K * 1.9, ma + t * 5, rgba(P.hot, 0.8 * fade), 1);
+      }
+    } else {
+      c.beginPath(); c.arc(tx, ty, 15 * K * 2 * (0.65 + 0.5 * out3(t)), A - 0.8, A + 0.8);
+      c.strokeStyle = rgba(P.hot, 0.85 * fade); c.lineWidth = Math.max(1, 2.2 * K * 1.9); c.stroke();
+      c.beginPath(); c.arc(tx, ty, 8 * K * 2 * (0.6 + 0.55 * out3(t)), A - 0.6, A + 0.6);
+      c.strokeStyle = rgba(P.core, 0.85 * fade); c.lineWidth = Math.max(1, 1.2 * K * 1.9); c.stroke();
+      glowDot(c, tx, ty, 10 * K * 2, P.hot, 0.4 * fade);
+    }
+    c.restore();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑥-D 궁극기 — 구천청풍진 (청운) · 현무파천격 (현무)
+     ══════════════════════════════════════════════════════════════════════ */
+  function activeNewUlt() {
+    try {
+      if (typeof G === 'undefined' || !G || !G.v70 || !G.v70.events) return null;
+      for (let i = G.v70.events.length - 1; i >= 0; i--) {
+        const f = G.v70.events[i];
+        if (f && f.type === 'ultimate' && NEW[f.id] && G.time - f.time < f.life) return f;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* 청운 — 구천청풍진 : 전장 전체 청록 뇌풍 소용돌이 (전면) */
+  function drawCheongunUltFront(c, g, f, age) {
+    const P = PAL.cheongun, U = ULT.cheongun, K = ZOOM, sc = f.scale || 1;
+    const dur = U.dur;
+    if (age < 0 || age > dur + 0.1) return;
+    const px = SX(f.x), py = SY(f.y) + 18 * K;
+    const cx = W / 2 + (px - W / 2) * 0.35, cy = H / 2 - 10;
+    const envIn = pulse(age, -0.01, 0.36, 0.9, 1.5);      // 起 응축
+    const envMain = pulse(age, 0.30, 0.62, dur - 0.75, dur - 0.06);
+    const envEnd = pulse(age, U.hits[6], U.hits[7], dur - 0.25, dur + 0.06);
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    /* ① 起 — 부채 끝으로 청풍 응축 */
+    if (age < 0.5) {
+      const q = clamp01(age / 0.42);
+      for (let k = 0; k < 3; k++) {
+        const rr = (70 - k * 16) * K * 2 * (1.25 - 0.6 * out3(q));
+        c.beginPath(); c.ellipse(px, py - 26 * K, rr, rr * 0.72, 0, 0, TAU);
+        c.strokeStyle = rgba(k === 1 ? P.hot : P.mid, (0.55 + 0.35 * q) * (k === 0 ? 0.7 : 0.9));
+        c.globalCompositeOperation = 'screen'; c.lineWidth = Math.max(1, (1.2 + k * 0.5) * K * 2); c.stroke();
+      }
+      glowDot(c, px, py - 26 * K, 46 * K * 2 * out3(q), P.hot, 0.5 * q);
+    }
+    /* ② 轉 — 화면을 뒤덮는 청록 뇌풍 소용돌이 (6팔 나선) */
+    if (envMain > 0.02) {
+      c.globalCompositeOperation = 'screen';
+      const span = Math.max(W, H) * 0.62;
+      for (let layer = 0; layer < 3; layer++) {
+        const arms = 6;
+        for (let a = 0; a < arms; a++) {
+          const dir = layer % 2 ? -1 : 1;
+          const base = age * (2.5 + layer * 0.6) * dir + a * (TAU / arms) + layer * 0.5;
+          const pts = [];
+          for (let k = 0; k <= 24; k++) {
+            const u = k / 24;
+            const rr = (18 + span * (0.20 + 0.80 * u)) * (0.86 + 0.14 * Math.sin(u * 7 + age * 3 + a));
+            const th = base + u * 3.6 * dir;
+            pts.push([cx + Math.cos(th) * rr, cy + Math.sin(th) * rr * 0.62 + (u - 0.5) * 30 * Math.sin(age * 2 + a)]);
+          }
+          strokePath(c, pts, rgba(layer === 0 ? P.deep : layer === 1 ? P.mid : P.hot, envMain * (layer === 0 ? 0.5 : layer === 1 ? 0.62 : 0.72)), Math.max(1, (layer === 0 ? 8.5 : layer === 1 ? 4.2 : 1.8) * K * 1.9), 1, 'screen');
+        }
+      }
+      /* 소용돌이 눈(中心) — 은은한 청록 소용돌이 후광 */
+      glowDot(c, cx, cy, span * 0.42, P.mid, 0.24 * envMain);
+      glowDot(c, cx, cy, span * 0.20, P.hot, 0.26 * envMain);
+    }
+    /* ③ 히트마다 — 하늘에서 떨어지는 청록 뇌전 + 회오리 기둥 */
+    for (let i = 0; i < U.hits.length; i++) {
+      const ht = U.hits[i], dt = age - ht;
+      if (dt < -0.02 || dt > 0.36) continue;
+      const t = clamp01(dt / 0.36), fade = Math.pow(1 - t, 1.5), big = i === 7;
+      const seed = (f.seed || 1) * 3.1 + i * 17.3;
+      const n = big ? 6 : 3;
+      for (let b = 0; b < n; b++) {
+        const ea = h01(seed + b * 7.7) * TAU, ed = (big ? 0.5 : 0.36) * Math.max(W, H) * (0.25 + 0.6 * h01(seed + b * 3.3));
+        const ex = cx + Math.cos(ea) * ed, ey = cy + Math.sin(ea) * ed * 0.62 + 20;
+        const top = [ex + (h01(seed + b) - 0.5) * 120, -10];
+        const pts = JAG(top, [ex, ey], seed + b * 11, 0.16, 9);
+        strokePath(c, pts, rgba(P.mid, 0.55 * fade), Math.max(1.2, 4.6 * K * 2), 1, 'screen');
+        strokePath(c, pts, rgba(P.hot, 0.85 * fade), Math.max(1, 2.2 * K * 2), 1, 'screen');
+        strokePath(c, pts, rgba(P.core, 0.9 * fade), Math.max(0.8, 0.9 * K * 2), 1, 'screen');
+        /* 갈라지는 곁번개 */
+        const mid = pts[4];
+        const br = JAG(mid, [mid[0] + (h01(seed + b * 2.1) - 0.5) * 130 * K * 2, mid[1] + 40 * K * 2], seed + b * 5.5, 0.28, 5);
+        strokePath(c, br, rgba(P.hot, 0.66 * fade), Math.max(0.9, 1.3 * K * 2), 1, 'screen');
+        /* 착탄 링 + 회오리 기둥 */
+        c.beginPath(); c.ellipse(ex, ey + 16 * K, (24 + 70 * out3(t)) * K * 2, (10 + 26 * out3(t)) * K * 2, 0, 0, TAU);
+        c.strokeStyle = rgba(P.hot, 0.75 * fade); c.lineWidth = Math.max(1, 1.8 * K * 2); c.stroke();
+        const cyTop = ey - (70 + 60 * out3(t)) * K * 2;
+        const col = c.createLinearGradient(ex, ey + 14 * K, ex, cyTop);
+        col.addColorStop(0, rgba(P.hot, 0.4 * fade)); col.addColorStop(1, rgba(P.hot, 0));
+        c.strokeStyle = col; c.lineWidth = Math.max(1.4, 5 * K * 2); c.beginPath(); c.moveTo(ex, ey + 14 * K); c.lineTo(ex + Math.sin(age * 9 + b) * 6, cyTop); c.stroke();
+      }
+    }
+    /* ④ 結 — 전장을 쓸어버리는 최종 폭풍 버스트 */
+    if (envEnd > 0.02) {
+      const q = clamp01((age - U.hits[6]) / (dur - U.hits[6]));
+      const R = Math.max(W, H) * (0.24 + 0.86 * out3(q));
+      c.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 3; k++) {
+        c.beginPath(); c.ellipse(cx, cy + 14, R * (1 - k * 0.16), R * 0.62 * (1 - k * 0.16), 0, 0, TAU);
+        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, envEnd * (k === 0 ? 0.46 : k === 1 ? 0.66 : 0.88));
+        c.lineWidth = Math.max(1.2, (k === 0 ? 7 : k === 1 ? 3.4 : 1.4) * K * 1.9); c.stroke();
+      }
+      for (let s = 0; s < 20; s++) {
+        const a = s * (TAU / 20) + age * 1.1, r0 = R * (0.22 + 0.12 * h01(s * 3.3)), r1 = R * (0.8 + 0.2 * h01(s));
+        c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + 14 + Math.sin(a) * r0 * 0.62);
+        c.lineTo(cx + Math.cos(a) * r1, cy + 14 + Math.sin(a) * r1 * 0.62);
+        c.strokeStyle = rgba(s % 2 ? P.hot : P.line, 0.55 * envEnd); c.lineWidth = Math.max(1, 1.6 * K * 1.9); c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  /* 현무 — 현무파천격 : 전장 전체 황금 대지 파쇄 충격파 (전면) */
+  function drawHyeonmuUltFront(c, g, f, age) {
+    const P = PAL.hyeonmu, U = ULT.hyeonmu, K = ZOOM, sc = f.scale || 1;
+    const dur = U.dur;
+    if (age < 0 || age > dur + 0.1) return;
+    const px = SX(f.x), py = SY(f.y) + 24 * K;
+    const cx = W / 2 + (px - W / 2) * 0.35, cy = H / 2 + 22;
+    const envMain = pulse(age, 0.30, 0.62, dur - 0.8, dur - 0.06);
+    const envEnd = pulse(age, U.hits[6], U.hits[7], dur - 0.25, dur + 0.06);
+    const span = Math.max(W, H) * sc;
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    /* ① 起 — 권갑에 황금 기공 응축 */
+    if (age < 0.56) {
+      const q = clamp01(age / 0.48);
+      for (let k = 0; k < 3; k++) {
+        const rr = (66 - k * 15) * K * 2 * (1.3 - 0.62 * out3(q));
+        c.beginPath(); c.ellipse(px, py - 24 * K, rr, rr * 0.72, 0, 0, TAU);
+        c.strokeStyle = rgba(k === 1 ? P.hot : P.mid, (0.5 + 0.4 * q) * (k === 0 ? 0.65 : 0.9));
+        c.globalCompositeOperation = 'screen'; c.lineWidth = Math.max(1, (1.2 + k * 0.55) * K * 2); c.stroke();
+      }
+      glowDot(c, px, py - 24 * K, 46 * K * 2 * out3(q), P.hot, 0.5 * q);
+    }
+    /* ② 轉 — 대지를 가로지르는 황금 충격파 (히트마다 전장 확장) */
+    for (let i = 0; i < U.hits.length; i++) {
+      const ht = U.hits[i], dt = age - ht;
+      if (dt < -0.02 || dt > 0.56) continue;
+      const t = clamp01(dt / 0.56), grow = out3(t), fade = Math.pow(1 - t, 1.35), big = i === 7;
+      const R = span * (big ? 0.86 : 0.42) * (0.30 + 0.72 * grow);
+      const seed = (f.seed || 1) * 2.3 + i * 13.7;
+      c.globalCompositeOperation = 'screen';
+      /* 3겹 지면 충격파 타원 */
+      for (let k = 0; k < 3; k++) {
+        const rr = R * (1 - k * 0.18);
+        c.beginPath(); c.ellipse(cx, cy, rr, rr * 0.40, 0, 0, TAU);
+        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, fade * (k === 0 ? 0.5 : k === 1 ? 0.72 : 0.88));
+        c.lineWidth = Math.max(1.2, (k === 0 ? 7.5 : k === 1 ? 3.6 : 1.5) * K * 1.9); c.stroke();
+      }
+      /* 대지 균열 — 중심에서 뻗는 10갈래 파쇄선 */
+      const nCr = big ? 14 : 8;
+      for (let s = 0; s < nCr; s++) {
+        const a = (s / nCr) * TAU + seed * 0.37;
+        const len = R * (0.66 + 0.42 * h01(seed + s * 5.1)) * (0.55 + 0.45 * grow);
+        const a0 = [cx, cy], a1 = [cx + Math.cos(a) * len, cy + Math.sin(a) * len * 0.40];
+        const pts = JAG(a0, a1, seed + s * 9.3, 0.20, 6);
+        strokePath(c, pts, rgba(P.deep, 0.72 * fade), Math.max(2, 6.5 * K * 1.9), 1, 'source-over');
+        strokePath(c, pts, rgba(P.mid, 0.8 * fade), Math.max(1.2, 3.2 * K * 1.9), 1, 'screen');
+        strokePath(c, pts, rgba(P.hot, 0.9 * fade), Math.max(0.9, 1.2 * K * 1.9), 1, 'screen');
+      }
+      /* 솟아오르는 돌기둥(6~12개) */
+      const nPil = big ? 12 : 6;
+      for (let p = 0; p < nPil; p++) {
+        const ea = h01(seed + p * 3.7) * TAU, ed = span * (0.10 + 0.34 * h01(seed + p * 8.1));
+        const ex = cx + Math.cos(ea) * ed, ey = cy + Math.sin(ea) * ed * 0.40;
+        const ph = clamp01(dt / 0.5), up = Math.sin(PI * ph);
+        const hgt = (26 + 34 * h01(seed + p * 2.9)) * K * 2 * up;
+        const wid = (8 + 8 * h01(seed + p * 1.7)) * K * 2;
+        c.globalCompositeOperation = 'source-over';
+        c.beginPath(); c.moveTo(ex - wid, ey); c.lineTo(ex - wid * 0.5, ey - hgt * 0.82); c.lineTo(ex + wid * 0.2, ey - hgt); c.lineTo(ex + wid, ey - hgt * 0.35); c.lineTo(ex + wid * 0.9, ey);
+        c.closePath(); c.fillStyle = 'rgba(120,82,26,' + (0.92 * (0.4 + 0.6 * up)).toFixed(3) + ')'; c.fill();
+        c.strokeStyle = rgba(P.hot, 0.86 * up); c.lineWidth = Math.max(1, 1.5 * K * 2); c.stroke();
+        c.globalCompositeOperation = 'screen';
+        glowDot(c, ex, ey - hgt * 0.5, wid * 1.6, P.hot, 0.30 * up);
+      }
+      /* 돌파편 비산 */
+      c.globalCompositeOperation = 'screen';
+      for (let r = 0; r < (big ? 12 : 6); r++) {
+        const ra = h01(seed + r * 6.1) * TAU, spd = span * (0.10 + 0.36 * h01(seed + r * 2.7));
+        const rx = cx + Math.cos(ra) * spd * out3(clamp01(dt / 0.4));
+        const ry = cy - Math.sin(PI * clamp01(dt / 0.5)) * (34 + 30 * h01(seed + r)) * K * 2 + Math.sin(ra) * spd * 0.20;
+        leaf(c, rx, ry, (3.4 + 3.2 * h01(r + i)) * K * 1.9, ra + dt * 6, rgba(P.hot, 0.9 * fade), 1);
+      }
+    }
+    /* ③ 結 — 대지 전체를 부수는 최종 파쇄 */
+    if (envEnd > 0.02) {
+      const q = clamp01((age - U.hits[6]) / (dur - U.hits[6]));
+      const R = span * (0.30 + 0.80 * out3(q));
+      c.globalCompositeOperation = 'screen';
+      for (let k = 0; k < 3; k++) {
+        c.beginPath(); c.ellipse(cx, cy, R * (1 - k * 0.15), R * 0.42 * (1 - k * 0.15), 0, 0, TAU);
+        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, envEnd * (k === 0 ? 0.5 : k === 1 ? 0.7 : 0.9));
+        c.lineWidth = Math.max(1.2, (k === 0 ? 8 : k === 1 ? 3.8 : 1.5) * K * 1.9); c.stroke();
+      }
+      glowDot(c, cx, cy - 10, span * 0.5, P.hot, 0.22 * envEnd);
+    }
+    c.restore();
+  }
+
+  /* ── ⑥-E 지면 레이어 — 잔흔(회오리/균열) + 궁극기 지면 마법진 ───────────── */
+  function drawGroundLayer(c, g) {
+    if (!g || !g.v70) return;
+    const now = g.time || 0;
+    /* 스킬 잔흔 */
+    for (let si = SCARS.length - 1; si >= 0; si--) {
+      const s = SCARS[si]; const age = now - s.t;
+      const life = s.kind === 'wind' ? 1.25 : 1.45;
+      if (age < 0) continue;
+      if (age > life) { SCARS.splice(si, 1); continue; }
+      const t = clamp01(age / life), fade = Math.pow(1 - t, 1.3);
+      const x = SX(s.x), y = SY(s.y), K = ZOOM;
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      if (s.kind === 'wind') {
+        const P = PAL.cheongun, R = (s.big ? 46 : 38) * K * 2 * (0.8 + 0.2 * out3(t));
+        c.globalCompositeOperation = 'screen';
+        for (let k = 0; k < 3; k++) {
+          const rr = R * (1 - k * 0.24), rot = age * (k % 2 ? -2.6 : 3.2) + s.seed;
+          c.beginPath(); c.ellipse(x, y, rr, rr * 0.44, 0, rot, rot + 1.9);
+          c.strokeStyle = rgba(k === 0 ? P.deep : k === 1 ? P.mid : P.hot, fade * (k === 0 ? 0.6 : k === 1 ? 0.8 : 0.86));
+          c.lineWidth = Math.max(1, (2.6 - k * 0.8) * K * 2); c.stroke();
+          c.beginPath(); c.ellipse(x, y, rr * 0.92, rr * 0.40, 0, rot + PI, rot + PI + 1.5);
+          c.strokeStyle = rgba(k === 0 ? P.mid : P.hot, fade * 0.66); c.lineWidth = Math.max(1, (1.8 - k * 0.5) * K * 2); c.stroke();
+        }
+        glowDot(c, x, y, R * 0.8, P.mid, 0.2 * fade);
+      } else {
+        const P = PAL.hyeonmu, R = (s.big ? 56 : 46) * K * 2 * (0.6 + 0.4 * out3(t));
+        for (let k = 0; k < (s.big ? 9 : 7); k++) {
+          const a = (k / 7) * TAU + s.seed * 0.7 + (s.big ? 0 : 0);
+          const len = R * (0.55 + 0.5 * h01(s.seed + k * 4.3));
+          const pts = JAG([x, y], [x + Math.cos(a) * len, y + Math.sin(a) * len * 0.46], s.seed + k * 7.7, 0.22, 5);
+          strokePath(c, pts, rgba(P.deep, 0.85 * fade), Math.max(1.4, 4.2 * K * 2), 1, 'source-over');
+          strokePath(c, pts, rgba(P.mid, 0.72 * fade), Math.max(1, 2.0 * K * 2), 1, 'screen');
+          strokePath(c, pts, rgba(P.hot, 0.85 * fade), Math.max(0.8, 0.9 * K * 2), 1, 'screen');
+        }
+        glowDot(c, x, y, R * 0.55, P.hot, 0.2 * fade * (0.6 + 0.4 * Math.sin(age * 9)));
+      }
+      c.restore();
+    }
+    /* 궁극기 지면 마법진 */
+    const f = activeNewUlt(); if (!f) return;
+    const age = now - f.time, U = ULT[f.id];
+    if (age < 0 || age > U.dur + 0.06) return;
+    const P = PAL[f.id], K = ZOOM, sc = f.scale || 1;
+    const px = SX(f.x), py = SY(g.player ? g.player.y : f.y) + 26 * K;
+    const envMain = pulse(age, 0.24, 0.56, U.dur - 0.55, U.dur - 0.04);
+    if (envMain <= 0.02) return;
+    c.save(); c.lineCap = 'round';
+    if (f.id === 'cheongun') {
+      const R0 = 78 * K * 2 * (0.9 + 0.1 * Math.sin(age * 3));
+      c.globalCompositeOperation = 'screen';
+      for (let layer = 0; layer < 3; layer++) {
+        const rr = R0 * (1 + layer * 0.34), rot = age * (layer % 2 ? -1.9 : 2.4) + layer;
+        const segs = 20 + layer * 6;
+        c.beginPath();
+        for (let s = 0; s < segs; s++) {
+          if (s % 3 === 2) continue;
+          const a0 = rot + s * (TAU / segs);
+          c.ellipse(px, py, rr, rr * 0.42, 0, a0, a0 + (TAU / segs) * 0.62);
+        }
+        c.strokeStyle = rgba(layer === 1 ? P.hot : (layer === 0 ? P.mid : P.line), envMain * (layer === 1 ? 0.72 : 0.55));
+        c.lineWidth = Math.max(1.2, (layer === 1 ? 2.2 : 1.6) * K * 2); c.stroke();
+      }
+      /* 히트마다 지면 충격 링 */
+      for (let i = 0; i < U.hits.length; i++) {
+        const dt = age - U.hits[i];
+        if (dt < 0 || dt > 0.5) continue;
+        const t = clamp01(dt / 0.5), rr = R0 * (0.6 + 2.4 * out3(t));
+        c.beginPath(); c.ellipse(px, py, rr, rr * 0.42, 0, 0, TAU);
+        c.strokeStyle = rgba(P.hot, 0.66 * (1 - t)); c.lineWidth = Math.max(1.2, 2.2 * K * 2); c.stroke();
+      }
+    } else {
+      const R0 = 84 * K * 2;
+      /* 지면 균열 마법진 — 히트가 쌓일수록 커진다 */
+      let hitN = 0; for (let i = 0; i < U.hits.length; i++) if (age >= U.hits[i]) hitN = i + 1;
+      const R = R0 * (0.7 + 0.16 * hitN);
+      for (let layer = 0; layer < 2; layer++) {
+        const rr = R * (1 + layer * 0.30), rot = age * (layer % 2 ? -0.8 : 1.1);
+        c.beginPath();
+        for (let s = 0; s < 16; s++) {
+          if (s % 4 === 3) continue;
+          const a0 = rot + s * (TAU / 16);
+          c.ellipse(px, py, rr, rr * 0.42, 0, a0, a0 + (TAU / 16) * 0.7);
+        }
+        c.strokeStyle = rgba(layer ? P.hot : P.mid, envMain * (layer ? 0.66 : 0.58));
+        c.lineWidth = Math.max(1.2, (layer ? 2.2 : 1.6) * K * 2); c.stroke();
+      }
+      for (let k = 0; k < 10; k++) {
+        const a = k * (TAU / 10) + 0.3, len = R * (0.5 + 0.45 * h01(k * 3.1 + hitN));
+        const pts = JAG([px, py], [px + Math.cos(a) * len, py + Math.sin(a) * len * 0.42], k * 5.7 + 3, 0.2, 5);
+        strokePath(c, pts, rgba(P.deep, 0.8 * envMain), Math.max(1.4, 3.4 * K * 2), 1, 'source-over');
+        strokePath(c, pts, rgba(P.hot, 0.7 * envMain), Math.max(0.9, 1.1 * K * 2), 1, 'screen');
+      }
+    }
+    c.restore();
+  }
+
+  /* ── ⑥-F 훅 설치 ──────────────────────────────────────────────────────── */
+  try {
+    if (window.V52Ink && typeof window.V52Ink.ground === 'function') {
+      const _g = window.V52Ink.ground;
+      window.V52Ink.ground = function () {
+        const r = _g.apply(this, arguments);
+        try { if (!(window.V141DBG && window.V141DBG.off)) drawGroundLayer(ctx, (typeof G !== 'undefined') ? G : null); } catch (e) { console.error('V141 ground', e); }
+        return r;
+      };
+    }
+    if (window.V52Ink && typeof window.V52Ink.combat === 'function') {
+      const _cb = window.V52Ink.combat;
+      window.V52Ink.combat = function () {
+        const r = _cb.apply(this, arguments);
+        try { if (!(window.V141DBG && window.V141DBG.off)) drawCombatLayer(ctx, (typeof G !== 'undefined') ? G : null); } catch (e) { console.error('V141 combat', e); }
+        return r;
+      };
+    }
+  } catch (e) { console.error('V141 ink hooks', e); }
+
+  function drawCombatLayer(c, g) {
+    if (!g || !g.v70 || typeof screen === 'undefined' || (screen !== 'playing' && screen !== 'levelup')) return;
+    const now = g.time || 0;
+    const evs = g.v70.events || [];
+    for (let i = 0; i < evs.length; i++) {
+      const f = evs[i]; if (!f || !NEW[f.id]) continue;
+      const age = now - f.time;
+      if (age < 0 || age > (f.life || 1)) continue;
+      if (f.type === 'basic') drawBasicFx(c, g, f, now);
+      else if (f.type === 'skill') {
+        if (f.id === 'cheongun') drawCheongunSkillFront(c, g, f, now);
+        else drawHyeonmuSkillFront(c, g, f, now);
+      }
+    }
+    const uf = activeNewUlt();
+    if (uf) {
+      const age = now - uf.time;
+      if (uf.id === 'cheongun') drawCheongunUltFront(c, g, uf, age);
+      else drawHyeonmuUltFront(c, g, uf, age);
+    }
+    stats.frames++;
+  }
+
+  /* V71FX.impact — 신규 2직업은 자체 VFX 모듈이 전담(임팩트 광원 블룸 생략 → 흰색 떡짐 방지) */
+  try {
+    if (window.V71FX && typeof window.V71FX.impact === 'function') {
+      const _imp = window.V71FX.impact;
+      window.V71FX.impact = function (g, f) { if (f && NEW[f.id]) return; return _imp.apply(this, arguments); };
+    }
+  } catch (e) { console.error('V141 impact hook', e); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑦ update 훅 — 에코 발동 · 궁극기 시전 카운트
+     ══════════════════════════════════════════════════════════════════════ */
+  try {
+    const _upd = window.update;
+    window.update = function (dt) {
+      const r = _upd.apply(this, arguments);
+      try { tickEcho(); } catch (e) { console.error('V141 echo', e); }
+      try {
+        if (typeof screen !== 'undefined' && screen === 'playing' && typeof G !== 'undefined' && G && G.v70 && G.hero && NEW[G.hero.id]) {
+          const evs = G.v70.events || [];
+          for (let i = 0; i < evs.length; i++) {
+            const f = evs[i];
+            if (f && f.type === 'ultimate' && NEW[f.id] && !f._v141c && G.time - f.time < 0.05) { f._v141c = 1; stats.ultCasts++; }
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+  } catch (e) { console.error('V141 update hook', e); }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑧ 스킬 체험 QA 패널 — 청운·현무 즉시 전환 · 전용 무공 시전 · 궁극기 시전
+     ══════════════════════════════════════════════════════════════════════ */
+  function toastSafe(msg) {
+    try { if (window.V140RPG && typeof window.V140RPG.toast === 'function') { window.V140RPG.toast(msg, 1800); return; } } catch (e) {}
+    try { if (typeof window.toast === 'function') { window.toast(msg, 1800); return; } } catch (e) {}
+    const t = document.getElementById('v14toast');
+    if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 1800); }
+  }
+  function qaSwitchJob(job) {
+    try {
+      if (!NEW[job]) return false;
+      if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G || !G.hero) { toastSafe('전투 중에만 사용할 수 있습니다'); return false; }
+      const api = window.V140RPG;
+      const s = api && api.activeSlot ? api.activeSlot() : null;
+      if (!s) { toastSafe('캐릭터 슬롯에서 캐릭터를 선택하세요'); return false; }
+      if (G.hero.id === job) { qaGrantUniq(job); toastSafe('QA — 이미 ' + job + ' 전투 중'); return true; }
+      try { if (window.V121UI && V121UI.close) V121UI.close(); } catch (e) {}
+      const acc = api.account();
+      const slotIdx = acc.activeSlot;
+      if (slotIdx == null || slotIdx < 0) { toastSafe('캐릭터 슬롯에서 캐릭터를 선택하세요'); return false; }
+      const old = G;
+      const stage = old.cfg.stage, lv = old.level, xp = old.xp, xpNeed = old.xpNeed, kills = old.kills, score = old.score, time = old.time, maxCombo = old.maxCombo || 0;
+      const kw = Object.assign({}, old.weapons), kp = Object.assign({}, old.passives), ke = Object.assign({}, old.evolved), kt = Object.assign({}, old.timers);
+      /* 슬롯을 신규 직업(3차 이상 · 4차 유지)으로 설정 후 재출정 */
+      try { V140RPG.setSlotJobForQA(slotIdx, job); } catch (e) { console.error('V141 setSlotJobForQA', e); return false; }
+      const hi = HEROES.findIndex(function (h) { return h.id === job; });
+      if (hi < 0) return false;
+      window.newGame(hi, stage);
+      const freshW = Object.assign({}, G.weapons), freshT = Object.assign({}, G.timers);
+      G.level = Math.max(1, lv); G.xp = xp; G.xpNeed = xpNeed; G.kills = kills; G.score = score; G.time = time; G.maxCombo = maxCombo;
+      G.weapons = Object.assign({}, kw, freshW); G.passives = kp; G.evolved = ke; G.timers = Object.assign({}, kt, freshT);
+      qaGrantUniq(job);
+      G.jobTier = api.tier();
+      try { calcStats(true); } catch (e) {}
+      try { if (typeof refreshSkillChips === 'function') refreshSkillChips(); } catch (e) {}
+      try { if (typeof updateHud === 'function') updateHud(); } catch (e) {}
+      try { if (typeof setText === 'function') setText('heroname', G.hero.name); const pt = document.getElementById('portrait'); if (pt) pt.src = G.hero.img; } catch (e) {}
+      try { if (api.save) api.save(); } catch (e) {}
+      try { if (api.renderSlots) api.renderSlots(); } catch (e) {}
+      stats.qaSwitches++;
+      toastSafe('QA 직업 전환 — ' + (typeof api.classTitle === 'function' ? api.classTitle(api.activeSlot()) : job));
+      return true;
+    } catch (e) { console.error('V141 qaSwitchJob', e); return false; }
+  }
+  function qaGrantUniq(job) {
+    try {
+      const u = UNIQ[job]; if (!u) return;
+      const g = (typeof G !== 'undefined') ? G : null; if (!g || !g.hero || g.hero.id !== job) return;
+      if (!g.weapons) g.weapons = {};
+      g.weapons[u.id] = Math.max(5, g.weapons[u.id] || 0);       /* QA 체험 — 에코 최대(Lv5) */
+      g.timers = g.timers || {}; g.timers[u.id] = g.timers[u.id] || 0;
+      try { calcStats(false); if (typeof refreshSkillChips === 'function') refreshSkillChips(); } catch (e) {}
+    } catch (e) {}
+  }
+  function qaCastUnique() {
+    try {
+      if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G) return { ok: false, why: 'not-playing' };
+      const g = G, s = g.v70; if (!s) return { ok: false, why: 'no-v70' };
+      const job = g.hero && g.hero.id;
+      if (!NEW[job]) return { ok: false, why: 'not-new-job' };
+      if (Array.isArray(s.events) && s.events.some(function (ev) { return ev && ev.type === 'ultimate' && g.time - ev.time < ev.life; })) return { ok: false, why: 'ultimate' };
+      qaGrantUniq(job);
+      const caster = window.V70Motion && window.V70Motion.skill;
+      if (typeof caster !== 'function') return { ok: false, why: 'no-caster' };
+      s.cooldown = 0;
+      const ok = caster();
+      if (ok) { try { if (window.V132Uniq && V132Uniq.onCast) V132Uniq.onCast(g, s); } catch (e) {} }
+      return { ok: !!ok, hero: job, echo: ok && s.events && s.events.length ? echoCountOf(s.events[s.events.length - 1]) : 0 };
+    } catch (e) { return { ok: false, why: String(e) }; }
+  }
+  function qaCastUlt() {
+    try {
+      if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G) return { ok: false, why: 'not-playing' };
+      const job = G.hero && G.hero.id;
+      if (!NEW[job]) return { ok: false, why: 'not-new-job' };
+      G.v2 = G.v2 || {}; G.v2.charge = 100;
+      const ok = window.v2Cast();
+      return { ok: !!ok, hero: job, name: V2ULTS[job] ? V2ULTS[job][0] : null };
+    } catch (e) { return { ok: false, why: String(e) }; }
+  }
+  function ensureQaRow() {
+    const pn = document.getElementById('v112panel'); if (!pn || document.getElementById('v141qarow')) return;
+    const row = document.createElement('div');
+    row.id = 'v141qarow'; row.className = 'v14qa';
+    row.innerHTML = '<span>V14.1 직업 체험</span>'
+      + '<button type="button" class="sb" data-v141qa="switch" data-job="cheongun" style="--c:#4fe0c8">청운</button>'
+      + '<button type="button" class="sb" data-v141qa="switch" data-job="hyeonmu" style="--c:#ffc94d">현무</button>'
+      + '<button type="button" class="sb" data-v141qa="uniq" style="--c:#7fe9d8">✦ 전용 무공</button>'
+      + '<button type="button" class="sb" data-v141qa="ult" style="--c:#ffd27a">☄ 궁극기</button>';
+    row.addEventListener('click', function (ev) {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v141qa]') : null; if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const act = b.getAttribute('data-v141qa');
+      if (act === 'switch') qaSwitchJob(b.getAttribute('data-job'));
+      else if (act === 'uniq') qaCastUnique();
+      else if (act === 'ult') qaCastUlt();
+      b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 140);
+    });
+    const ref = document.getElementById('v14SkillJobRow');
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(row, ref.nextSibling);
+    else { const grid = pn.querySelector('.grid'); if (grid && grid.parentNode) grid.parentNode.insertBefore(row, grid.nextSibling); else pn.appendChild(row); }
+  }
+  setInterval(function () { try { ensureQaRow(); } catch (e) {} }, 450);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ⑨ 공개 API
+     ══════════════════════════════════════════════════════════════════════ */
+  const API = Object.assign({}, window.V140RPG || {}, {
+    version: VERSION,
+    newJobs: ORDER.slice(),
+    uniq: { cheongun: UNIQ.cheongun.id, hyeonmu: UNIQ.hyeonmu.id },
+    uniqDef: UNIQ,
+    ult: { cheongun: ULT.cheongun.name, hyeonmu: ULT.hyeonmu.name },
+    ultDef: ULT,
+    echoCount: echoCountOf,
+    strikePoint: strikePoint,
+    skillHitFor: skillHitFor,
+    ultHitParams: ultHit,
+    qaSwitchJob: qaSwitchJob,
+    qaCastUnique: qaCastUnique,
+    qaCastUlt: qaCastUlt,
+    diagnostics: function () {
+      const g = (typeof G !== 'undefined') ? G : null;
+      const evs = (g && g.v70 && g.v70.events) ? g.v70.events : [];
+      let cur = null;
+      for (let i = evs.length - 1; i >= 0; i--) { const f = evs[i]; if (f && NEW[f.id] && g.time - f.time < (f.life || 1)) { cur = { id: f.id, type: f.type, age: +(g.time - f.time).toFixed(2), uniqLv: f.uniqLv || null, uniqK: f.uniqK || null }; break; } }
+      return {
+        version: VERSION, hero: g && g.hero ? g.hero.id : null, current: cur,
+        stats: Object.assign({}, stats), scars: SCARS.length,
+        qaRow: !!document.getElementById('v141qarow'),
+        echoes: evs.reduce(function (n, f) { if (!f || !NEW[f.id]) return n; for (let k = 3; k < 5; k++) if (f['_v141e' + k]) n++; return n; }, 0)
+      };
+    }
+  });
+  window.V141Jobs = API;
 })();
 
