@@ -249,7 +249,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.0 · 플립북·발광 리빌드';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.0 플립북·발광 리빌드';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.1 · 초고화질 샤프 플립북';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.1 초고화질 샤프 플립북';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}
