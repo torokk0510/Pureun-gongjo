@@ -13197,19 +13197,6 @@ function v100HwayeongBladeField(c, g, f, age) {
         }
       } catch (e) {}
       if (best && bd < (best.boss ? 140 : 74)) pushWhiteFlash(best, im.time, big ? 0.062 : 0.046);
-      // 마이크로 히트스톱 + 방향성 카메라 킥
-      if (im.type === 'skill' && im.i === 0) {
-        if (G && (typeof V3Settings === 'undefined' || V3Settings.hitstop !== false)) { G.hitStop = Math.max(G.hitStop || 0, 0.045); TOT.hitstop++; }
-        addKick(now, 10.5, im.aim);
-        if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 5.2);
-      } else if (im.type === 'skill') {
-        if (G && (typeof V3Settings === 'undefined' || V3Settings.hitstop !== false)) { G.hitStop = Math.max(G.hitStop || 0, 0.027); TOT.hitstop++; }
-        addKick(now, 6.2, im.aim);
-        if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 2.8);
-      } else {
-        if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.5);
-        addKick(now, 2.3, im.aim);
-      }
     }
   }
 
@@ -13228,6 +13215,24 @@ function v100HwayeongBladeField(c, g, f, age) {
           const age = now - f.time; if (age < 0) continue;
           const S = SCHED[f.id][f.type === 'basic' ? 'basic' : 'skill'];
           if (age > S.maxT) continue;
+          // 마이크로 히트스톱 + 방향성 카메라 킥 — 이벤트 타격 박자(적 피격 유무와 무관하게 시전 자체의 손맛)
+          const HH = HIT[f.id];
+          if (f.type === 'basic') {
+            if (age >= HH.basic && !f._v13k0) { f._v13k0 = 1; addKick(now, 2.3, f.aim); if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, 1.5); }
+          } else if (!f._v13hk) {
+            f._v13hk = {};
+          }
+          if (f.type === 'skill' && f._v13hk) {
+            for (let hk = 0; hk < HH.skill.length; hk++) {
+              const th = HH.skill[hk];
+              if (age >= th && age < th + 0.10 && !f._v13hk[hk]) {
+                f._v13hk[hk] = 1;
+                if (G && (typeof V3Settings === 'undefined' || V3Settings.hitstop !== false)) { G.hitStop = Math.max(G.hitStop || 0, hk === 0 ? 0.045 : 0.027); TOT.hitstop++; }
+                addKick(now, hk === 0 ? 10.5 : 6.2, f.aim);
+                if (G && G.cam) G.cam.shake = Math.max(G.cam.shake || 0, hk === 0 ? 5.2 : 2.8);
+              }
+            }
+          }
           // 평타는 hitWave 임팩트가 없으므로(시작 무기 판정과 별개) 타격 순간 1회 스파크·순백 플래시를 직접 낸다
           if (f.type === 'basic' && !f._v13bh) {
             const h0 = HIT[f.id].basic;
