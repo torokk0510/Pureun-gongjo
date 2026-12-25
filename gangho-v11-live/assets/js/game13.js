@@ -12910,7 +12910,7 @@ function v100HwayeongBladeField(c, g, f, age) {
       /* 2타 역방향(우→좌) 베기 */
       { t: 0.270, echo: -1, fwd: 116, side:   0, rot0:  0.17, rot1: -0.09, flip: 2, k: 1.95, sx: 1.00, sy: 1.00, hr: 90, prio: 0.95, anim: 'slash' },
       /* 3타(에코1·Lv3+) 정면 찌르기 */
-      { t: 0.415, echo:  0, fwd: 144, side:   0, rot0:  0.00, rot1:  0.00, flip: 0, k: 2.30, sx: 1.34, sy: 0.62, hr: 88, prio: 0.80, anim: 'thrust' },
+      { t: 0.415, echo:  0, fwd: 128, side:   0, rot0:  0.00, rot1:  0.00, flip: 0, k: 2.30, sx: 1.34, sy: 0.62, hr: 88, prio: 0.80, anim: 'thrust' },
       /* 4타(에코2·Lv5) 피니시 반전 베기 */
       { t: 0.555, echo:  1, fwd: 122, side:   0, rot0:  0.30, rot1: -0.24, flip: 2, k: 2.20, sx: 1.00, sy: 1.00, hr: 104, prio: 0.90, anim: 'finish' }
     ] } },
