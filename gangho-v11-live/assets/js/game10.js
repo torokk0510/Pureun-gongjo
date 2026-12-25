@@ -1,14 +1,14 @@
 /* V7.0 — three original heroes: fixed-step impact choreography and multi-pose sprite playback. */
 (()=>{"use strict";
 const $id=id=>document.getElementById(id), T=Math.PI*2, C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=x=>1-Math.pow(1-C(x),3);
-const palette={mukya:['#181027','#7651ec','#c7a8ff','#f3e8ff'],cheonma:['#210e22','#ad35b6','#ed6eff','#fff0cd'],hwaryeong:['#552037','#da427a','#ff9cc4','#fff3f7']};
-const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]}};
-const durations={mukya:{basic:.38,skill:.80,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60}};
+const palette={mukya:['#181027','#7651ec','#c7a8ff','#f3e8ff'],cheonma:['#210e22','#ad35b6','#ed6eff','#fff0cd'],hwaryeong:['#552037','#da427a','#ff9cc4','#fff3f7'],mugmyeong:['#10161c','#7d95a6','#d7e6ee','#f6fbff']};
+const schedule={mukya:{basic:[0,.12,.24,.33],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[0,.17,.34,.50],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[0,.09,.19,.29],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]},mugmyeong:{basic:[0,.12,.24,.33],skill:[.12,.26],ultimate:[.30,.68,1.08]}};
+const durations={mukya:{basic:.38,skill:.80,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60},mugmyeong:{basic:.36,skill:.70,ultimate:2.20}};
 const frames={};let fxCount=0,drawCount=0;
 const path=(id,i)=>'assets/v70/'+id+'-'+String(i).padStart(2,'0')+'.png';
 for(const h of HEROES){frames[h.id]=Array.from({length:12},(_,i)=>{const im=new Image();im.src=path(h.id,i);return im;});}
 const fallback={};for(const h of HEROES){fallback[h.id]={};for(const k of ['idle','walk','attack']){const im=new Image();im.src='assets/sprites/'+h.id+'-'+k+'.png';fallback[h.id][k]=im;}}
-const image=(id,index)=>{const im=frames[id]?.[index];if(im?.complete&&im.naturalWidth>0)return im;return fallback[id]?.[index<2?'idle':index<4?'walk':'attack'];};
+const image=(id,index)=>{const _sk=window.V14RPG&&window.V14RPG.spriteFor?window.V14RPG.spriteFor(id,index):null;if(_sk&&_sk.complete&&_sk.naturalWidth>0)return _sk;const im=frames[id]?.[index];if(im?.complete&&im.naturalWidth>0)return im;return fallback[id]?.[index<2?'idle':index<4?'walk':'attack'];};
 const rand=n=>{const a=Math.sin(n*127.1+311.7)*43758.5453;return a-Math.floor(a)};
 function state(g){return g.v70||(g.v70={events:[],cooldown:0,seq:0,impactCount:0,pose:null,casts:{basic:0,skill:0,ultimate:0},chapterShown:false});}
 function angleTo(p,r){const e=nearestEnemy(p.x,p.y,r);return e?Math.atan2(e.y-p.y,e.x-p.x):Number.isFinite(p.aim)?p.aim:p.face<0?Math.PI:0}
@@ -28,7 +28,7 @@ function phasePose(id,type,age,combo=0){const d=durations[id][type],q=C(age/d);
 function pose(g){const p=g.player,st=state(g),f=st.pose;if(f&&g.time-f.time<f.life){const age=g.time-f.time;return {frame:phasePose(g.hero.id,f.type,age,f.combo),f,age};}
  if(p.dashT>0)return {frame:6};if(p.moving)return {frame:[2,3][Math.floor(g.time*9)%2]};return {frame:Math.floor(g.time*1.7)%2};
 }
-function actor(c,id,frame,x,y,size,face,alpha=1,lean=0,bob=0){const im=image(id,frame);if(!im?.complete||!im.naturalWidth)return; c.save();c.translate(x,y+bob);c.scale(face,1);c.rotate(lean);c.globalAlpha=alpha;c.imageSmoothingEnabled=false;const a=im.naturalWidth/im.naturalHeight;c.drawImage(im,-size*a/2,-size,size*a,size);c.restore();}
+function actor(c,id,frame,x,y,size,face,alpha=1,lean=0,bob=0){const _v14=(window.V14RPG?window.V14RPG:null);const skm=(_v14&&_v14.metaFor)?_v14.metaFor(id):null;const im=image(id,frame);if(!im?.complete||!im.naturalWidth)return; c.save();c.translate(x,y+bob);c.scale(face,1);c.rotate(lean);const mv=(_v14&&_v14.skinMotion)?_v14.skinMotion(id,size):null;if(mv){c.rotate(mv.tilt);c.scale(mv.sx,mv.sy);}c.globalAlpha=alpha;if(skm){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const sz2=size*skm.drawScale,a2=im.naturalWidth/im.naturalHeight,bb=skm.bottomFrac*sz2-(5/144)*size;c.drawImage(im,-sz2*a2/2,-sz2+bb,sz2*a2,sz2);}else{c.imageSmoothingEnabled=false;const a=im.naturalWidth/im.naturalHeight;c.drawImage(im,-size*a/2,-size,size*a,size);}c.restore();}
 const oldDraw=window.drawPlayer;
 window.drawPlayer=function(){
  if(!G?.player)return oldDraw.apply(this,arguments);
@@ -36,7 +36,7 @@ window.drawPlayer=function(){
  if(!image(id,po.frame)?.naturalWidth)return oldDraw.apply(this,arguments);
  const f=fx?(Math.cos(fx.aim)>=0?1:-1):p.face,progress=fx?C(po.age/fx.life):0,bob=fx?0:p.moving?Math.sin(G.time*18)*1.6*ZOOM:Math.sin(G.time*3)*.65*ZOOM;
  // anchor at feet, show motion ghosts (actual different poses, never a transformed static attack).
- ctx.save();ctx.fillStyle='#080a12a0';ctx.beginPath();ctx.ellipse(x,y-1,sz*.24,sz*.067,0,0,T);ctx.fill();ctx.restore();
+ ctx.save();ctx.fillStyle='#080a12a0';ctx.beginPath();const _shk=(window.V14RPG&&window.V14RPG.shadowK)?window.V14RPG.shadowK(id):1;ctx.ellipse(x,y-1,sz*.24*_shk,sz*.067*_shk,0,0,T);ctx.fill();ctx.restore();
  if(p.ghosts)for(const gh of p.ghosts.slice(-3))actor(ctx,id,2,SX(gh.x),SY(gh.y)+27*ZOOM,sz,gh.face,.17*C(1-gh.t/.3));
  if(fx&&po.age>.10&&po.age<fx.life*.70){
  const look=fx.aim,oldFrame=phasePose(id,fx.type,Math.max(0,po.age-.10),fx.combo);
@@ -78,7 +78,8 @@ function hitWave(g,f,i){
  if(VP){ inside=VP.test(e); }
  else if(VG){ inside=VG.test(e); }
  else { const dx=e.x-f.x,dy=e.y-f.y,l=Math.hypot(dx,dy),front=dx*ca+dy*sa,cross=Math.abs(dx*sa-dy*ca);
- if(id==='mukya')inside=front>=-40&&front<=A*(1.13+i*.14)+e.r&&cross<(38+i*13)*f.scale+e.r;
+ if(id==='mugmyeong')inside=ult?(l<=A*(.66+i*.14)+e.r):(front>=-16&&front<=A*(.95+i*.08)+e.r&&cross<(44+i*8)*f.scale+e.r);
+ else if(id==='mukya')inside=front>=-40&&front<=A*(1.13+i*.14)+e.r&&cross<(38+i*13)*f.scale+e.r;
  else if(id==='cheonma')inside=l<A*(.72+i*.24)+e.r&&front>=-A*.42;
  else {const aa=a+(i-1)*.76,dot=dx*Math.cos(aa)+dy*Math.sin(aa);inside=l<A*(.78+i*.18)+e.r&&(i===2||dot>=-l*.25);} }
  if(inside)victims.push(e);}
@@ -256,7 +257,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V13.3 · 밀착 · 콤팩트 · 순차 타격';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V13.3 순차 타격';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V14.0 · 3슬롯 · 1차 전직 · 스킨 4종';const badge=$id('v3titleBadge');if(badge)badge.textContent='강호특공대 · V14.0 전직·스킨';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}

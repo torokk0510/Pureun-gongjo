@@ -8,10 +8,11 @@ const rnd=n=>{const x=Math.sin(n*73.139+19.27)*43758.5453;return x-Math.floor(x)
 const profiles={
  mukya:{shadow:'#0b091d',dark:'#25133d',mid:'#7651ed',light:'#c4b6ff',white:'#f2eaff',tex:['dragonmist','violetjet','violetburst'],color:'142,104,255',duration:2.10},
  cheonma:{shadow:'#14070d',dark:'#4a1120',mid:'#ef3852',light:'#ffb65b',white:'#fff3bb',tex:['bloodslash','emberpillar','blackflame'],color:'255,78,57',duration:2.35},
- hwaryeong:{shadow:'#35131e',dark:'#862543',mid:'#f05388',light:'#ffb7cf',white:'#fff5df',tex:['petalslash','petalbloom','silkstream'],color:'255,131,180',duration:2.00}
+ hwaryeong:{shadow:'#35131e',dark:'#862543',mid:'#f05388',light:'#ffb7cf',white:'#fff5df',tex:['petalslash','petalbloom','silkstream'],color:'255,131,180',duration:2.00},
+ mugmyeong:{shadow:'#10151a',dark:'#39444e',mid:'#9fb6c6',light:'#d9e9f2',white:'#f5fbff',tex:['dragonmist','violetjet','violetburst'],color:'186,214,230',duration:2.20}
 };
-const marks={mukya:{basic:[.10],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[.17],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[.08],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]}};
-const lives={mukya:{basic:.38,skill:.8,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60}};
+const marks={mukya:{basic:[.10],skill:[.13,.27],ultimate:[.36,.43,.49,.55,.70,.90,1.32]},cheonma:{basic:[.17],skill:[.26,.375,.49,.62],ultimate:[0.40,0.50,0.60,0.70,0.80,0.90,1.00,1.10,1.20,1.30,1.40,1.50,1.60,1.84]},hwaryeong:{basic:[.08],skill:[.12,.235,.35],ultimate:[.34,.50,.66,.82,1.10,1.34]},mugmyeong:{basic:[.10],skill:[.12,.26],ultimate:[.30,.68,1.08]}};
+const lives={mukya:{basic:.38,skill:.8,ultimate:3.56},cheonma:{basic:.54,skill:1.05,ultimate:3.66},hwaryeong:{basic:.32,skill:.82,ultimate:3.60},mugmyeong:{basic:.36,skill:.70,ultimate:2.20}};
 const textures={};for(const n of Object.values(profiles).flatMap(p=>p.tex)){const im=new Image();im.src='assets/v71/'+n+'.webp';textures[n]=im}
 const dragon=new Image();dragon.src='assets/v70/fx/dragonhead.webp';
 const weapons={};for(const id of Object.keys(profiles)){const im=new Image();im.src='assets/v70/fx/'+id+'.webp';weapons[id]=im}

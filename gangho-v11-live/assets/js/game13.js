@@ -5527,7 +5527,8 @@ V52Ink.ground = function () {
       const age = G.time - f.time;
       if (f.id === 'mukya') { mukyaGround(ctx, G, f, age); try { v98MukyaFullGround(ctx, G, f, age); } catch (e) { console.error('V98 mfull g', e); } }
       else if (f.id === 'cheonma') cheonmaGround(ctx, G, f, age);
-      else { hwaryeongGround(ctx, G, f, age); try { v98HwayeongFullGround(ctx, G, f, age); } catch (e) { console.error('V98 hfull g', e); } }
+      else if (f.id === 'hwaryeong') { hwaryeongGround(ctx, G, f, age); try { v98HwayeongFullGround(ctx, G, f, age); } catch (e) { console.error('V98 hfull g', e); } }
+      /* V14.0 — 무명 협객(초기 직업)의 간이 절기 「기력 폭발」은 V14RPG.drawBeginnerFX 가 직접 그린다 */
     }
   } catch (e) { console.error('V80 ground', e); }
 };
@@ -5555,7 +5556,7 @@ V52Ink.combat = function () {
           cheonmaFront(ctx, G, f, age);
           if (!_dbg.noHeroOver) drawHeroOver(ctx, G);
           cheonmaOver(ctx, G, f, age);
-        } else {
+        } else if (f.id === 'hwaryeong') {
           // V9.8 — 꽃잎 강·중소 만개·전 폭 꽃잎 폭풍(전면 레이어) → 주 만개/질주 → 화영(림라이트) → 전경 꽃잎
           try { v98HwayeongFullFront(ctx, G, f, age); } catch (e) { console.error('V98 hfull', e); }
           hwaryeongFront(ctx, G, f, age);
@@ -14040,8 +14041,9 @@ function v100HwayeongBladeField(c, g, f, age) {
       const p = heroBeat(tg);
       if (!p || Math.abs(p.x) < 2.2) continue;
       const fr = poseFrame(id, f.type, ag, f.combo || 0);
-      if (!ghostReady(id, fr)) continue;
-      const sil = GHOST[id][fr];
+      const _skg = (window.V14RPG && window.V14RPG.skinGhostInfo) ? window.V14RPG.skinGhostInfo(id, fr) : null;
+      if (!_skg && !ghostReady(id, fr)) continue;
+      const sil = _skg ? _skg.canvas : GHOST[id][fr];
       const a0 = (f.type === 'basic' ? 0.26 : 0.36) * Math.pow(1 - k / 5.2, 1.15) * (GHK[id] || 1);
       const env = 1 - clamp01((now - (f.time + (f.type === 'basic' ? HIT[id].basic : HIT[id].skill[0]) + 0.26)) / 0.16);
       const a = clamp01(a0 * env);
@@ -14054,7 +14056,8 @@ function v100HwayeongBladeField(c, g, f, age) {
       ctx.scale(face * p.sx, p.sy);
       const asp = sil.width / sil.height;
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(sil, -sz * asp / 2, -sz, sz * asp, sz);
+      if (_skg) ctx.drawImage(sil, -_skg.h * asp / 2, -_skg.h + _skg.dy, _skg.h * asp, _skg.h);
+      else ctx.drawImage(sil, -sz * asp / 2, -sz, sz * asp, sz);
       ctx.restore();
       TOT.ghost++;
     }
@@ -14091,8 +14094,9 @@ function v100HwayeongBladeField(c, g, f, age) {
     const id = G.hero && G.hero.id; if (!HEROES13[id]) return;
     const r = rimStrength(now); if (!r) return;
     const kind = (pose.ext > 0.25 || pose.dash > 0.35) ? 'attack' : 'idle';
-    if (!rimReady(id, kind)) return;
-    const sil = RIM[id][kind];
+    const _skr = (window.V14RPG && window.V14RPG.skinRimInfo) ? window.V14RPG.skinRimInfo(id, kind) : null;
+    if (!_skr && !rimReady(id, kind)) return;
+    const sil = _skr ? _skr.canvas : RIM[id][kind];
     const sz = 148 * ZOOM;
     const face = r.f && Math.cos(r.f.aim || 0) < 0 ? -1 : 1;   // 히어로가 보는 방향
     const bx = SX(pl.x + pose.x / ZOOM), gy = SY(pl.y) + 26 * ZOOM;
@@ -14105,8 +14109,9 @@ function v100HwayeongBladeField(c, g, f, age) {
       ctx.scale(face * pose.sx, pose.sy);
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.min(0.85, a);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sil, Math.round(-sz * 48 / 92) + dx, -sz + dy, Math.round(sz * 96 / 92), sz);
+      ctx.imageSmoothingEnabled = !!_skr;
+      if (_skr) { const _asp = sil.width / sil.height; ctx.drawImage(sil, -_skr.h * _asp / 2 + dx, -_skr.h + _skr.dy + dy, _skr.h * _asp, _skr.h); }
+      else ctx.drawImage(sil, Math.round(-sz * 48 / 92) + dx, -sz + dy, Math.round(sz * 96 / 92), sz);
       ctx.restore();
     };
     draw(push * 1.6, -1.5 * ZOOM, 0.80 * r.st * RK);
@@ -14770,5 +14775,1087 @@ function v100HwayeongBladeField(c, g, f, age) {
   window.V120UI = window.V121UI;   // V12.0 호환 별칭
   window.V113UI = window.V121UI;
   window.V112UI = window.V121UI;
+})();
+
+/* ============================================================================
+   강호특공대 V14.0 — 메이플식 3슬롯 캐릭터 · 1차 전직(묵야·천마·화영) · 현대 테마 스킨 4종 정식 통합
+   ────────────────────────────────────────────────────────────────────────────
+   ① 3슬롯 캐릭터 선택/생성 로비 (슬롯 1·2·3 독립 저장 · 골드·도감·해금 스킨 계정 공유)
+      · 슬롯마다 닉네임 / 상태(무명 협객 → 묵야·천마·화영) / 누적 레벨 / 최고 스테이지·처치 / 장착 스킨
+      · 다른 슬롯에서 1차 전직을 마친 캐릭터 수 = 유니온/링크 보너스 (1명당 공격력 +3% · 최대 HP +4%, 최대 3명 +9% / +12%)
+   ② 무명 협객(초보자) → 1차 전직: 전투 중 Lv.5 달성 또는 로비/스킬 체험의 빠른 전직 버튼으로 모달 오픈
+      · 묵야(흑룡창 · 흑린일섬) / 천마(혈마검 · 마중붕천) / 화영(매화검 · 낙화연무) 선택 → 외형·무공·궁극기·전용 무공 풀 해금
+      · 무명 협객의 Q 는 간이 「기력 폭발」 (V14 모듈이 직접 그린다) · Lv.5 전직 안내 표시
+   ③ 확정된 묵야 현대 테마 스킨 4종 정식 스킨 상점 (로비 + 인게임 일시정지/상단 버튼)
+      · 장착 상태 영구 저장(localStorage · 계정 공유) · 장착 즉시 인게임 묵야 도트·림라이트·잔상 반영
+      · 이동 시 걷기 바운스·스쿼시/스트레치·기울기·그림자 호흡 / 공격 시 런지·스윙 틸트·잔상 림라이트 (actor 훅에서 적용)
+   · 기존 V13.3 기능(플립북 42프레임·궁극기 단독 HUD·무기 끝 밀착·순차 타격·에코 실판정·보스 ×10·염룡멸세 5화룡)은 그대로 보존.
+   · `window.__setup(0/1/2)`(테스트 하네스) · 스킬 체험 · 조합 도감(C) QA 동선 유지.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.V140RPG) return;
+
+  const VERSION = '14.0';
+  const LS_KEY = 'gangho-v14-account-v1';
+  const SKIN_ORDER = ['santa', 'bunny', 'office', 'swimsuit'];
+  const TARGET_BODY = 123 / 144, TARGET_BOTTOM = 5 / 144;
+  const SKIN_META = {
+    santa:    { drawScale: 1.0793, bottomFrac: 0.03422, W: 846, H: 935 },
+    bunny:    { drawScale: 1.1298, bottomFrac: 0.03485, W: 840, H: 1033 },
+    office:   { drawScale: 1.0003, bottomFrac: 0.0351,  W: 788, H: 1054 },
+    swimsuit: { drawScale: 1.0199, bottomFrac: 0.035,   W: 792, H: 800 }
+  };
+  const SKIN_INFO = {
+    default:  { name: '기본 묵야', sub: '흑린창 · 기본 외형', tag: 'DEFAULT', tc: '#9fd8e6', line: 'V13.3 기본 묵야 도트 · 전투 모션 100% 보존' },
+    santa:    { name: '산타걸', sub: '크리스마스 · 장창', tag: 'SANTA', tc: '#ff6b7a', line: '붉은 산타 원피스 · 흰 털 장식 · 리본 장창' },
+    bunny:    { name: '올블랙 바니걸', sub: '바니걸 · 장창', tag: 'BUNNY', tc: '#c9a7ff', line: '블랙 바니 수트 · 토끼귀 · 흑장창' },
+    office:   { name: '오피스룩', sub: '장우산', tag: 'OFFICE', tc: '#a9c0e6', line: '검정 정장 · 안경 · 장우산' },
+    swimsuit: { name: '레드 비키니', sub: '비치 · 노(패들)', tag: 'SWIM', tc: '#ffa06b', line: '레드 비키니 · 고글 · 물빛 노' }
+  };
+  const JOBS = {
+    none:      { id: 'none', hero: 'mugmyeong', name: '무명 협객', sub: '초보자', weapon: '낡은 검', skill: '기공 평타', ult: '기력 폭발', color: '#a9c7d6',
+                 art: 'assets/fullbody/mugmyeong.webp', portrait: 'assets/portraits/mugmyeong.webp',
+                 desc: '이름도 문파도 없는 초보 협객. 수묵 깃의 무복과 한 자루 검으로 강호에 첫발을 내디뎠다.' },
+    mukya:     { id: 'mukya', hero: 'mukya', name: '묵야', sub: '흑룡창', weapon: '흑룡창', skill: '흑린일섬', ult: '흑룡강림', color: '#9277ff',
+                 art: 'assets/fullbody/mukya.webp', portrait: 'assets/portraits/mukya.webp',
+                 desc: '흑린문의 마지막 창녀. 흑룡의 비늘을 두른 창으로 전방을 꿰뚫는다 — 관통 · 둔화형.' },
+    cheonma:   { id: 'cheonma', hero: 'cheonma', name: '천마', sub: '혈마검', weapon: '혈마검', skill: '마중붕천', ult: '멸천마역', color: '#dc72f4',
+                 art: 'assets/fullbody/cheonma.webp', portrait: 'assets/portraits/cheonma.webp',
+                 desc: '마교의 정점에 선 여협객. 흑적뢰를 내리꽂는다 — 광역 · 파쇄형.' },
+    hwaryeong: { id: 'hwaryeong', hero: 'hwaryeong', name: '화영', sub: '매화검', weapon: '매화검', skill: '낙화연무', ult: '매화만개', color: '#fc8eb4',
+                 art: 'assets/fullbody/hwaryeong.webp', portrait: 'assets/portraits/hwaryeong.webp',
+                 desc: '화산제일검. 매화잎처럼 흩어지는 검무로 적을 벤다 — 회복 · 연격형.' }
+  };
+  const JOB_ORDER = ['mukya', 'cheonma', 'hwaryeong'];
+  const SLOT_DEFAULT_NAMES = ['협객 1', '협객 2', '협객 3'];
+  const UNION_ATK = 0.03, UNION_HP = 0.04, UNION_MAX = 3;
+
+  /* ── 유틸 ─────────────────────────────────────────────────────────────── */
+  const $id = (id) => document.getElementById(id);
+  const nowSec = () => Date.now();
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  /* ── 계정/슬롯 저장 ────────────────────────────────────────────────────── */
+  function mkSlot(i, exists) {
+    return { slot: i, exists: !!exists, name: SLOT_DEFAULT_NAMES[i], job: 'none', level: 1, bestStage: 0, bestKills: 0, skin: 'default', created: exists ? nowSec() : 0, plays: 0 };
+  }
+  function mkAccount() {
+    const slots = [mkSlot(0, true), mkSlot(1, false), mkSlot(2, false)];
+    return { v: 14, gold: 0, skins: SKIN_ORDER.slice(), equippedSkin: 'default', codex: { enemies: {}, weapons: {}, jobs: {} }, slots: slots, activeSlot: -1 };
+  }
+  let ACC = mkAccount();
+  let saveT = 0;
+  function sanitizeAccount(o) {
+    const base = mkAccount();
+    if (!o || typeof o !== 'object') return base;
+    base.gold = Math.max(0, Math.floor(Number(o.gold) || 0));
+    const eq = String(o.equippedSkin || 'default');
+    base.equippedSkin = (eq === 'default' || SKIN_META[eq]) ? eq : 'default';
+    base.skins = SKIN_ORDER.slice();   /* 확정 4종은 전 슬롯 공통 해금(계정 공유) */
+    if (o.codex && typeof o.codex === 'object') {
+      for (const k of ['enemies', 'weapons', 'jobs']) if (o.codex[k] && typeof o.codex[k] === 'object') base.codex[k] = Object.assign({}, o.codex[k]);
+    }
+    if (Array.isArray(o.slots)) {
+      o.slots.forEach((s, i) => {
+        if (i > 2 || !s || typeof s !== 'object') return;
+        const d = mkSlot(i, !!s.exists);
+        d.exists = !!s.exists;
+        if (typeof s.name === 'string' && s.name.trim()) d.name = s.name.trim().slice(0, 12);
+        d.job = JOBS[s.job] ? s.job : 'none';
+        d.level = Math.max(1, Math.floor(Number(s.level) || 1));
+        d.bestStage = Math.max(0, Math.floor(Number(s.bestStage) || 0));
+        d.bestKills = Math.max(0, Math.floor(Number(s.bestKills) || 0));
+        d.skin = (s.skin === 'default' || SKIN_META[s.skin]) ? s.skin : 'default';
+        d.created = Number(s.created) || 0;
+        d.plays = Math.max(0, Math.floor(Number(s.plays) || 0));
+        base.slots[i] = d;
+      });
+    }
+    base.activeSlot = (Number.isInteger(o.activeSlot) && o.activeSlot >= 0 && o.activeSlot <= 2 && base.slots[o.activeSlot].exists) ? o.activeSlot : -1;
+    return base;
+  }
+  function loadAccount() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) ACC = sanitizeAccount(JSON.parse(raw));
+    } catch (e) { ACC = mkAccount(); }
+  }
+  function save() {
+    try { clearTimeout(saveT); localStorage.setItem(LS_KEY, JSON.stringify(ACC)); } catch (e) {}
+  }
+  function saveSoon() {
+    if (saveT) return;
+    saveT = setTimeout(() => { saveT = 0; save(); }, 700);
+  }
+  loadAccount();
+
+  function activeSlot() {
+    return (ACC.activeSlot >= 0 && ACC.slots[ACC.activeSlot] && ACC.slots[ACC.activeSlot].exists) ? ACC.slots[ACC.activeSlot] : null;
+  }
+  function slotOf(i) { return (i >= 0 && i <= 2) ? ACC.slots[i] : null; }
+  function unionCount() {
+    let n = 0;
+    for (const s of ACC.slots) if (s.exists && s.job !== 'none' && JOBS[s.job]) n++;
+    return Math.min(UNION_MAX, n);
+  }
+  function unionBonus() { const n = unionCount(); return { n: n, atk: UNION_ATK * n, hp: UNION_HP * n }; }
+  function unionLabel() {
+    const b = unionBonus();
+    return b.n > 0 ? ('유니온 +' + b.n + '명 · 공격력 +' + Math.round(b.atk * 100) + '% · 최대 HP +' + Math.round(b.hp * 100) + '%')
+                   : '유니온 · 1차 전직 캐릭터 없음';
+  }
+  function codexCount() {
+    const c = ACC.codex || {};
+    const n = (o) => o ? Object.keys(o).length : 0;
+    return n(c.enemies) + n(c.weapons) + n(c.jobs);
+  }
+
+  /* ── 이미지 로딩 (무명 협객 도트 12프레임 · 스킨 4종 · 스킨 일러스트 4종) ── */
+  const mug = { frames: [], ok: false };
+  const skinImg = {}, skinArt = {};
+  (function loadImages() {
+    try {
+      for (let i = 0; i < 12; i++) {
+        const im = new Image();
+        im.onload = () => { if (i < 12) mug.ok = mug.frames.every(f => f && f.complete && f.naturalWidth > 0); };
+        im.src = 'assets/v70/mugmyeong-' + String(i).padStart(2, '0') + '.png';
+        mug.frames[i] = im;
+      }
+      const fb = ['idle', 'walk', 'attack'];
+      for (const k of fb) { const im = new Image(); im.src = 'assets/sprites/mugmyeong-' + k + '.png'; mug[k] = im; }
+      for (const k of SKIN_ORDER) {
+        const s = new Image(); s.src = 'assets/v134/skin_' + k + '.webp'; skinImg[k] = s;
+        const a = new Image(); a.src = 'assets/v134/art_' + k + '.webp'; skinArt[k] = a;
+      }
+    } catch (e) {}
+  })();
+
+  /* ── 스킨/도트 렌더 훅 (build.py 패치가 v70 image()/actor() 에서 호출) ───── */
+  function equipSkin() { return ACC.equippedSkin || 'default'; }
+  function spriteFor(id, index) {
+    try {
+      if (id === 'mugmyeong') {
+        const im = mug.frames[index];
+        if (im && im.complete && im.naturalWidth > 0) return im;
+        return mug[index < 2 ? 'idle' : index < 4 ? 'walk' : 'attack'] || null;
+      }
+      if (id === 'mukya') {
+        const sk = equipSkin();
+        if (sk !== 'default' && skinImg[sk] && skinImg[sk].complete && skinImg[sk].naturalWidth > 0) return skinImg[sk];
+      }
+    } catch (e) {}
+    return null;
+  }
+  function metaFor(id) {
+    if (id !== 'mukya') return null;
+    const sk = equipSkin();
+    if (sk === 'default') return null;
+    const im = skinImg[sk];
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    return SKIN_META[sk];
+  }
+  /* 이동: 걷기 바운스 · 미세 스쿼시/스트레치 · 기울기 (호흡 포함) / 공격: 탄력 런지 보강 + 스윙 틸트 */
+  function skinMotion(id) {
+    try {
+      if (id !== 'mukya' || equipSkin() === 'default') return null;
+      if (typeof G === 'undefined' || !G || !G.player) return null;
+      if (G.hero && G.hero.id !== 'mukya') return null;
+      const t = G.time || 0, p = G.player, s = G.v70, f = s && s.pose;
+      const age = f ? (t - f.time) : 99;
+      let sx = 1, sy = 1, tilt = 0, fwd = 0;
+      if (p.moving) {
+        const w = Math.sin(t * 9.2), a = Math.abs(w);
+        sy = 1 + 0.050 * a; sx = 1 - 0.032 * a; tilt = w * 0.040;
+      } else {
+        const w = Math.sin(t * 2.4);
+        sy = 1 + 0.014 * w; sx = 1 - 0.009 * w;
+      }
+      if (f && age >= 0 && age < f.life) {
+        const q = Math.min(1, age / f.life);
+        if (f.type === 'basic') {
+          const sw = Math.sin(Math.PI * Math.min(1, q * 1.3));
+          tilt += -0.17 * sw; sx += 0.045 * sw; sy -= 0.03 * sw; fwd += 0.06 * sw;
+        } else if (f.type === 'skill') {
+          const sw = Math.max(0, Math.sin(Math.PI * Math.min(1, q * 1.15)));
+          tilt += 0.16 * sw; sx += 0.05 * sw; sy -= 0.035 * sw; fwd += 0.10 * sw;
+        }
+      }
+      return { sx: sx, sy: sy, tilt: tilt, fwd: fwd };
+    } catch (e) { return null; }
+  }
+  function shadowK(id) {
+    try {
+      if (id === 'mukya' && equipSkin() !== 'default' && G && G.player) {
+        const t = G.time || 0;
+        return G.player.moving ? (1 + 0.07 * Math.sin(t * 9.2)) : (1 + 0.025 * Math.sin(t * 2.4));
+      }
+      if (id === 'mugmyeong' && G && G.player) return G.player.moving ? (1 + 0.05 * Math.sin((G.time || 0) * 9.2)) : 1;
+    } catch (e) {}
+    return 1;
+  }
+  const tintCache = {};
+  function tintedSkin(color) {
+    const sk = equipSkin();
+    if (sk === 'default') return null;
+    const key = sk + '|' + color;
+    if (tintCache[key]) return tintCache[key];
+    const im = skinImg[sk];
+    if (!im || !im.complete || !im.naturalWidth) return null;
+    try {
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+      tintCache[key] = c; return c;
+    } catch (e) { return null; }
+  }
+  function zNow() { try { return (typeof ZOOM === 'number' && ZOOM > 0) ? ZOOM : 0.47; } catch (e) { return 0.47; } }
+  function skinRimInfo(id, kind) {
+    if (id !== 'mukya' || equipSkin() === 'default') return null;
+    const cv = tintedSkin('#b86bff'); if (!cv) return null;
+    const z = zNow(), m = SKIN_META[equipSkin()], base = 190 * z, h = base * m.drawScale;
+    return { canvas: cv, h: h, dy: m.bottomFrac * h - TARGET_BOTTOM * base + z };
+  }
+  function skinGhostInfo(id, fr) {
+    if (id !== 'mukya' || equipSkin() === 'default') return null;
+    const cv = tintedSkin('#b366ff'); if (!cv) return null;
+    const z = zNow(), m = SKIN_META[equipSkin()], base = 190 * z, h = base * m.drawScale;
+    return { canvas: cv, h: h, dy: m.bottomFrac * h - TARGET_BOTTOM * base };
+  }
+
+  /* ── 유니온/링크 보너스 → calcStats 래퍼 ───────────────────────────────── */
+  const _calcStats = window.calcStats;
+  window.calcStats = function (full) {
+    const r = _calcStats.apply(this, arguments);
+    try {
+      if (typeof G === 'undefined' || !G || !G.stats || !G.player) return r;
+      const b = unionBonus(); if (b.n <= 0) return r;
+      const oldMax = G.stats.maxHp;
+      G.stats.dmgMul *= (1 + b.atk);
+      G.stats.maxHp = oldMax * (1 + b.hp);
+      if (full) G.player.hp = G.stats.maxHp;
+      else G.player.hp = Math.min(G.stats.maxHp, G.player.hp + Math.max(0, G.stats.maxHp - oldMax));
+    } catch (e) {}
+    return r;
+  };
+
+  /* ── 골드 · 도감 · 슬롯 기록 추적 ──────────────────────────────────────── */
+  function addGold(n) { ACC.gold = Math.max(0, ACC.gold + Math.max(0, Math.floor(n))); saveSoon(); }
+  function discover(kind, key) {
+    if (!key) return;
+    const c = ACC.codex[kind] || (ACC.codex[kind] = {});
+    if (c[key]) return;
+    c[key] = 1; saveSoon();
+  }
+  const _killEnemy = window.killEnemy;
+  window.killEnemy = function (e) {
+    const r = _killEnemy.apply(this, arguments);
+    try {
+      if (e) {
+        addGold(e.boss ? 60 : e.elite ? 8 : 2);
+        if (e.type) discover('enemies', e.type);
+      }
+    } catch (err) {}
+    return r;
+  };
+  function syncSlotFromRun() {
+    try {
+      const slot = activeSlot(); if (!slot) return;
+      if (typeof G === 'undefined' || !G || !G.hero) return;
+      if (G.hero.id === 'mugmyeong' && slot.job !== 'none') return;   /* QA 하네스로 다른 영웅을 띄운 경우 */
+      if (slot.job !== 'none' && G.hero.id !== slot.job) return;
+      if (typeof G.level === 'number' && G.level > slot.level) { slot.level = G.level; saveSoon(); }
+      if (typeof G.kills === 'number' && G.kills > slot.bestKills) { slot.bestKills = G.kills; saveSoon(); }
+      if (G.won && G.cfg && G.cfg.stage > slot.bestStage) { slot.bestStage = G.cfg.stage; saveSoon(); }
+    } catch (e) {}
+  }
+  const _endGame = window.endGame;
+  window.endGame = function (won) {
+    const r = _endGame.apply(this, arguments);
+    try {
+      const slot = activeSlot();
+      if (slot && typeof G !== 'undefined' && G && G.hero) {
+        const okHero = (G.hero.id === 'mugmyeong' && slot.job === 'none') || G.hero.id === slot.job;
+        if (okHero) {
+          slot.plays = (slot.plays || 0) + 1;
+          if (G.level > slot.level) slot.level = G.level;
+          if (G.kills > slot.bestKills) slot.bestKills = G.kills;
+          if (won && G.cfg && G.cfg.stage > slot.bestStage) slot.bestStage = G.cfg.stage;
+          addGold((G.kills || 0) + (won ? 30 + G.cfg.stage * 5 : 0));
+          for (const w in G.weapons) discover('weapons', w);
+        }
+      }
+      save();
+      renderUnionChip(); renderLobbyChips();
+    } catch (e) {}
+    return r;
+  };
+  const _newGame = window.newGame;
+  window.newGame = function (heroIdx, stage) {
+    const g = _newGame.apply(this, arguments);
+    try {
+      if (g && g.hero) {
+        if (g.hero.id === 'mugmyeong') discover('weapons', g.hero.start);
+      }
+    } catch (e) {}
+    return g;
+  };
+
+  /* ── 전직 · 3슬롯 로비 · 스킨 상점 CSS ──────────────────────────────────── */
+  const CSS = `
+  .v14root{position:fixed;inset:0;z-index:99980;display:none;color:#f4e6cc;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;}
+  .v14root.on{display:block;}
+  .v14scrim{position:absolute;inset:0;background:radial-gradient(130% 140% at 50% 0%,rgba(12,11,17,.985),rgba(3,4,8,.996) 72%);}
+  body.v14on #v60cycle{display:none!important;}
+  .v14panel{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;padding:12px 16px 12px;}
+  .v14head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 8px;border-bottom:1px solid rgba(200,164,93,.36);}
+  .v14ttl{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;}
+  .v14ttl b{font-family:"Noto Serif KR",serif;font-weight:900;font-size:21px;letter-spacing:.02em;color:#ffe9b0;text-shadow:0 2px 0 #000;}
+  .v14ttl i{font-style:normal;font-size:11.5px;letter-spacing:.14em;color:#c8a45d;font-weight:700;}
+  .v14ttl s{text-decoration:none;font-size:11px;color:#8fa0b8;margin-left:4px;}
+  .v14tools{display:flex;align-items:center;gap:6px;flex:none;}
+  .v14tbtn{cursor:pointer;font:800 11.5px/1 "Noto Sans KR";color:#f1dfb6;background:rgba(26,22,16,.9);border:1px solid rgba(200,164,93,.55);border-radius:7px;padding:7px 10px;}
+  .v14tbtn:hover{border-color:#ffe9b0;color:#fff6dc;}
+  .v14acct{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 2px 0;font-size:10.5px;color:#a9b6c6;}
+  .v14acct span{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:rgba(20,22,30,.82);border:1px solid rgba(160,150,120,.28);white-space:nowrap;}
+  .v14acct span b{color:#ffe1a2;font-weight:900;}
+  .v14acct .v14union{border-color:rgba(120,200,230,.42);color:#bfe4f4;}
+  .v14acct .v14union b{color:#e6f7ff;}
+  /* 3슬롯 카드 */
+  .v14slots{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:11px;}
+  .v14slot{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;text-align:left;font-family:inherit;color:#f4e6cc;
+    border:1.5px solid rgba(200,164,93,.34);background:linear-gradient(180deg,#181521,#0a090d);box-shadow:0 8px 22px rgba(0,0,0,.55);transition:border-color .18s,transform .18s;}
+  .v14slot.active{border-color:#ffe9b0;box-shadow:0 0 0 1.5px #ffe9b0,0 0 26px rgba(230,180,90,.30);}
+  .v14slot.empty{border-style:dashed;border-color:rgba(150,140,110,.38);background:linear-gradient(180deg,#121218,#08080c);align-items:center;justify-content:center;cursor:pointer;}
+  .v14slot.empty:hover{border-color:#ffe9b0;transform:translateY(-2px);}
+  .v14slot .v14snum{position:absolute;top:8px;left:9px;z-index:2;font:900 9.5px/1 "Noto Sans KR";letter-spacing:.14em;padding:4px 7px;border-radius:5px;color:#1a1206;background:linear-gradient(180deg,#ffe9b0,#cf9f45);}
+  .v14slot .v14sjob{position:absolute;top:8px;right:9px;z-index:2;font:900 10px/1 "Noto Sans KR";padding:4px 8px;border-radius:5px;color:#0b1420;background:linear-gradient(180deg,#cfe8f5,#7fb2cc);}
+  .v14slot .v14sart{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:block;background:radial-gradient(80% 70% at 50% 30%,rgba(80,96,116,.35),rgba(6,7,11,.9) 78%);}
+  .v14slot .v14sart img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 12%;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));}
+  .v14slot .v14sart.dot img{object-fit:contain;object-position:50% 58%;image-rendering:auto;padding:8% 18% 6%;width:100%;height:100%;}
+  .v14slot .v14sart:after{content:"";position:absolute;inset:62% 0 0 0;background:linear-gradient(0deg,rgba(8,7,10,.95),rgba(8,7,10,0));pointer-events:none;}
+  .v14smeta{flex:none;padding:5px 10px 0;display:flex;flex-direction:column;gap:2px;}
+  .v14snm{display:flex;align-items:center;gap:5px;font-family:"Noto Serif KR",serif;font-weight:900;font-size:16px;line-height:1.2;color:#fdf0d8;white-space:nowrap;overflow:hidden;}
+  .v14snm span{overflow:hidden;text-overflow:ellipsis;}
+  .v14snm .v14ren{cursor:pointer;flex:none;border:1px solid rgba(200,164,93,.5);background:rgba(30,26,18,.9);color:#e6c57d;border-radius:5px;font:800 9.5px/1 "Noto Sans KR";padding:3px 5px;}
+  .v14snm input{width:100%;font:900 15px/1.2 "Noto Serif KR",serif;color:#1b1204;background:#ffe9b0;border:0;border-radius:4px;padding:2px 5px;}
+  .v14ssub{font-size:10px;font-weight:800;color:#c9b08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v14sstat{display:flex;flex-wrap:wrap;gap:4px;padding-top:3px;}
+  .v14sstat i{font-style:normal;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#cfd7e0;white-space:nowrap;}
+  .v14sstat i b{color:#ffe9b0;}
+  .v14sbtns{flex:none;display:flex;gap:6px;padding:7px 10px 9px;}
+  .v14go{flex:1;cursor:pointer;padding:9px 6px;border-radius:9px;font:900 13.5px/1 "Noto Sans KR";color:#1b1204;background:linear-gradient(180deg,#ffe9b0,#d4a94d);border:1px solid #8c6b2a;letter-spacing:.03em;}
+  .v14go:hover{filter:brightness(1.07);}
+  .v14go.alt{flex:none;font-size:11px;padding:9px 9px;background:linear-gradient(180deg,#2c3a52,#16202f);color:#cfe4f6;border-color:#3d5878;}
+  .v14slot.empty .v14plus{font:900 40px/1 "Noto Sans KR";color:#c8a45d;opacity:.8;}
+  .v14slot.empty .v14emptxt{font:900 14px/1.3 "Noto Serif KR",serif;color:#e9d7ae;margin-top:8px;text-align:center;padding:0 10px;}
+  .v14slot.empty small{font-size:10px;color:#8b93a3;margin-top:5px;text-align:center;padding:0 12px;line-height:1.45;}
+  .v14foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px 0;font-size:10px;color:#8b7c62;}
+  .v14foot b{color:#e6c57d;}
+  /* 전직 모달 */
+  .v14jobgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:11px;}
+  .v14jobcard{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:14px;overflow:hidden;border:1.5px solid rgba(200,164,93,.36);
+    background:linear-gradient(180deg,#171522,#0a090e);box-shadow:0 8px 22px rgba(0,0,0,.55);transition:border-color .18s,transform .18s;}
+  .v14jobcard:hover{border-color:var(--tc,#ffe9b0);transform:translateY(-2px);}
+  .v14jobcard .v14jart{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:radial-gradient(80% 70% at 50% 28%,color-mix(in srgb,var(--tc,#888) 24%,transparent),rgba(6,7,11,.92) 78%);}
+  .v14jobcard .v14jart img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 10%;}
+  .v14jobcard .v14jart:after{content:"";position:absolute;inset:62% 0 0 0;background:linear-gradient(0deg,rgba(8,7,10,.95),rgba(8,7,10,0));pointer-events:none;}
+  .v14jtag{position:absolute;top:8px;left:8px;z-index:2;font:900 10px/1 "Noto Sans KR";letter-spacing:.08em;padding:4px 8px;border-radius:5px;color:#120c05;background:linear-gradient(180deg,#ffe9b0,#cf9f45);}
+  .v14jmeta{flex:none;padding:6px 10px 0;display:flex;flex-direction:column;gap:2px;}
+  .v14jnm{font-family:"Noto Serif KR",serif;font-weight:900;font-size:18px;color:#fdf0d8;white-space:nowrap;}
+  .v14jnm em{font-style:normal;font-size:11px;color:var(--tc,#ffe9b0);margin-left:5px;font-weight:800;}
+  .v14jline{font-size:10px;color:#c9b08a;font-weight:800;white-space:nowrap;}
+  .v14jdesc{font-size:9.5px;color:#8d97a8;line-height:1.4;padding-top:2px;}
+  .v14jgo{flex:none;margin:7px 10px 10px;padding:9px 6px;border-radius:9px;cursor:pointer;font:900 13.5px/1 "Noto Sans KR";color:#1b1204;background:linear-gradient(180deg,#ffe9b0,#d4a94d);border:1px solid #8c6b2a;letter-spacing:.04em;}
+  .v14jgo:hover{filter:brightness(1.08);}
+  /* 스킨 상점 */
+  .v14skingrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding-top:11px;}
+  .v14scard{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit;color:#f4e6cc;
+    border:1.5px solid rgba(200,164,93,.32);background:linear-gradient(180deg,#16131b,#0a090d);box-shadow:0 8px 22px rgba(0,0,0,.55);transition:border-color .18s,box-shadow .18s,transform .18s;}
+  .v14scard:hover{border-color:var(--tc,#ffe9b0);transform:translateY(-2px);}
+  .v14scard.on{border-color:#ffe9b0;box-shadow:0 0 0 1.5px #ffe9b0,0 0 24px rgba(230,180,90,.45);}
+  .v14scard .v14sart2{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:block;}
+  .v14scard .v14sart2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;transition:transform .35s ease;}
+  .v14scard:hover .v14sart2 img{transform:scale(1.045);}
+  .v14scard .v14sart2:after{content:"";position:absolute;inset:56% 0 0 0;background:linear-gradient(0deg,rgba(8,7,10,.94),rgba(8,7,10,0));pointer-events:none;}
+  .v14scard .v14sart2.base{display:flex;align-items:center;justify-content:center;background:radial-gradient(80% 70% at 50% 35%,rgba(60,70,90,.5),rgba(8,9,13,.95) 78%);}
+  .v14scard .v14sart2.base img{position:static;inset:auto;width:78%;height:78%;object-fit:contain;image-rendering:auto;}
+  .v14stag{position:absolute;top:7px;left:7px;z-index:2;font:900 9.5px/1 "Noto Sans KR";letter-spacing:.12em;padding:4px 6px;border-radius:5px;color:#1a1206;background:linear-gradient(180deg,#ffe9b0,#cf9f45);}
+  .v14seq{position:absolute;top:7px;right:7px;z-index:2;display:none;font:900 9.5px/1 "Noto Sans KR";padding:4px 6px;border-radius:5px;color:#06241c;background:linear-gradient(180deg,#b8f5f5,#3fbfa0);}
+  .v14scard.on .v14seq{display:block;}
+  .v14smeta2{flex:none;padding:5px 8px 0;display:flex;flex-direction:column;gap:1px;}
+  .v14snm2{font-family:"Noto Serif KR",serif;font-weight:900;font-size:14px;line-height:1.25;color:#fdf0d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v14ssub2{font-size:9.5px;font-weight:800;color:#c9b08a;white-space:nowrap;}
+  .v14sline2{font-size:8.8px;color:#8d97a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v14sequip{flex:none;margin:6px 8px 8px;padding:7px 6px;border-radius:8px;cursor:pointer;font:900 12px/1 "Noto Sans KR";color:#1b1204;background:linear-gradient(180deg,#ffe9b0,#d4a94d);border:1px solid #8c6b2a;letter-spacing:.04em;}
+  .v14sequip:hover{filter:brightness(1.08);}
+  .v14scard.on .v14sequip{background:linear-gradient(180deg,#234538,#10261f);color:#8ff0cd;border-color:#2e7a64;cursor:default;}
+  /* 로비/인게임 버튼 · 유니온 칩 */
+  #v14lobbybar{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:56;display:none;align-items:center;gap:6px;}
+  #v14lobbybar.show{display:flex;}
+  #v14lobbybar button{cursor:pointer;font:900 11px/1 "Noto Sans KR";color:#1b1204;padding:8px 11px;border-radius:9px;border:1px solid #8c6b2a;background:linear-gradient(180deg,#ffe9b0,#d4a94d);box-shadow:0 5px 14px rgba(0,0,0,.5);white-space:nowrap;}
+  #v14lobbybar button.alt{background:linear-gradient(180deg,#2c3a52,#16202f);color:#d7e8f8;border-color:#3d5878;}
+  #v14lobbybar button.job{background:linear-gradient(180deg,#9ee7ff,#4aa9d8);color:#07161f;border-color:#2c789c;}
+  #v14unionchip{position:fixed;left:8px;top:52px;z-index:57;display:none;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;
+    font:800 10px/1 "Noto Sans KR";color:#cfe9f6;background:rgba(10,16,24,.82);border:1px solid rgba(120,200,230,.5);box-shadow:0 2px 10px rgba(0,0,0,.5);white-space:nowrap;}
+  #v14unionchip.show{display:inline-flex;}
+  #v14unionchip b{color:#f0fbff;font-weight:900;}
+  #v14pauseSkin{display:none;}
+  body.v14paused #content #v14pauseSkin, #pausescreen:not(.hidden) #v14pauseSkin{display:inline-flex;}
+  /* 토스트 */
+  #v14toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:99995;display:none;padding:9px 16px;border-radius:10px;background:rgba(12,14,20,.94);
+    border:1px solid rgba(232,196,130,.55);color:#ffe9b0;font:800 12px/1.3 "Noto Sans KR";box-shadow:0 8px 22px rgba(0,0,0,.6);text-align:center;max-width:86vw;}
+  #v14toast.show{display:block;animation:v14toastIn .18s ease-out;}
+  @keyframes v14toastIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+  /* 모바일 세로 */
+  @media (max-width:560px){
+    .v14panel{padding:9px 9px 9px;}
+    .v14ttl b{font-size:16px;} .v14ttl i{font-size:9.5px;} .v14ttl s{display:none;}
+    .v14acct{gap:4px;font-size:9px;padding-top:5px;} .v14acct span{padding:3px 6px;}
+    .v14slots,.v14jobgrid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;padding-top:7px;}
+    .v14slot{flex-direction:row;}
+    .v14slot .v14sart{flex:0 0 34%;}
+    .v14slot .v14sart:after{display:none;}
+    .v14smeta{padding:22px 6px 0 0;flex:1;min-width:0;}
+    .v14sbtns{flex-direction:column;flex:0 0 86px;padding:22px 8px 8px 0;}
+    .v14go{font-size:11.5px;padding:8px 4px;}
+    .v14skingrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px;padding-top:7px;}
+    .v14jdesc{display:none;}
+    .v14jobcard{flex-direction:row;}
+    .v14jobcard .v14jart{flex:0 0 34%;} .v14jobcard .v14jart:after{display:none;}
+    .v14jmeta{padding:22px 6px 0 0;flex:1;}
+    .v14jgo{flex:0 0 78px;margin:22px 8px 8px 0;font-size:11.5px;padding:8px 4px;}
+    #v14lobbybar{bottom:66px;}
+  }
+  @media (orientation:landscape) and (max-height:430px){
+    .v14panel{padding:6px 10px;}
+    .v14ttl b{font-size:15px;} .v14acct{padding-top:4px;}
+    .v14slots,.v14jobgrid,.v14skingrid{padding-top:6px;gap:7px;}
+    .v14snm{font-size:13px;} .v14jnm{font-size:14px;} .v14snm2{font-size:12px;}
+    .v14jdesc{display:none;}
+    .v14go,.v14jgo,.v14sequip{padding:6px 4px;font-size:11px;}
+    .v14smeta,.v14jmeta,.v14smeta2{padding-top:4px;}
+    .v14sbtns{padding:5px 8px 6px;} .v14sequip{margin:4px 8px 6px;}
+  }`;
+  function ensureStyle() {
+    if ($id('v14-css')) return;
+    const st = document.createElement('style'); st.id = 'v14-css'; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function toast(msg, ms) {
+    let t = $id('v14toast');
+    if (!t) { t = document.createElement('div'); t.id = 'v14toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), ms || 1800);
+  }
+
+  /* ── 슬롯 로비 DOM ─────────────────────────────────────────────────────── */
+  let slotRoot = null;
+  function slotArt(slot) {
+    const j = JOBS[slot.job] || JOBS.none;
+    if (slot.job === 'none') return '<span class="v14sart dot"><img src="assets/v70/mugmyeong-00.png" alt="무명 협객 도트"></span>';
+    return '<span class="v14sart"><img src="' + j.art + '" alt="' + esc(j.name) + ' 전신"></span>';
+  }
+  function slotCardHTML(slot, i) {
+    if (!slot.exists) {
+      return '<div class="v14slot empty" data-v14slot="' + i + '" data-v14act="create" role="button" tabindex="0" aria-label="슬롯 ' + (i + 1) + ' 캐릭터 생성">'
+        + '<div class="v14snum">SLOT ' + (i + 1) + '</div>'
+        + '<div class="v14plus">＋</div><div class="v14emptxt">빈 슬롯</div>'
+        + '<small>눌러서 새 캐릭터 생성<br>무명 협객(초보자)으로 시작합니다</small></div>';
+    }
+    const j = JOBS[slot.job] || JOBS.none;
+    const sk = SKIN_INFO[ACC.equippedSkin] || SKIN_INFO.default;
+    const active = ACC.activeSlot === i;
+    return '<div class="v14slot' + (active ? ' active' : '') + '" data-v14slot="' + i + '" style="--tc:' + j.color + '">'
+      + '<div class="v14snum">SLOT ' + (i + 1) + (active ? ' · 선택됨' : '') + '</div>'
+      + '<div class="v14sjob">' + esc(j.name) + '</div>'
+      + slotArt(slot)
+      + '<div class="v14smeta">'
+      + '<div class="v14snm"><span data-v14nm="' + i + '">' + esc(slot.name) + '</span><button type="button" class="v14ren" data-v14act="rename" data-slot="' + i + '" aria-label="닉네임 변경">✎</button></div>'
+      + '<div class="v14ssub">' + esc(j.name) + ' · ' + esc(j.sub) + ' · ' + esc(j.weapon) + '</div>'
+      + '<div class="v14sstat"><i>Lv.<b>' + slot.level + '</b></i><i>최고 스테이지 <b>' + slot.bestStage + '</b></i><i>처치 <b>' + slot.bestKills + '</b></i><i>스킨 <b>' + esc(sk.name) + '</b></i></div>'
+      + '</div>'
+      + '<div class="v14sbtns"><button type="button" class="v14go" data-v14act="enter" data-slot="' + i + '">접속</button>'
+      + (slot.job === 'none' ? '<button type="button" class="v14go alt" data-v14act="quickjob" data-slot="' + i + '" title="빠른 전직 테스트">1차 전직</button>' : '')
+      + '</div></div>';
+  }
+  function ensureSlotUI() {
+    if (slotRoot) return;
+    slotRoot = document.createElement('div');
+    slotRoot.id = 'v14slotRoot'; slotRoot.className = 'v14root';
+    slotRoot.innerHTML = '<div class="v14scrim"></div>'
+      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="3슬롯 캐릭터 선택">'
+      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.0 · 3 SLOTS</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유</s></div>'
+      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SlotShop">✦ 스킨 상점</button><button type="button" class="v14tbtn" id="v14SlotClose">닫기 ✕</button></div></header>'
+      + '<div class="v14acct" id="v14SlotAcct"></div>'
+      + '<div class="v14slots" id="v14SlotGrid"></div>'
+      + '<footer class="v14foot"><span>슬롯마다 독립 저장 — <b>닉네임 · 상태(무명 협객→전직) · 누적 Lv · 최고 스테이지·처치 · 장착 스킨</b></span><span id="v14SlotFoot"></span></footer>'
+      + '</section>';
+    document.body.appendChild(slotRoot);
+    slotRoot.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v14act]') : null;
+      if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const act = b.getAttribute('data-v14act'), i = Number(b.getAttribute('data-slot') !== null ? b.getAttribute('data-slot') : b.getAttribute('data-v14slot'));
+      if (act === 'create') createSlot(i);
+      else if (act === 'enter') enterSlot(i);
+      else if (act === 'rename') renameSlot(i);
+      else if (act === 'quickjob') { ACC.activeSlot = i; save(); openJobModal({ slot: i, from: 'slots' }); }
+    });
+    $id('v14SlotClose').addEventListener('click', closeSlotLobby);
+    $id('v14SlotShop').addEventListener('click', () => openSkinShop('slots'));
+  }
+  function renderSlots() {
+    if (!slotRoot) return;
+    const grid = $id('v14SlotGrid'); if (!grid) return;
+    grid.innerHTML = ACC.slots.map((s, i) => slotCardHTML(s, i)).join('');
+    const acct = $id('v14SlotAcct');
+    const b = unionBonus();
+    acct.innerHTML = '<span>💰 골드 <b>' + ACC.gold.toLocaleString() + '</b></span>'
+      + '<span>📖 계정 도감 <b>' + codexCount() + '종</b></span>'
+      + '<span>👗 해금 스킨 <b>' + (ACC.skins.length) + '/' + SKIN_ORDER.length + '</b> · 장착 <b>' + esc((SKIN_INFO[ACC.equippedSkin] || SKIN_INFO.default).name) + '</b></span>'
+      + '<span class="v14union">⚔ 유니온 <b>' + b.n + '/' + UNION_MAX + '명</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b></span>';
+    const f = $id('v14SlotFoot');
+    if (f) f.textContent = '전직 완료 ' + b.n + '명 · 유니온 보너스는 로비와 인게임 스탯에 함께 적용됩니다';
+  }
+  let slotBypass = false;
+  function openSlotLobby() {
+    ensureStyle(); ensureSlotUI();
+    renderSlots(); slotRoot.classList.add('on');
+    try { AudioSys.init(); AudioSys.tone(880, 0.10, 'triangle', 0.05, null, true); } catch (e) {}
+    return true;
+  }
+  function closeSlotLobby() { if (slotRoot) slotRoot.classList.remove('on'); }
+  function isSlotLobbyOpen() { return !!(slotRoot && slotRoot.classList.contains('on')); }
+
+  function createSlot(i) {
+    const s = slotOf(i); if (!s) return false;
+    if (s.exists) { enterSlot(i); return true; }
+    s.exists = true; s.name = SLOT_DEFAULT_NAMES[i]; s.job = 'none'; s.level = 1; s.bestStage = 0; s.bestKills = 0; s.skin = 'default'; s.created = nowSec(); s.plays = 0;
+    ACC.activeSlot = i; save();
+    try { AudioSys.init(); AudioSys.tone(660, 0.14, 'triangle', 0.06, 990, true); } catch (e) {}
+    renderSlots();
+    return true;
+  }
+  function renameSlot(i) {
+    const s = slotOf(i); if (!s || !s.exists) return;
+    const el = slotRoot && slotRoot.querySelector('[data-v14nm="' + i + '"]'); if (!el) return;
+    const old = s.name;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 12; inp.value = old; inp.setAttribute('aria-label', '닉네임');
+    el.replaceWith(inp); inp.focus(); inp.select();
+    const done = (ok) => {
+      const v = (inp.value || '').trim().slice(0, 12);
+      if (ok && v) { s.name = v; save(); }
+      renderSlots();
+    };
+    inp.addEventListener('blur', () => done(true));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } else if (e.key === 'Escape') { inp.value = old; inp.blur(); } });
+  }
+  function heroIdxOfJob(job) {
+    const j = JOBS[job] || JOBS.none;
+    try { const i = HEROES.findIndex(h => h.id === j.hero); if (i >= 0) return i; } catch (e) {}
+    return 0;
+  }
+  function enterSlot(i) {
+    const s = slotOf(i); if (!s || !s.exists) return false;
+    ACC.activeSlot = i; save();
+    closeSlotLobby();
+    const hi = heroIdxOfJob(s.job);
+    try { selectedHero = hi; } catch (e) {}
+    try { newGame(selectedHero, selectedStage); } catch (e) {}
+    slotBypass = true;
+    try { if (typeof showStep === 'function') showStep(1); } catch (e) {}
+    slotBypass = false;
+    try { v35RenderHero && v35RenderHero(); } catch (e) {}
+    try { buildStageUI && buildStageUI(); } catch (e) {}
+    updateLobbyBar();
+    return true;
+  }
+
+  /* ── 로비/인게임 버튼 + 유니온 칩 ─────────────────────────────────────── */
+  let lobbyBar = null, unionChip = null;
+  function ensureLobbyBar() {
+    if (lobbyBar) return;
+    lobbyBar = document.createElement('div'); lobbyBar.id = 'v14lobbybar';
+    lobbyBar.innerHTML = '<button type="button" class="v14go alt" data-v14lb="slots">☰ 캐릭터 슬롯</button>'
+      + '<button type="button" data-v14lb="shop">✦ 스킨 상점</button>'
+      + '<button type="button" class="job" data-v14lb="job" id="v14LobbyJob">✦ 1차 전직</button>';
+    document.body.appendChild(lobbyBar);
+    lobbyBar.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v14lb]') : null; if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const act = b.getAttribute('data-v14lb');
+      if (act === 'slots') openSlotLobby();
+      else if (act === 'shop') openSkinShop('lobby');
+      else if (act === 'job') quickJobFromLobby();
+    });
+    unionChip = document.createElement('div'); unionChip.id = 'v14unionchip';
+    document.body.appendChild(unionChip);
+  }
+  function quickJobFromLobby() {
+    const s = activeSlot(); if (!s) { toast('먼저 캐릭터 슬롯에서 캐릭터를 선택하세요'); return; }
+    if (s.job !== 'none') { toast('이미 1차 전직을 마친 캐릭터입니다 (' + JOBS[s.job].name + ')'); return; }
+    openJobModal({ slot: ACC.activeSlot, from: 'lobby' });
+  }
+  function updateLobbyBar() {
+    ensureLobbyBar();
+    let show = false, beginner = false;
+    try {
+      show = (typeof screen !== 'undefined') && screen === 'select' && !!document.getElementById('selectscreen') && document.getElementById('selectscreen').classList.contains('v22active');
+      const s = activeSlot(); beginner = !!(show && s && s.job === 'none');
+      if (beginner && typeof selectedHero === 'number' && HEROES[selectedHero] && HEROES[selectedHero].id !== 'mugmyeong') beginner = false;
+    } catch (e) {}
+    lobbyBar.classList.toggle('show', show);
+    const jb = $id('v14LobbyJob'); if (jb) jb.style.display = beginner ? '' : 'none';
+    const b = unionBonus();
+    if (unionChip) {
+      const inGame = (typeof screen !== 'undefined') && (screen === 'playing' || screen === 'paused' || screen === 'levelup') && typeof G !== 'undefined' && G && G.hero;
+      unionChip.classList.toggle('show', inGame && b.n > 0);
+      if (inGame && b.n > 0) unionChip.innerHTML = '⚔ 유니온 <b>' + b.n + '/' + UNION_MAX + '</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b>';
+    }
+  }
+  function renderUnionChip() { try { updateLobbyBar(); } catch (e) {} }
+  function renderLobbyChips() { try { if (isSlotLobbyOpen()) renderSlots(); } catch (e) {} }
+
+  /* ── 1차 전직 모달 ──────────────────────────────────────────────────────── */
+  let jobRoot = null, jobCtx = null;
+  function ensureJobUI() {
+    if (jobRoot) return;
+    jobRoot = document.createElement('div'); jobRoot.id = 'v14jobRoot'; jobRoot.className = 'v14root';
+    jobRoot.innerHTML = '<div class="v14scrim"></div>'
+      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="1차 전직 선택">'
+      + '<header class="v14head"><div class="v14ttl"><b>1차 전직</b><i>무명 협객 → 강호의 세 갈래</i><s id="v14JobSub">세 갈래 무공 중 하나를 선택하세요</s></div>'
+      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14JobLater">나중에 (Lv.5 유지)</button></div></header>'
+      + '<div class="v14jobgrid" id="v14JobGrid"></div>'
+      + '<footer class="v14foot"><span>전직 즉시 <b>캐릭터 외형 도트 · 무기 · 궁극기(Q) · 전용 선택 무공</b>이 해금되고 슬롯에 자동 저장됩니다</span><span id="v14JobFoot"></span></footer>'
+      + '</section>';
+    document.body.appendChild(jobRoot);
+    jobRoot.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v14job]') : null; if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      advanceJob(b.getAttribute('data-v14job'));
+    });
+    $id('v14JobLater').addEventListener('click', () => closeJobModal(true));
+  }
+  function jobCardHTML(jid) {
+    const j = JOBS[jid];
+    return '<div class="v14jobcard" data-v14job="' + jid + '" style="--tc:' + j.color + '" role="button" tabindex="0" aria-label="' + esc(j.name) + ' 전직">'
+      + '<div class="v14jart"><span class="v14jtag">' + esc(j.sub) + '</span><img src="' + j.portrait + '" alt="' + esc(j.name) + '"></div>'
+      + '<div class="v14jmeta"><div class="v14jnm">' + esc(j.name) + '<em>' + esc(j.sub) + '</em></div>'
+      + '<div class="v14jline">전용 무공 · ' + esc(j.skill) + ' ｜ 궁극기 · ' + esc(j.ult) + '</div>'
+      + '<div class="v14jdesc">' + esc(j.desc) + '</div></div>'
+      + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(j.name) + '(으)로 전직</button></div>';
+  }
+  function openJobModal(ctx) {
+    ensureStyle(); ensureJobUI();
+    jobCtx = ctx || { from: 'lobby' };
+    $id('v14JobGrid').innerHTML = JOB_ORDER.map(jobCardHTML).join('');
+    const s = (jobCtx.slot != null ? ACC.slots[jobCtx.slot] : activeSlot());
+    $id('v14JobSub').textContent = (jobCtx.from === 'battle' ? 'Lv.5 달성! ' : '') + (s ? '[' + s.name + '] ' : '') + '세 갈래 무공 중 하나를 선택하세요';
+    $id('v14JobFoot').textContent = jobCtx.from === 'battle' ? '선택 즉시 전투가 재개됩니다 · 현재 레벨·무공 유지' : '로비/슬롯에서 전직 테스트 · 전직 후 전투에 즉시 반영됩니다';
+    jobRoot.classList.add('on');
+    return true;
+  }
+  function closeJobModal(keepScreen) {
+    if (jobRoot) jobRoot.classList.remove('on');
+    try {
+      if (typeof screen !== 'undefined' && screen === 'jobadv') {
+        if (keepScreen && typeof G !== 'undefined' && G) G._v14jobSkip = G.level;   /* '나중에' — 다음 레벨업/다음 판에 다시 안내 */
+        screen = 'playing';
+        updateHud && updateHud();
+      }
+    } catch (e) {}
+    jobCtx = null;
+    updateLobbyBar();
+  }
+  function isJobModalOpen() { return !!(jobRoot && jobRoot.classList.contains('on')); }
+
+  function celebrate(jobId) {
+    const j = JOBS[jobId];
+    try { screenFlash && screenFlash(j.color, 0.22); } catch (e) {}
+    try { if (G && G.player) { addPillar && addPillar(G.player.x, G.player.y, j.color); } } catch (e) {}
+    try {
+      if (G && G.rings) for (let k = 0; k < 3; k++) G.rings.push({ x: G.player.x, y: G.player.y, r: 10, maxR: 120 + k * 60, t: -k * 0.08, life: 0.55, color: j.color, width: 6 });
+    } catch (e) {}
+    try { banner && banner('1차 전직 — ' + j.name, j.sub + ' · ' + j.skill + ' 개방', 2600); } catch (e) {}
+    try { AudioSys.init(); AudioSys.gong && AudioSys.gong(); AudioSys.tone(660, 0.18, 'triangle', 0.08, 1320, true); } catch (e) {}
+  }
+
+  function advanceJob(jobId) {
+    if (!JOBS[jobId] || jobId === 'none') return false;
+    const s = (jobCtx && jobCtx.slot != null) ? ACC.slots[jobCtx.slot] : activeSlot();
+    if (!s || !s.exists) return false;
+    if (s.job !== 'none' && s.job !== jobId) { /* 재전직은 허용하지 않음 */ toast('이미 1차 전직을 마친 캐릭터입니다 (' + JOBS[s.job].name + ')'); return false; }
+    const from = jobCtx ? jobCtx.from : 'lobby';
+    const inRun = (typeof screen !== 'undefined' && screen === 'jobadv' && typeof G !== 'undefined' && G && G.hero);
+    s.job = jobId; ACC.codex.jobs[jobId] = 1;
+    if (typeof jobCtx !== 'undefined' && jobCtx && jobCtx.slot != null) ACC.activeSlot = jobCtx.slot;
+    const hi = heroIdxOfJob(jobId);
+    const uniqId = (window.V132Uniq && V132Uniq.idForHero) ? V132Uniq.idForHero(jobId) : null;
+    if (inRun) {
+      try {
+        const old = G;
+        const stage = old.cfg.stage, lv = old.level, xp = old.xp, xpNeed = old.xpNeed, kills = old.kills, score = old.score, time = old.time, maxCombo = old.maxCombo || 0;
+        const kw = Object.assign({}, old.weapons), kp = Object.assign({}, old.passives), ke = Object.assign({}, old.evolved), kt = Object.assign({}, old.timers);
+        window.newGame(hi, stage);
+        const freshW = Object.assign({}, G.weapons), freshT = Object.assign({}, G.timers);
+        G.level = Math.max(1, lv); G.xp = xp; G.xpNeed = xpNeed; G.kills = kills; G.score = score; G.time = time; G.maxCombo = maxCombo;
+        G.weapons = Object.assign({}, kw, freshW); G.passives = kp; G.evolved = ke; G.timers = Object.assign({}, kt, freshT);
+        if (uniqId) { G.weapons[uniqId] = Math.max(1, G.weapons[uniqId] || 0); G.timers[uniqId] = G.timers[uniqId] || 0; }
+        if (uniqId) delete G.weapons.mugmyeong;
+        calcStats(true);
+        try { refreshSkillChips && refreshSkillChips(); } catch (e) {}
+        try { if (typeof setText === 'function') setText('heroname', G.hero.name); const _pt = document.getElementById('portrait'); if (_pt) _pt.src = G.hero.img; } catch (e) {}
+        try { updateHud && updateHud(); } catch (e) {}
+        if (G.level > s.level) s.level = G.level;
+        if (typeof screen !== 'undefined') screen = 'playing';
+        if (jobRoot) jobRoot.classList.remove('on');
+        jobCtx = null;
+        save();
+        celebrate(jobId);
+        try { renderSlots(); updateLobbyBar(); } catch (e) {}
+        return true;
+      } catch (e) { console.error('V14 advance run', e); }
+    }
+    /* 로비/슬롯에서의 빠른 전직 */
+    try {
+      ACC.activeSlot = (s ? s.slot : ACC.activeSlot);
+      if (s && s.level < 5) s.level = Math.max(s.level, 5);
+      selectedHero = hi;
+      try { newGame(hi, selectedStage); } catch (e) {}
+      if (uniqId) { try { G.weapons[uniqId] = 1; calcStats(true); } catch (e) {} }
+      save();
+      if (jobRoot) jobRoot.classList.remove('on'); jobCtx = null;
+      if (isSlotLobbyOpen()) renderSlots();
+      try {
+        if (typeof screen !== 'undefined' && screen === 'select' && document.getElementById('selectscreen').classList.contains('v22active')) {
+          v22Page && v22Page('home');
+          v35RenderHero && v35RenderHero();
+          buildStageUI && buildStageUI();
+        }
+      } catch (e) {}
+      try { AudioSys.init(); AudioSys.tone(660, 0.16, 'triangle', 0.07, 1320, true); } catch (e) {}
+      toast(JOBS[jobId].name + ' · ' + JOBS[jobId].sub + ' 전직 완료 — ' + JOBS[jobId].skill + ' 해금!', 2200);
+      updateLobbyBar();
+      return true;
+    } catch (e) { console.error('V14 advance lobby', e); return false; }
+  }
+
+  /* ── 스킨 상점 ─────────────────────────────────────────────────────────── */
+  let shopRoot = null, shopFrom = 'lobby';
+  function ensureShopUI() {
+    if (shopRoot) return;
+    shopRoot = document.createElement('div'); shopRoot.id = 'v14skinRoot'; shopRoot.className = 'v14root';
+    shopRoot.innerHTML = '<div class="v14scrim"></div>'
+      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="스킨 상점 · 묵야 현대 테마 4종">'
+      + '<header class="v14head"><div class="v14ttl"><b>스킨 상점</b><i>묵야 · 현대 테마 4종</i><s>장착 즉시 인게임 묵야 도트·림라이트·잔상에 반영 · 계정 공유</s></div>'
+      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SkinClose">닫기 ✕</button></div></header>'
+      + '<div class="v14skingrid" id="v14SkinGrid" role="listbox" aria-label="묵야 스킨 5종"></div>'
+      + '<footer class="v14foot"><span>장착 상태: <b id="v14SkinCur">기본 묵야</b></span><span id="v14SkinFoot">스킨은 3개 슬롯 계정 공유 · 묵야로 전직한 캐릭터 또는 묵야 스킨 장착 시 전투에 즉시 반영</span></footer>'
+      + '</section>';
+    document.body.appendChild(shopRoot);
+    shopRoot.addEventListener('click', (ev) => {
+      const c = ev.target && ev.target.closest ? ev.target.closest('[data-v14skin]') : null; if (!c) return;
+      ev.preventDefault(); ev.stopPropagation();
+      setSkin(c.getAttribute('data-v14skin'));
+    });
+    $id('v14SkinClose').addEventListener('click', closeSkinShop);
+  }
+  function skinCardHTML(k) {
+    const s = SKIN_INFO[k];
+    const art = k === 'default'
+      ? '<span class="v14sart2 base"><img src="assets/v70/mukya-00.png" alt="기본 묵야 도트"></span>'
+      : '<span class="v14sart2"><img src="assets/v134/art_' + k + '.webp" alt="' + esc(s.name) + ' 스킨 일러스트" decoding="async"><span class="v14stag">' + s.tag + '</span></span><span class="v14seq">✦ 장착 중</span>';
+    return '<div class="v14scard" data-v14skin="' + k + '" role="option" style="--tc:' + s.tc + '" tabindex="0" aria-label="' + esc(s.name) + ' 스킨 — ' + esc(s.sub) + '">'
+      + art + '<span class="v14smeta2"><span class="v14snm2">' + esc(s.name) + '</span><span class="v14ssub2">' + esc(s.sub) + '</span><span class="v14sline2">' + esc(s.line) + '</span></span>'
+      + '<span class="v14sequip" data-v14equip="' + k + '">장착</span></div>';
+  }
+  function openSkinShop(from) {
+    ensureStyle(); ensureShopUI();
+    shopFrom = from || 'lobby';
+    $id('v14SkinGrid').innerHTML = ['default'].concat(SKIN_ORDER).map(skinCardHTML).join('');
+    refreshSkinShop();
+    shopRoot.classList.add('on');
+    return true;
+  }
+  function closeSkinShop() { if (shopRoot) shopRoot.classList.remove('on'); if (isSlotLobbyOpen()) renderSlots(); }
+  function isSkinShopOpen() { return !!(shopRoot && shopRoot.classList.contains('on')); }
+  function refreshSkinShop() {
+    if (!shopRoot) return;
+    const cur = equipSkin();
+    shopRoot.querySelectorAll('.v14scard').forEach((c) => {
+      const k = c.getAttribute('data-v14skin'); const on = k === cur;
+      c.classList.toggle('on', on); c.setAttribute('aria-selected', on ? 'true' : 'false');
+      const b = c.querySelector('.v14sequip'); if (b) b.textContent = on ? '✓ 장착 중' : '장착';
+    });
+    const el = $id('v14SkinCur');
+    if (el) el.textContent = cur === 'default' ? '기본 묵야' : (SKIN_INFO[cur].name + ' (' + cur + ')');
+  }
+  function setSkin(id) {
+    if (id !== 'default' && !SKIN_META[id]) id = 'default';
+    ACC.equippedSkin = id;
+    const s = activeSlot(); if (s) s.skin = id;
+    save();
+    refreshSkinShop();
+    try { window.dispatchEvent(new CustomEvent('v14skinchange', { detail: { id: id } })); } catch (e) {}
+    updateLobbyBar();
+    return id;
+  }
+
+  /* ── 무명 협객 전용 연출 (기공 평타 · 기력 폭발) ───────────────────────── */
+  function drawBeginnerFX(c) {
+    try {
+      if (typeof screen === 'undefined' || screen !== 'playing' && screen !== 'levelup') return;
+      if (typeof G === 'undefined' || !G || !G.v70 || !G.hero || G.hero.id !== 'mugmyeong') return;
+      const evs = G.v70.events, now = G.time;
+      c.save();
+      c.setTransform((typeof DPR === 'number' ? DPR : 1), 0, 0, (typeof DPR === 'number' ? DPR : 1), 0, 0);
+      for (let i = 0; i < evs.length; i++) {
+        const f = evs[i]; if (!f) continue;
+        const age = now - f.time; if (age < 0 || age > f.life + 0.05) continue;
+        const x = SX(f.x), y = SY(f.y - 8);
+        if (f.type === 'basic') {
+          const t = Math.min(1, age / f.life);
+          const grow = 1 - Math.pow(1 - Math.min(1, t * 1.5), 3);
+          const fade = t < 0.45 ? 1 : Math.max(0, 1 - (t - 0.45) / 0.55);
+          const A = f.aim || 0, R = 88 * ZOOM * (f.scale || 1), ca = Math.cos(A), sa = Math.sin(A);
+          /* 깔끔한 수묵 검 궤적 — 얇은 잉크 호 + 청회 기공 림 */
+          c.globalCompositeOperation = 'screen';
+          for (let k = 0; k < 2; k++) {
+            c.beginPath();
+            const a0 = A - 0.72 * (0.55 + 0.45 * grow), a1 = A + 0.72 * (0.55 + 0.45 * grow);
+            c.arc(x + ca * R * 0.30, y + sa * R * 0.22, R * (0.82 - k * 0.16), a0, a1);
+            c.strokeStyle = k === 0 ? 'rgba(190,222,238,' + (0.55 * fade).toFixed(3) + ')' : 'rgba(246,251,255,' + (0.85 * fade).toFixed(3) + ')';
+            c.lineWidth = (k === 0 ? 7 : 2.6) * ZOOM * (1.3 - 0.3 * grow);
+            c.lineCap = 'round';
+            c.stroke();
+          }
+          const tipx = x + ca * R * 1.05, tipy = y + sa * R * 0.95;
+          c.beginPath(); c.arc(tipx, tipy, 14 * ZOOM * (1.2 - t * 0.6), 0, Math.PI * 2);
+          c.fillStyle = 'rgba(214,238,250,' + (0.34 * fade).toFixed(3) + ')'; c.fill();
+          c.globalCompositeOperation = 'source-over';
+        } else if (f.type === 'ultimate') {
+          /* 기력 폭발 — 3연 확산 충격파 */
+          const t = Math.min(1, age / f.life);
+          const px = SX(f.x), py = SY(f.y - 6);
+          c.globalCompositeOperation = 'screen';
+          for (let k = 0; k < 3; k++) {
+            const tt = Math.min(1, Math.max(0, (age - k * 0.16) / 0.62)); if (tt <= 0) continue;
+            const rr = (40 + 250 * (1 - Math.pow(1 - tt, 3))) * ZOOM * (f.scale || 1);
+            const al = Math.max(0, 1 - tt) * (k === 0 ? 0.75 : 0.5);
+            c.beginPath(); c.ellipse(px, py, rr, rr * 0.56, 0, 0, Math.PI * 2);
+            c.strokeStyle = 'rgba(205,232,246,' + al.toFixed(3) + ')'; c.lineWidth = Math.max(1.2, (3.4 - k * 0.7) * ZOOM * 2); c.stroke();
+            c.beginPath(); c.ellipse(px, py, rr * 0.78, rr * 0.44, 0, 0, Math.PI * 2);
+            c.strokeStyle = 'rgba(246,251,255,' + (al * 0.8).toFixed(3) + ')'; c.lineWidth = Math.max(1, 1.3 * ZOOM * 2); c.stroke();
+          }
+          /* 기력 응축 → 폭발 섬광 */
+          if (t < 0.34) {
+            const q = t / 0.34;
+            c.beginPath(); c.arc(px, py, (26 + 16 * Math.sin(q * Math.PI)) * ZOOM * 2, 0, Math.PI * 2);
+            c.fillStyle = 'rgba(214,240,252,' + (0.30 * (1 - q * 0.5)).toFixed(3) + ')'; c.fill();
+          } else {
+            const q = (t - 0.34) / 0.3; if (q < 1) {
+              c.beginPath(); c.arc(px, py, (34 + 90 * q) * ZOOM * 2, 0, Math.PI * 2);
+              c.fillStyle = 'rgba(236,248,255,' + (0.42 * (1 - q)).toFixed(3) + ')'; c.fill();
+            }
+          }
+          /* 방사형 기공 검선 8줄기 */
+          c.strokeStyle = 'rgba(206,232,246,' + (0.5 * (1 - t)).toFixed(3) + ')'; c.lineWidth = 1.4 * ZOOM * 2;
+          for (let k = 0; k < 8; k++) {
+            const a = k * Math.PI / 4 + 0.39, r0 = (30 + 210 * t) * ZOOM, r1 = r0 + 46 * ZOOM * (1 - t);
+            c.beginPath(); c.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0 * 0.6); c.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1 * 0.6); c.stroke();
+          }
+          c.globalCompositeOperation = 'source-over';
+        }
+      }
+      c.restore();
+    } catch (e) {}
+  }
+
+  /* ── 메인 루프/전투 훅 ─────────────────────────────────────────────────── */
+  let jobOpenTick = 0;
+  const _update = window.update;
+  window.update = function (dt) {
+    const r = _update.apply(this, arguments);
+    try {
+      if (typeof screen !== 'undefined' && screen === 'playing' && typeof G !== 'undefined' && G && G.hero) {
+        syncSlotFromRun();
+        if (G.hero.id === 'mugmyeong') {
+          /* 무명 협객 기공 평타 — 기본 이벤트 타격 순간(0.10s)에 1회 실판정 */
+          const evs = G.v70 && G.v70.events;
+          if (evs) for (let i = 0; i < evs.length; i++) {
+            const f = evs[i];
+            if (f && f.type === 'basic' && !f._v14hit && (G.time - f.time) >= 0.10) {
+              f._v14hit = 1;
+              try { if (typeof window.hitWave === 'function') window.hitWave(G, f, 0); } catch (e) {}
+            }
+          }
+          const slot = activeSlot();
+          if (G.level >= 5 && slot && slot.job === 'none' && !isJobModalOpen() && G._v14jobSkip !== G.level) {
+            const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+            if (now - jobOpenTick > 800) {
+              jobOpenTick = now;
+              screen = 'jobadv';
+              openJobModal({ slot: ACC.activeSlot, from: 'battle' });
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+  const _render = window.render;
+  window.render = function () {
+    const r = _render.apply(this, arguments);
+    try { drawBeginnerFX(ctx); } catch (e) {}
+    return r;
+  };
+
+  /* ── 기존 동선 호환 래퍼 ─────────────────────────────────────────────────── */
+  const _showStep = window.showStep;
+  window.showStep = function (n) {
+    try {
+      const act = document.getElementById('selectscreen') && document.getElementById('selectscreen').classList.contains('v22active');
+      if (n === 1 && !slotBypass && !act) { return openSlotLobby(); }
+    } catch (e) {}
+    return _showStep.apply(this, arguments);
+  };
+  const _cycle = window.v35CycleHero;
+  window.v35CycleHero = function (d) {
+    try {
+      const s = activeSlot();
+      if (s && typeof screen !== 'undefined' && screen === 'select') {
+        toast('캐릭터(직업)는 [☰ 캐릭터 슬롯]에서 변경하세요');
+        return;
+      }
+    } catch (e) {}
+    return _cycle.apply(this, arguments);
+  };
+
+  /* 슬롯 고정(로비에서 다른 영웅으로 새지 않게) · 로비 바/유니온 칩 갱신 */
+  let guardT = 0;
+  function tick() {
+    try {
+      if (isSlotLobbyOpen() && typeof screen !== 'undefined' && screen !== 'select') closeSlotLobby();
+      if (typeof screen !== 'undefined' && screen === 'select') {
+        const ss = document.getElementById('selectscreen');
+        const inLobby = ss && ss.classList.contains('v22active');
+        const s = activeSlot();
+        if (inLobby && s && typeof selectedHero === 'number') {
+          const want = heroIdxOfJob(s.job);
+          if (selectedHero !== want) {
+            selectedHero = want;
+            try { newGame(selectedHero, selectedStage); } catch (e) {}
+            try { buildHeroCards && buildHeroCards(); } catch (e) {}
+            try { v35RenderHero && v35RenderHero(); } catch (e) {}
+          }
+        }
+      }
+      if (isSlotLobbyOpen()) {
+        const last = window.__v14slotsSig;
+        const sig = JSON.stringify(ACC.slots.map(s => [s.exists, s.name, s.job, s.level, s.bestStage, s.bestKills])) + '|' + ACC.gold + '|' + ACC.equippedSkin + '|' + codexCount();
+        if (sig !== last && !document.querySelector('#v14SlotGrid input')) { window.__v14slotsSig = sig; renderSlots(); }
+      }
+      updateLobbyBar();
+      ensureSkillTestBtn();
+    } catch (e) {}
+  }
+
+  /* 스킬 체험 패널(우상단 QA)에 빠른 전직 테스트 버튼 추가 */
+  function ensureSkillTestBtn() {
+    const pn = document.getElementById('v112panel'); if (!pn || document.getElementById('v14SkillJobBtn')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'v14SkillJobBtn'; b.className = 'sb wide'; b.style.setProperty('--c', '#7fd0ec');
+    b.textContent = '✦ 1차 전직 테스트 (무명 → 선택)';
+    b.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      try {
+        if (typeof screen !== 'undefined' && screen !== 'playing' && screen !== 'levelup') { toast('전투 중에만 사용할 수 있습니다'); return; }
+        if (typeof G !== 'undefined' && G && G.hero && G.hero.id !== 'mugmyeong') { toast('이미 전직한 캐릭터입니다 (' + G.hero.name + ')'); return; }
+        try { V121UI && V121UI.close && V121UI.close(); } catch (e) {}
+        screen = 'jobadv';
+        openJobModal({ slot: ACC.activeSlot, from: 'battle' });
+      } catch (e) {}
+    });
+    const grid = pn.querySelector('.grid');
+    if (grid) grid.parentNode.insertBefore(b, grid.nextSibling);
+    else pn.appendChild(b);
+  }
+
+  /* 일시정지 화면에 스킨 상점 버튼 (인게임 접근) */
+  function ensurePauseSkinBtn() {
+    const ps = document.getElementById('pausescreen'); if (!ps || document.getElementById('v14pauseSkin')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'v14pauseSkin'; b.className = 'menubtn'; b.textContent = '✦ 스킨 상점 (묵야 현대 테마 4종)';
+    b.style.cssText = 'display:none;margin-top:8px;cursor:pointer;';
+    b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openSkinShop('pause'); });
+    const anchor = document.getElementById('resumebtn');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling); else ps.appendChild(b);
+  }
+
+  function init() {
+    ensureStyle();
+    try { document.body.classList.add('v14on'); } catch (e) {}
+    ensureLobbyBar(); ensurePauseSkinBtn();
+    try { buildHeroCards && (window.__v14bc = true); } catch (e) {}
+    guardT = setInterval(tick, 350);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  /* ── 공개 API ──────────────────────────────────────────────────────────── */
+  const API = {
+    version: VERSION,
+    /* 저장 */
+    account: () => JSON.parse(JSON.stringify(ACC)),
+    save: save,
+    reloadAccount: () => { try { localStorage.removeItem(LS_KEY); } catch (e) {} ACC = mkAccount(); save(); renderSlots(); updateLobbyBar(); return true; },
+    /* 슬롯 */
+    openSlotLobby: openSlotLobby, closeSlotLobby: closeSlotLobby, isSlotLobbyOpen: isSlotLobbyOpen,
+    renderSlots: renderSlots, createSlot: createSlot, enterSlot: enterSlot, renameSlot: renameSlot,
+    slots: () => ACC.slots.map(s => Object.assign({}, s)),
+    activeSlot: () => activeSlot() ? Object.assign({}, activeSlot()) : null,
+    setActiveSlot: (i) => { const s = slotOf(i); if (!s || !s.exists) return false; ACC.activeSlot = i; save(); return true; },
+    /* 유니온 */
+    unionCount: unionCount, unionBonus: unionBonus, unionLabel: unionLabel,
+    /* 전직 */
+    openJobModal: openJobModal, closeJobModal: closeJobModal, isJobModalOpen: isJobModalOpen, advanceJob: advanceJob,
+    quickJobFromLobby: quickJobFromLobby,
+    /* 스킨 */
+    openSkinShop: openSkinShop, closeSkinShop: closeSkinShop, isSkinShopOpen: isSkinShopOpen, setSkin: setSkin,
+    skin: () => equipSkin(),
+    /* 렌더 훅 */
+    spriteFor: spriteFor, metaFor: metaFor, skinMotion: skinMotion, shadowK: shadowK,
+    skinRimInfo: skinRimInfo, skinGhostInfo: skinGhostInfo,
+    /* 상태 요약 */
+    state: () => {
+      const g = (typeof G !== 'undefined') ? G : null;
+      let s = null; try { s = (typeof screen !== 'undefined') ? screen : null; } catch (e) {}
+      var u = unionBonus();
+      return {
+        version: VERSION, screen: s, hero: (g && g.hero) ? g.hero.id : null, level: g ? g.level : null,
+        activeSlot: ACC.activeSlot, slots: ACC.slots.map(x => Object.assign({}, x)),
+        gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(), union: { n: u.n, atk: u.atk, hp: u.hp },
+        slotLobbyOpen: isSlotLobbyOpen(), jobModalOpen: isJobModalOpen(), skinShopOpen: isSkinShopOpen(),
+        mugReady: !!(mug.frames[0] && mug.frames[0].complete && mug.frames[0].naturalWidth > 0),
+        skinReady: SKIN_ORDER.filter(k => skinImg[k] && skinImg[k].complete && skinImg[k].naturalWidth > 0).length
+      };
+    },
+    diagnostics: () => {
+      const g = (typeof G !== 'undefined') ? G : null;
+      const st = (g && g.stats) ? g.stats : null;
+      return {
+        version: VERSION, hero: g && g.hero ? g.hero.id : null,
+        stats: st ? { dmgMul: +st.dmgMul.toFixed(4), maxHp: Math.round(st.maxHp) } : null,
+        union: unionBonus(), unionLabel: unionLabel(),
+        slot: activeSlot(), gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(),
+        ui: { slots: isSlotLobbyOpen(), job: isJobModalOpen(), shop: isSkinShopOpen() },
+        beginnerFx: (g && g.v70 && g.v70.events) ? g.v70.events.filter(e => e && e.id === 'mugmyeong').length : 0
+      };
+    },
+    debug: { drawBeginnerFX: drawBeginnerFX, tick: tick }
+  };
+  window.V140RPG = API;
+  window.V14RPG = API;
 })();
 

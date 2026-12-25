@@ -550,7 +550,7 @@ setTimeout(v45ContentFix, 600);
    ====================================================================== */
 function v45Labels(){
   try{
-    if(document.title !== '강호특공대 V13.3 — 무기 끝 밀착·콤팩트 범위·순차 타격') document.title = '강호특공대 V13.3 — 무기 끝 밀착·콤팩트 범위·순차 타격';
+    if(document.title !== '강호특공대 V14.0 — 3슬롯 전직·스킨 정식 통합') document.title = '강호특공대 V14.0 — 3슬롯 전직·스킨 정식 통합';
     const sm = qs('.v35brand small'); if(sm && sm.textContent !== 'V6.0') sm.textContent = 'V6.0';
   }catch(e){}
 }
