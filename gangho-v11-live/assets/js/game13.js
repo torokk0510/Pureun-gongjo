@@ -14829,7 +14829,32 @@ function v100HwayeongBladeField(c, g, f, age) {
   };
   const JOB_ORDER = ['mukya', 'cheonma', 'hwaryeong'];
   const SLOT_DEFAULT_NAMES = ['협객 1', '협객 2', '협객 3'];
-  const UNION_ATK = 0.03, UNION_HP = 0.04, UNION_MAX = 3;
+  const UNION_ATK = 0.03, UNION_HP = 0.04;
+  /* ── 4차 전직 트리 (차수별 개방 시스템 분리) ─────────────────────────────
+     0차 입문(Lv.1)  : 무명 협객 — 기본 평타 · 공용 무공 선택 · 간이 절기 「기력 폭발」
+     1차 전직(Lv.5)  : 흑룡수 / 혈마도 / 매화검수 — 계열 선택 · 외형 도트 · 전용 무기 · 전용 선택 무공 풀
+     2차 전직(Lv.10) : 흑린 창객 / 적뢰 마장 / 낙화 검객 — 전용 무공 에코(연타) · 치명/공속 패시브 · 무기·발밑 2차 오라
+     3차 전직(Lv.15) : 흑룡파 수장 / 혈마교 사도 / 매화검종 장로 — 전용 궁극기(Q) 흑룡강림 / 멸천마역 / 매화만개 정식 해금
+     4차 최종(Lv.20) : 흑룡천존 묵야 / 멸천마제 천마 / 만개검선 화영 — 최종 칭호 배지 · 최종 오라(금·자·적) · 궁극기/전용무공 최종 강화 · 유니온 2배(+6%/+8%) */
+  const TIER_NAMES = {
+    none:      ['무명 협객', '무명 협객', '무명 협객', '무명 협객', '무명 협객'],
+    mukya:     ['무명 협객', '흑룡수', '흑린 창객', '흑룡파 수장', '흑룡천존 묵야'],
+    cheonma:   ['무명 협객', '혈마도', '적뢰 마장', '혈마교 사도', '멸천마제 천마'],
+    hwaryeong: ['무명 협객', '매화검수', '낙화 검객', '매화검종 장로', '만개검선 화영']
+  };
+  const TIER_LEVELS = [1, 5, 10, 15, 20];        /* tier n 진입 레벨 */
+  const TIER_HEAD = ['0차 입문', '1차 전직', '2차 전직', '3차 전직', '4차 최종 전직'];
+  const TIER_LEVEL_LABEL = ['Lv.1', 'Lv.5', 'Lv.10', 'Lv.15', 'Lv.20'];
+  const TIER2_AURA = { mukya: '#b98cff', cheonma: '#ff5a66', hwaryeong: '#ff7ca8' };
+  const TIER4_AURA = { mukya: '#ffd76a', cheonma: '#b46bff', hwaryeong: '#ff5468' };   /* 금 · 자 · 적 */
+  const TIER4_AURA_NAME = { mukya: '금빛 천존 오라', cheonma: '자색 마제 오라', hwaryeong: '적염 검선 오라' };
+  const ORIG_ULT_NAME = { mukya: '흑룡강림', cheonma: '멸천마역', hwaryeong: '매화만개' };
+  const TIER_UNLOCK = {
+    1: ['직업 계열 선택 · 외형 도트 교체', '전용 무기 — 흑룡창 · 혈마검 · 매화검', '전용 선택 무공 풀 — 흑린일섬 · 마중붕천 · 낙화연무'],
+    2: ['전용 무공 에코(연타) 개방', '치명타 +8% · 공격 속도 +15% 패시브', '무기 · 발밑 2차 오라'],
+    3: ['전용 궁극기(Q) 정식 해금 — 흑룡강림 · 멸천마역 · 매화만개'],
+    4: ['최종 칭호 배지', '최종 오라 (금 · 자 · 적)', '궁극기 +25% · 전용 무공 +20% · 에코 최대', '계정 유니온 보너스 2배 (+6% 공격 · +8% HP)']
+  };
 
   /* ── 유틸 ─────────────────────────────────────────────────────────────── */
   const $id = (id) => document.getElementById(id);
@@ -14838,7 +14863,7 @@ function v100HwayeongBladeField(c, g, f, age) {
 
   /* ── 계정/슬롯 저장 ────────────────────────────────────────────────────── */
   function mkSlot(i, exists) {
-    return { slot: i, exists: !!exists, name: SLOT_DEFAULT_NAMES[i], job: 'none', level: 1, bestStage: 0, bestKills: 0, skin: 'default', created: exists ? nowSec() : 0, plays: 0 };
+    return { slot: i, exists: !!exists, name: SLOT_DEFAULT_NAMES[i], job: 'none', tier: 0, level: 1, bestStage: 0, bestKills: 0, skin: 'default', created: exists ? nowSec() : 0, plays: 0 };
   }
   function mkAccount() {
     const slots = [mkSlot(0, true), mkSlot(1, false), mkSlot(2, false)];
@@ -14863,6 +14888,10 @@ function v100HwayeongBladeField(c, g, f, age) {
         d.exists = !!s.exists;
         if (typeof s.name === 'string' && s.name.trim()) d.name = s.name.trim().slice(0, 12);
         d.job = JOBS[s.job] ? s.job : 'none';
+        let t = Math.floor(Number(s.tier) || 0);
+        if (d.job === 'none') t = 0;
+        if (d.job !== 'none') t = Math.min(4, Math.max(1, t || 1));   /* 구버전 저장(job만 있음) → 1차 */
+        d.tier = Math.max(0, Math.min(4, t));
         d.level = Math.max(1, Math.floor(Number(s.level) || 1));
         d.bestStage = Math.max(0, Math.floor(Number(s.bestStage) || 0));
         d.bestKills = Math.max(0, Math.floor(Number(s.bestKills) || 0));
@@ -14900,16 +14929,22 @@ function v100HwayeongBladeField(c, g, f, age) {
     return (ACC.activeSlot >= 0 && ACC.slots[ACC.activeSlot] && ACC.slots[ACC.activeSlot].exists) ? ACC.slots[ACC.activeSlot] : null;
   }
   function slotOf(i) { return (i >= 0 && i <= 2) ? ACC.slots[i] : null; }
-  function unionCount() {
-    let n = 0;
-    for (const s of ACC.slots) if (s.exists && s.job !== 'none' && JOBS[s.job]) n++;
-    return Math.min(UNION_MAX, n);
+  function slotTier(s) { if (!s || !s.exists || s.job === 'none' || !JOBS[s.job]) return 0; return Math.max(1, Math.min(4, s.tier || 1)); }
+  function slotClassTitle(s) { const j = (s && JOBS[s.job]) ? s.job : 'none'; const t = slotTier(s); return TIER_NAMES[j][t] || '무명 협객'; }
+  function unionUnits() {
+    let n = 0, fin = 0, units = 0;
+    for (const s of ACC.slots) {
+      const t = slotTier(s);
+      if (t >= 1) { n++; if (t >= 4) { units += 2; fin++; } else units += 1; }   /* 4차 최종 전직자는 유니온 2배 */
+    }
+    return { n: n, final: fin, units: units };
   }
-  function unionBonus() { const n = unionCount(); return { n: n, atk: UNION_ATK * n, hp: UNION_HP * n }; }
+  function unionCount() { return unionUnits().n; }
+  function unionBonus() { const u = unionUnits(); return { n: u.n, final: u.final, units: u.units, atk: UNION_ATK * u.units, hp: UNION_HP * u.units }; }
   function unionLabel() {
     const b = unionBonus();
-    return b.n > 0 ? ('유니온 +' + b.n + '명 · 공격력 +' + Math.round(b.atk * 100) + '% · 최대 HP +' + Math.round(b.hp * 100) + '%')
-                   : '유니온 · 1차 전직 캐릭터 없음';
+    if (b.n <= 0) return '유니온 · 1차 전직 캐릭터 없음';
+    return '유니온 ' + b.n + '명' + (b.final > 0 ? ' (최종 ' + b.final + '명 2배)' : '') + ' · 공격력 +' + Math.round(b.atk * 100) + '% · 최대 HP +' + Math.round(b.hp * 100) + '%';
   }
   function codexCount() {
     const c = ACC.codex || {};
@@ -15029,20 +15064,95 @@ function v100HwayeongBladeField(c, g, f, age) {
     return { canvas: cv, h: h, dy: m.bottomFrac * h - TARGET_BOTTOM * base };
   }
 
-  /* ── 유니온/링크 보너스 → calcStats 래퍼 ───────────────────────────────── */
+  /* ── 현재 전투 차수 (0~4) ───────────────────────────────────────────────
+     · 슬롯 미선택(예: __setup 하네스·쇼케이스) 또는 슬롯과 다른 영웅으로 시작한 경우 → 4차 취급 (기존 검증 100% 호환)
+     · 무명 협객(초보자) → 0차 · 계열 전직 영웅 → 슬롯 tier(1~4) */
+  function slotRun() {
+    try {
+      const s = activeSlot(); if (!s) return false;
+      if (typeof G === 'undefined' || !G || !G.hero) return false;
+      const hj = s.job === 'none' ? 'mugmyeong' : (JOBS[s.job] ? JOBS[s.job].hero : 'mugmyeong');
+      return G.hero.id === hj;
+    } catch (e) { return false; }
+  }
+  function runTier() {
+    try {
+      const s = activeSlot();
+      if (!s) return 4;
+      if (!slotRun()) return 4;   /* 슬롯과 다른 영웅 = QA 하네스(__setup)·쇼케이스 → 4차 해금 상태, 기존 룰 그대로 */
+      return slotTier(s);
+    } catch (e) { return 4; }
+  }
+  /* 궁극기 이름: 1·2차는 아직 전용 궁극기 미해금 → 「기력 폭발」, 3차부터 정식 명칭 */
+  function applyTierNames(heroId, tier) {
+    try {
+      const hid = heroId || (typeof G !== 'undefined' && G && G.hero ? G.hero.id : null);
+      const v2 = (typeof V2ULTS !== 'undefined') ? V2ULTS : (window.V2ULTS || null);
+      if (!hid || !ORIG_ULT_NAME[hid] || !v2 || !v2[hid]) return;
+      v2[hid][0] = (tier != null ? tier : runTier()) >= 3 ? ORIG_ULT_NAME[hid] : '기력 폭발';
+    } catch (e) {}
+  }
+
+  /* ── 유니온/링크 보너스 + 차수 패시브 → calcStats 래퍼 ─────────────────── */
   const _calcStats = window.calcStats;
   window.calcStats = function (full) {
     const r = _calcStats.apply(this, arguments);
     try {
       if (typeof G === 'undefined' || !G || !G.stats || !G.player) return r;
-      const b = unionBonus(); if (b.n <= 0) return r;
+      const b = unionBonus();
+      const t = runTier();
       const oldMax = G.stats.maxHp;
-      G.stats.dmgMul *= (1 + b.atk);
-      G.stats.maxHp = oldMax * (1 + b.hp);
+      if (b.units > 0) { G.stats.dmgMul *= (1 + b.atk); G.stats.maxHp = oldMax * (1 + b.hp); }
+      if (t >= 2) {   /* 2차 전직 패시브: 치명 +8%p · 공격 속도 +15% */
+        G.stats.crit = Math.min(0.8, (G.stats.crit || 0) + 0.08);
+        G.stats.haste *= 1.15;
+      }
       if (full) G.player.hp = G.stats.maxHp;
-      else G.player.hp = Math.min(G.stats.maxHp, G.player.hp + Math.max(0, G.stats.maxHp - oldMax));
+      else if (G.stats.maxHp > oldMax) G.player.hp = Math.min(G.stats.maxHp, G.player.hp + Math.max(0, G.stats.maxHp - oldMax));
     } catch (e) {}
     return r;
+  };
+
+  /* ── 차수별 전투 훅 ─────────────────────────────────────────────────────
+     · 4차 최종: 궁극기 피해 +25% (hitWave 의 f.uniqK 배수), 전용 무공 +20%·에코 최대
+     · 2차: 전용 무공 에코(연타) 1회 ⇢ 4차: 최대 2회 / 2차 미만: 에코 0
+     · 1·2차: Q = 간이 「기력 폭발」, 3차부터 전용 궁극기(흑룡강림/멸천마역/매화만개) */
+  /* 4차 최종 전직 궁극기 배수 — hitWave 내부에서 V14RPG.ultK(f) 를 곱한다 (V80 로컬 호출 경로 포함) */
+  function ultK(f) { try { return (slotRun() && f && f.id !== 'mugmyeong' && runTier() >= 4) ? 1.25 : 1; } catch (e) { return 1; } }
+  try {
+    if (window.V132Uniq && typeof V132Uniq.onCast === 'function' && !V132Uniq.onCast.__v14) {
+      const _oc = V132Uniq.onCast;
+      const w = function (g, s) {
+        const r = _oc.apply(this, arguments);
+        try {
+          const evs = s && s.events; const f = evs && evs.length ? evs[evs.length - 1] : null;
+          if (f && f.type === 'skill' && f.uniqLv && slotRun()) {
+            const t = runTier(); let lv = f.uniqLv;
+            if (t < 2) lv = Math.min(lv, 2);                 /* 1차: 에코 없음 */
+            else if (t === 2 || t === 3) lv = Math.max(lv, 3); /* 2차: 에코 1회 */
+            else lv = Math.max(lv, 5);                         /* 4차: 에코 최대 2회 */
+            f.uniqLv = lv;
+            if (t >= 4) f.uniqK = (f.uniqK || 1) * 1.2;        /* 4차 최종 강화 +20% */
+            f.v14Tier = t;
+          }
+        } catch (e) {}
+        return r;
+      };
+      w.__v14 = true; V132Uniq.onCast = w;
+    }
+  } catch (e) {}
+  const _v2Cast = window.v2Cast;
+  window.v2Cast = function () {
+    try {
+      const t = runTier();
+      if (t >= 1 && t < 3 && typeof screen !== 'undefined' && screen === 'playing' && typeof G !== 'undefined' && G && G.hero && G.hero.id !== 'mugmyeong') {
+        if (!G.v2 || G.v2.charge < 100 || G.winT > 0) return;   /* 원본과 동일한 게이트 */
+        const cur = G.hero, fake = Object.assign({}, cur, { id: 'mugmyeong' });
+        G.hero = fake;
+        try { return _v2Cast.apply(this, arguments); } finally { G.hero = cur; }
+      }
+    } catch (e) {}
+    return _v2Cast.apply(this, arguments);
   };
 
   /* ── 골드 · 도감 · 슬롯 기록 추적 ──────────────────────────────────────── */
@@ -15096,12 +15206,33 @@ function v100HwayeongBladeField(c, g, f, age) {
     } catch (e) {}
     return r;
   };
+  /* 전투 시작(startGame) 시 슬롯 캐릭터가 1차+ 전직 상태면 전용 무공 Lv.1 을 자동 보유 */
+  function ensureSlotUniq() {
+    try {
+      const s = activeSlot(); if (!s || !slotRun()) return;
+      if (slotTier(s) >= 1 && window.V132Uniq && V132Uniq.idForHero) {
+        const uid = V132Uniq.idForHero(s.job);
+        if (uid && typeof G !== 'undefined' && G && G.weapons && !(G.weapons[uid] > 0)) {
+          G.weapons[uid] = 1; G.timers[uid] = G.timers[uid] || 0;
+          try { calcStats(true); refreshSkillChips && refreshSkillChips(); updateHud && updateHud(); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+  const _startGame = window.startGame;
+  window.startGame = function () {
+    const r = _startGame.apply(this, arguments);
+    try { ensureSlotUniq(); } catch (e) {}
+    return r;
+  };
   const _newGame = window.newGame;
   window.newGame = function (heroIdx, stage) {
     const g = _newGame.apply(this, arguments);
     try {
       if (g && g.hero) {
         if (g.hero.id === 'mugmyeong') discover('weapons', g.hero.start);
+        g.jobTier = runTier();
+        applyTierNames(g.hero.id, g.jobTier);
       }
     } catch (e) {}
     return g;
@@ -15243,7 +15374,60 @@ function v100HwayeongBladeField(c, g, f, age) {
     .v14go,.v14jgo,.v14sequip{padding:6px 4px;font-size:11px;}
     .v14smeta,.v14jmeta,.v14smeta2{padding-top:4px;}
     .v14sbtns{padding:5px 8px 6px;} .v14sequip{margin:4px 8px 6px;}
-  }`;
+  }
+  /* ── V14.0 4차 전직: 로드맵 · 비교 카드 · 차수 배지 · HUD 칩 · QA 버튼 · 타이틀 ── */
+  .v14road{flex:none;display:flex;align-items:stretch;padding:8px 2px 2px;}
+  .v14rd{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;padding:3px 2px;min-width:0;}
+  .v14rd:before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:rgba(200,164,93,.25);z-index:0;}
+  .v14rd:first-child:before{display:none;}
+  .v14rd.done:before,.v14rd.cur:before,.v14rd.next:before{background:linear-gradient(90deg,#c8a45d,#ffe9b0);}
+  .v14rd .v14rdnum{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 10px/1 "Noto Sans KR";color:#8b93a3;background:#14151c;border:1.5px solid rgba(150,140,120,.45);}
+  .v14rd.done .v14rdnum{color:#1b1204;background:linear-gradient(180deg,#ffe9b0,#c8a45d);border-color:#ffe9b0;}
+  .v14rd.cur .v14rdnum{color:#0b1420;background:linear-gradient(180deg,#d8f4ff,#6fb6dc);border-color:#eafaff;box-shadow:0 0 12px rgba(140,214,246,.6);}
+  .v14rd.next .v14rdnum{color:#ffe9b0;border-color:#ffd27a;background:#2a2115;box-shadow:0 0 10px rgba(255,210,122,.45);animation:v14rdPulse 1.4s ease-in-out infinite;}
+  @keyframes v14rdPulse{0%,100%{box-shadow:0 0 6px rgba(255,210,122,.3)}50%{box-shadow:0 0 16px rgba(255,210,122,.75)}}
+  .v14rd b{position:relative;z-index:1;margin-top:3px;font:900 9.5px/1.2 "Noto Sans KR";color:#9ba6b6;white-space:nowrap;}
+  .v14rd.cur b{color:#e6f6ff;} .v14rd.done b{color:#ffe9b0;} .v14rd.next b{color:#ffd27a;}
+  .v14rd small{position:relative;z-index:1;font:800 8.5px/1.2 "Noto Sans KR";color:#7f8a99;}
+  .v14rd em{position:relative;z-index:1;font:800 8px/1.2 "Noto Sans KR";color:#c8a45d;font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .v14cmp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;padding-top:8px;}
+  .v14cmpbox{border-radius:14px;border:1.5px solid rgba(200,164,93,.30);background:linear-gradient(180deg,#15131d,#09090d);padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;}
+  .v14cmpbox.next{border-color:var(--tc,#ffe9b0);box-shadow:0 0 0 1px rgba(255,233,176,.25),0 0 26px rgba(255,233,176,.10);background:linear-gradient(180deg,#1b1826,#0b0a10);}
+  .v14cmpbox h4{margin:0;display:flex;align-items:baseline;gap:6px;font-family:"Noto Serif KR",serif;font-size:17px;color:#f4e6cc;}
+  .v14cmpbox h4 em{font-style:normal;font:900 10px/1 "Noto Sans KR";letter-spacing:.06em;padding:3px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:#c9b08a;}
+  .v14cmpbox.next h4 em{background:linear-gradient(180deg,#ffe9b0,#cf9f45);color:#1a1206;}
+  .v14cmpbox ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;overflow:hidden;}
+  .v14cmpbox li{font:800 11px/1.35 "Noto Sans KR";color:#c7d0db;padding-left:14px;position:relative;}
+  .v14cmpbox li:before{content:"✓";position:absolute;left:0;top:0;color:#7fd0a0;font-weight:900;}
+  .v14cmpbox.next li{color:#eef6ff;} .v14cmpbox.next li:before{content:"✦";color:#ffd27a;}
+  .v14cmpbox .v14cmpport{flex:none;display:flex;align-items:center;gap:8px;margin-top:auto;}
+  .v14cmpbox .v14cmpport img{width:54px;height:74px;object-fit:cover;object-position:50% 12%;border-radius:8px;border:1px solid rgba(200,164,93,.35);background:#0b0c12;}
+  .v14cmpbox .v14cmpport span{font:800 10px/1.4 "Noto Sans KR";color:#9aa7ba;}
+  .v14cmpbox .v14jgo{margin:6px 0 0;}
+  .v14sjob.final{background:linear-gradient(180deg,#fff3c2,#e0a93a)!important;color:#1c1204!important;box-shadow:0 0 12px rgba(255,214,120,.55);}
+  .v14slot.t4{border-color:#ffd76a!important;box-shadow:0 0 0 1.5px #ffd76a,0 0 26px rgba(255,200,90,.32)!important;}
+  .v14tierchip{display:inline-flex;align-items:center;margin-left:5px;padding:1px 6px;border-radius:4px;font:900 9px/1.5 "Noto Sans KR",sans-serif;letter-spacing:-.02em;vertical-align:middle;color:#0b1420;background:linear-gradient(180deg,#d8f4ff,#7fb6d6);border:1px solid #eafaff;white-space:nowrap;}
+  .v14tierchip.t4{color:#2a1602;background:linear-gradient(180deg,#fff3c2,#e0a93a);border-color:#fff3c2;box-shadow:0 0 10px rgba(255,214,120,.7);}
+  .v14tierchip.t0{color:#1b1204;background:linear-gradient(180deg,#e8e4da,#a9a394);border-color:#f4f0e6;}
+  .v14qa{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;}
+  .v14qa>span{font:900 10px/1 "Noto Sans KR";color:#ffd27a;letter-spacing:.04em;}
+  .v14qa .sb{flex:0 0 auto;padding:6px 9px;font-size:11px;}
+  /* 새 타이틀: 환생했더니 무림에 떨어졌다 — 길어진 로고를 화면 폭에 맞춤 */
+  html body #selectscreen .screen-inner > h1.title{white-space:nowrap;letter-spacing:-.045em!important;}
+  html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{font-size:clamp(22px,4.6vw,46px)!important;width:100%!important;max-width:100%!important;letter-spacing:-.05em!important;}
+  html body #v35headLeft .v35brand b{font-size:12.5px!important;letter-spacing:-.03em!important;}
+  @media (max-width:560px){
+    html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
+    html body #selectscreen .screen-inner > h1.title, html body .screen-inner.compact h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
+    .v14road{padding:5px 0 2px;} .v14rd b{font-size:8px;} .v14rd em{display:none;} .v14rd small{font-size:7.5px;}
+    .v14cmp{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:7px;padding-top:6px;overflow:auto;}
+    .v14cmpbox{padding:8px 10px;} .v14cmpbox h4{font-size:14px;} .v14cmpbox li{font-size:10px;}
+  }
+  @media (orientation:landscape) and (max-height:430px){
+    .v14road{padding:4px 2px 0;} .v14rd b{font-size:8.5px;} .v14rd em{font-size:7.5px;}
+    .v14cmpbox h4{font-size:14px;} .v14cmpbox li{font-size:10px;} .v14cmpbox .v14cmpport img{width:44px;height:60px;}
+  }
+  `;
   function ensureStyle() {
     if ($id('v14-css')) return;
     const st = document.createElement('style'); st.id = 'v14-css'; st.textContent = CSS;
@@ -15264,27 +15448,36 @@ function v100HwayeongBladeField(c, g, f, age) {
     if (slot.job === 'none') return '<span class="v14sart dot"><img src="assets/v70/mugmyeong-00.png" alt="무명 협객 도트"></span>';
     return '<span class="v14sart"><img src="' + j.art + '" alt="' + esc(j.name) + ' 전신"></span>';
   }
+  function tierBadge(slot) {
+    const t = slotTier(slot), j = (slot && JOBS[slot.job]) ? slot.job : 'none';
+    if (t === 0) return { t: 0, text: '입문 · 무명 협객', cls: '' };
+    const nm = TIER_NAMES[j][t];
+    return { t: t, text: t + '차 · ' + nm, cls: t >= 4 ? ' final' : '' };
+  }
   function slotCardHTML(slot, i) {
     if (!slot.exists) {
       return '<div class="v14slot empty" data-v14slot="' + i + '" data-v14act="create" role="button" tabindex="0" aria-label="슬롯 ' + (i + 1) + ' 캐릭터 생성">'
         + '<div class="v14snum">SLOT ' + (i + 1) + '</div>'
         + '<div class="v14plus">＋</div><div class="v14emptxt">빈 슬롯</div>'
-        + '<small>눌러서 새 캐릭터 생성<br>무명 협객(초보자)으로 시작합니다</small></div>';
+        + '<small>눌러서 새 캐릭터 생성<br>무명 협객(초보자 · 0차)으로 시작합니다</small></div>';
     }
     const j = JOBS[slot.job] || JOBS.none;
     const sk = SKIN_INFO[ACC.equippedSkin] || SKIN_INFO.default;
     const active = ACC.activeSlot === i;
-    return '<div class="v14slot' + (active ? ' active' : '') + '" data-v14slot="' + i + '" style="--tc:' + j.color + '">'
+    const tb = tierBadge(slot);
+    const t = slotTier(slot);
+    const nextHint = t < 4 ? (t + 1) + '차 전직' : '';
+    return '<div class="v14slot' + (active ? ' active' : '') + (t >= 4 ? ' t4' : '') + '" data-v14slot="' + i + '" style="--tc:' + (t >= 4 ? TIER4_AURA[slot.job] || j.color : j.color) + '">'
       + '<div class="v14snum">SLOT ' + (i + 1) + (active ? ' · 선택됨' : '') + '</div>'
-      + '<div class="v14sjob">' + esc(j.name) + '</div>'
+      + '<div class="v14sjob' + tb.cls + '">' + esc(tb.text) + '</div>'
       + slotArt(slot)
       + '<div class="v14smeta">'
       + '<div class="v14snm"><span data-v14nm="' + i + '">' + esc(slot.name) + '</span><button type="button" class="v14ren" data-v14act="rename" data-slot="' + i + '" aria-label="닉네임 변경">✎</button></div>'
-      + '<div class="v14ssub">' + esc(j.name) + ' · ' + esc(j.sub) + ' · ' + esc(j.weapon) + '</div>'
-      + '<div class="v14sstat"><i>Lv.<b>' + slot.level + '</b></i><i>최고 스테이지 <b>' + slot.bestStage + '</b></i><i>처치 <b>' + slot.bestKills + '</b></i><i>스킨 <b>' + esc(sk.name) + '</b></i></div>'
+      + '<div class="v14ssub">' + esc(t >= 1 ? (j.name + ' 계열 · ' + j.weapon) : (j.name + ' · ' + j.sub + ' · ' + j.weapon)) + '</div>'
+      + '<div class="v14sstat"><i><b>' + t + '차</b> ' + esc(slotClassTitle(slot)) + '</i><i>Lv.<b>' + slot.level + '</b></i><i>최고 스테이지 <b>' + slot.bestStage + '</b></i><i>처치 <b>' + slot.bestKills + '</b></i><i>스킨 <b>' + esc(sk.name) + '</b></i></div>'
       + '</div>'
       + '<div class="v14sbtns"><button type="button" class="v14go" data-v14act="enter" data-slot="' + i + '">접속</button>'
-      + (slot.job === 'none' ? '<button type="button" class="v14go alt" data-v14act="quickjob" data-slot="' + i + '" title="빠른 전직 테스트">1차 전직</button>' : '')
+      + (nextHint ? '<button type="button" class="v14go alt" data-v14act="quickjob" data-slot="' + i + '" title="빠른 전직 테스트">' + nextHint + '</button>' : '')
       + '</div></div>';
   }
   function ensureSlotUI() {
@@ -15293,11 +15486,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     slotRoot.id = 'v14slotRoot'; slotRoot.className = 'v14root';
     slotRoot.innerHTML = '<div class="v14scrim"></div>'
       + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="3슬롯 캐릭터 선택">'
-      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.0 · 3 SLOTS</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유</s></div>'
+      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.0 · 3 SLOTS · 4차 전직</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
       + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SlotShop">✦ 스킨 상점</button><button type="button" class="v14tbtn" id="v14SlotClose">닫기 ✕</button></div></header>'
       + '<div class="v14acct" id="v14SlotAcct"></div>'
       + '<div class="v14slots" id="v14SlotGrid"></div>'
-      + '<footer class="v14foot"><span>슬롯마다 독립 저장 — <b>닉네임 · 상태(무명 협객→전직) · 누적 Lv · 최고 스테이지·처치 · 장착 스킨</b></span><span id="v14SlotFoot"></span></footer>'
+      + '<footer class="v14foot"><span>슬롯마다 독립 저장 — <b>닉네임 · 전직 차수(0차→4차) · 누적 Lv · 최고 스테이지·처치 · 장착 스킨</b></span><span id="v14SlotFoot"></span></footer>'
       + '</section>';
     document.body.appendChild(slotRoot);
     slotRoot.addEventListener('click', (ev) => {
@@ -15322,9 +15515,9 @@ function v100HwayeongBladeField(c, g, f, age) {
     acct.innerHTML = '<span>💰 골드 <b>' + ACC.gold.toLocaleString() + '</b></span>'
       + '<span>📖 계정 도감 <b>' + codexCount() + '종</b></span>'
       + '<span>👗 해금 스킨 <b>' + (ACC.skins.length) + '/' + SKIN_ORDER.length + '</b> · 장착 <b>' + esc((SKIN_INFO[ACC.equippedSkin] || SKIN_INFO.default).name) + '</b></span>'
-      + '<span class="v14union">⚔ 유니온 <b>' + b.n + '/' + UNION_MAX + '명</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b></span>';
+      + '<span class="v14union">⚔ 유니온 <b>' + b.n + '명' + (b.final > 0 ? ' (최종 ' + b.final + '명 2배)' : '') + '</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b></span>';
     const f = $id('v14SlotFoot');
-    if (f) f.textContent = '전직 완료 ' + b.n + '명 · 유니온 보너스는 로비와 인게임 스탯에 함께 적용됩니다';
+    if (f) f.textContent = '전직 ' + b.n + '명 · 최종(4차) ' + b.final + '명은 유니온 2배(+6%/+8%) · 보너스는 로비와 인게임 스탯에 함께 적용';
   }
   let slotBypass = false;
   function openSlotLobby() {
@@ -15339,7 +15532,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   function createSlot(i) {
     const s = slotOf(i); if (!s) return false;
     if (s.exists) { enterSlot(i); return true; }
-    s.exists = true; s.name = SLOT_DEFAULT_NAMES[i]; s.job = 'none'; s.level = 1; s.bestStage = 0; s.bestKills = 0; s.skin = 'default'; s.created = nowSec(); s.plays = 0;
+    s.exists = true; s.name = SLOT_DEFAULT_NAMES[i]; s.job = 'none'; s.tier = 0; s.level = 1; s.bestStage = 0; s.bestKills = 0; s.skin = 'default'; s.created = nowSec(); s.plays = 0;
     ACC.activeSlot = i; save();
     try { AudioSys.init(); AudioSys.tone(660, 0.14, 'triangle', 0.06, 990, true); } catch (e) {}
     renderSlots();
@@ -15371,6 +15564,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const hi = heroIdxOfJob(s.job);
     try { selectedHero = hi; } catch (e) {}
     try { newGame(selectedHero, selectedStage); } catch (e) {}
+    try { applyTierNames(HEROES[selectedHero].id, runTier()); } catch (e) {}
     slotBypass = true;
     try { if (typeof showStep === 'function') showStep(1); } catch (e) {}
     slotBypass = false;
@@ -15402,40 +15596,73 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function quickJobFromLobby() {
     const s = activeSlot(); if (!s) { toast('먼저 캐릭터 슬롯에서 캐릭터를 선택하세요'); return; }
-    if (s.job !== 'none') { toast('이미 1차 전직을 마친 캐릭터입니다 (' + JOBS[s.job].name + ')'); return; }
+    if (slotTier(s) >= 4) { toast('이미 4차 최종 전직을 마친 캐릭터입니다 (' + slotClassTitle(s) + ')'); return; }
     openJobModal({ slot: ACC.activeSlot, from: 'lobby' });
+  }
+  function ensureHudChip() {
+    try {
+      const hn = document.getElementById('heroname'); if (!hn || document.getElementById('v14tierchip')) return;
+      const sp = document.createElement('span'); sp.id = 'v14tierchip'; sp.className = 'v14tierchip';
+      hn.insertAdjacentElement('afterend', sp);
+    } catch (e) {}
+  }
+  function updateHudChip() {
+    try {
+      ensureHudChip();
+      const sp = document.getElementById('v14tierchip'); if (!sp) return;
+      const inGame = (typeof screen !== 'undefined') && (screen === 'playing' || screen === 'paused' || screen === 'levelup' || screen === 'jobadv') && typeof G !== 'undefined' && G && G.hero;
+      if (!inGame) { sp.style.display = 'none'; return; }
+      const t = (G.hero.id === 'mugmyeong') ? 0 : runTier();
+      const hid = G.hero.id;
+      const j = hid === 'mugmyeong' ? 'none' : (JOBS[hid] ? hid : 'none');
+      const txt = t === 0 ? '입문 · 무명 협객' : (t + '차 · ' + TIER_NAMES[j][t]);
+      sp.textContent = txt; sp.className = 'v14tierchip' + (t >= 4 ? ' t4' : (t === 0 ? ' t0' : ''));
+      sp.style.display = 'inline-flex';
+    } catch (e) {}
   }
   function updateLobbyBar() {
     ensureLobbyBar();
-    let show = false, beginner = false;
+    let show = false;
     try {
       show = (typeof screen !== 'undefined') && screen === 'select' && !!document.getElementById('selectscreen') && document.getElementById('selectscreen').classList.contains('v22active');
-      const s = activeSlot(); beginner = !!(show && s && s.job === 'none');
-      if (beginner && typeof selectedHero === 'number' && HEROES[selectedHero] && HEROES[selectedHero].id !== 'mugmyeong') beginner = false;
     } catch (e) {}
     lobbyBar.classList.toggle('show', show);
-    const jb = $id('v14LobbyJob'); if (jb) jb.style.display = beginner ? '' : 'none';
+    const jb = $id('v14LobbyJob');
+    if (jb) {
+      let label = '';
+      const s = activeSlot();
+      if (show && s) {
+        const t = slotTier(s);
+        const heroOk = (typeof selectedHero === 'number' && HEROES[selectedHero]) ? (t === 0 ? HEROES[selectedHero].id === 'mugmyeong' : HEROES[selectedHero].id === s.job) : false;
+        if (heroOk && t < 4) label = t === 0 ? '✦ 1차 전직' : ('✦ ' + (t + 1) + '차 전직 (' + TIER_LEVEL_LABEL[t + 1] + ')');
+      }
+      jb.style.display = label ? '' : 'none';
+      if (label) jb.textContent = label;
+    }
     const b = unionBonus();
     if (unionChip) {
-      const inGame = (typeof screen !== 'undefined') && (screen === 'playing' || screen === 'paused' || screen === 'levelup') && typeof G !== 'undefined' && G && G.hero;
-      unionChip.classList.toggle('show', inGame && b.n > 0);
-      if (inGame && b.n > 0) unionChip.innerHTML = '⚔ 유니온 <b>' + b.n + '/' + UNION_MAX + '</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b>';
+      const inGame = (typeof screen !== 'undefined') && (screen === 'playing' || screen === 'paused' || screen === 'levelup' || screen === 'jobadv') && typeof G !== 'undefined' && G && G.hero;
+      unionChip.classList.toggle('show', inGame && b.units > 0);
+      if (inGame && b.units > 0) unionChip.innerHTML = '⚔ 유니온 <b>' + b.n + '명' + (b.final > 0 ? ' · 최종 ' + b.final + '명 2배' : '') + '</b> · 공격력 <b>+' + Math.round(b.atk * 100) + '%</b> · 최대 HP <b>+' + Math.round(b.hp * 100) + '%</b>';
     }
+    updateHudChip();
   }
   function renderUnionChip() { try { updateLobbyBar(); } catch (e) {} }
   function renderLobbyChips() { try { if (isSlotLobbyOpen()) renderSlots(); } catch (e) {} }
 
-  /* ── 1차 전직 모달 ──────────────────────────────────────────────────────── */
+  /* ── 전직 모달 (0→1→2→3→4 단계별 성장 로드맵) ──────────────────────────── */
   let jobRoot = null, jobCtx = null;
   function ensureJobUI() {
     if (jobRoot) return;
     jobRoot = document.createElement('div'); jobRoot.id = 'v14jobRoot'; jobRoot.className = 'v14root';
     jobRoot.innerHTML = '<div class="v14scrim"></div>'
-      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="1차 전직 선택">'
-      + '<header class="v14head"><div class="v14ttl"><b>1차 전직</b><i>무명 협객 → 강호의 세 갈래</i><s id="v14JobSub">세 갈래 무공 중 하나를 선택하세요</s></div>'
-      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14JobLater">나중에 (Lv.5 유지)</button></div></header>'
+      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="전직 선택">'
+      + '<header class="v14head"><div class="v14ttl"><b id="v14JobTitle">1차 전직</b><i id="v14JobHead">무명 협객 → 강호의 세 갈래</i><s id="v14JobSub"></s></div>'
+      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14JobLater">나중에 (유지)</button></div></header>'
+      + '<div id="v14Road"></div>'
       + '<div class="v14jobgrid" id="v14JobGrid"></div>'
-      + '<footer class="v14foot"><span>전직 즉시 <b>캐릭터 외형 도트 · 무기 · 궁극기(Q) · 전용 선택 무공</b>이 해금되고 슬롯에 자동 저장됩니다</span><span id="v14JobFoot"></span></footer>'
+      + '<div class="v14cmp" id="v14JobCmp" style="display:none"></div>'
+      + '<footer class="v14foot"><span id="v14JobFoot"></span><span id="v14JobFoot2"></span></footer>'
       + '</section>';
     document.body.appendChild(jobRoot);
     jobRoot.addEventListener('click', (ev) => {
@@ -15445,22 +15672,61 @@ function v100HwayeongBladeField(c, g, f, age) {
     });
     $id('v14JobLater').addEventListener('click', () => closeJobModal(true));
   }
+  function roadmapHTML(jobLine, curTier, nextTier) {
+    let h = '<div class="v14road" aria-label="전직 성장 로드맵 0차→4차">';
+    for (let t = 0; t <= 4; t++) {
+      const cls = t < curTier ? 'done' : t === curTier ? 'cur' : (t === nextTier ? 'next' : '');
+      const nm = (jobLine && jobLine !== 'none') ? TIER_NAMES[jobLine][t] : (t === 0 ? '무명 협객' : (t === 1 ? '계열 선택' : '—'));
+      h += '<div class="v14rd ' + cls + '" data-tier="' + t + '"><span class="v14rdnum">' + (t === 4 ? '★' : t) + '</span><b>' + esc(TIER_HEAD[t]) + '</b><small>' + TIER_LEVEL_LABEL[t] + '</small><em>' + esc(nm) + '</em></div>';
+    }
+    return h + '</div>';
+  }
   function jobCardHTML(jid) {
     const j = JOBS[jid];
-    return '<div class="v14jobcard" data-v14job="' + jid + '" style="--tc:' + j.color + '" role="button" tabindex="0" aria-label="' + esc(j.name) + ' 전직">'
-      + '<div class="v14jart"><span class="v14jtag">' + esc(j.sub) + '</span><img src="' + j.portrait + '" alt="' + esc(j.name) + '"></div>'
+    return '<div class="v14jobcard" data-v14job="' + jid + '" style="--tc:' + j.color + '" role="button" tabindex="0" aria-label="' + esc(j.name) + ' 계열 1차 전직">'
+      + '<div class="v14jart"><span class="v14jtag">1차 · ' + esc(TIER_NAMES[jid][1]) + '</span><img src="' + j.portrait + '" alt="' + esc(j.name) + '"></div>'
       + '<div class="v14jmeta"><div class="v14jnm">' + esc(j.name) + '<em>' + esc(j.sub) + '</em></div>'
-      + '<div class="v14jline">전용 무공 · ' + esc(j.skill) + ' ｜ 궁극기 · ' + esc(j.ult) + '</div>'
-      + '<div class="v14jdesc">' + esc(j.desc) + '</div></div>'
-      + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(j.name) + '(으)로 전직</button></div>';
+      + '<div class="v14jline">1차 ' + esc(TIER_NAMES[jid][1]) + ' ｜ 전용 무공 · ' + esc(j.skill) + '</div>'
+      + '<div class="v14jdesc">' + esc(j.desc) + ' → ' + esc(TIER_NAMES[jid][2]) + ' → ' + esc(TIER_NAMES[jid][3]) + ' → ' + esc(TIER_NAMES[jid][4]) + '</div></div>'
+      + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(TIER_NAMES[jid][1]) + '(으)로 1차 전직</button></div>';
+  }
+  function cmpBoxHTML(jobId, tier, isNext) {
+    const j = JOBS[jobId]; const col = tier >= 4 ? TIER4_AURA[jobId] : j.color;
+    const title = TIER_NAMES[jobId][tier];
+    let items = [];
+    for (let t = 1; t <= tier; t++) items = items.concat(TIER_UNLOCK[t]);
+    let li = items.map(x => '<li>' + esc(x) + '</li>').join('');
+    return '<div class="v14cmpbox' + (isNext ? ' next' : '') + '" style="--tc:' + col + '">'
+      + '<h4>' + (isNext ? '다음 차수' : '현재') + ' · ' + tier + '차 <em>' + esc(title) + '</em></h4>'
+      + '<ul>' + li + '</ul>'
+      + (isNext ? '<div class="v14cmpport"><img src="' + j.portrait + '" alt="' + esc(j.name) + '"><span>' + esc(TIER_LEVEL_LABEL[tier]) + ' 달성 시 개방<br>' + esc(TIER_HEAD[tier]) + '</span></div>'
+                + '<button type="button" class="v14jgo" data-v14job="next">' + esc(TIER_HEAD[tier]) + ' 승급 — ' + esc(title) + '</button>' : '')
+      + '</div>';
   }
   function openJobModal(ctx) {
     ensureStyle(); ensureJobUI();
     jobCtx = ctx || { from: 'lobby' };
-    $id('v14JobGrid').innerHTML = JOB_ORDER.map(jobCardHTML).join('');
     const s = (jobCtx.slot != null ? ACC.slots[jobCtx.slot] : activeSlot());
-    $id('v14JobSub').textContent = (jobCtx.from === 'battle' ? 'Lv.5 달성! ' : '') + (s ? '[' + s.name + '] ' : '') + '세 갈래 무공 중 하나를 선택하세요';
-    $id('v14JobFoot').textContent = jobCtx.from === 'battle' ? '선택 즉시 전투가 재개됩니다 · 현재 레벨·무공 유지' : '로비/슬롯에서 전직 테스트 · 전직 후 전투에 즉시 반영됩니다';
+    if (!s) return false;
+    const cur = slotTier(s), next = cur + 1;
+    if (next > 4) { toast('이미 4차 최종 전직을 마친 캐릭터입니다 (' + slotClassTitle(s) + ')'); return false; }
+    jobCtx.cur = cur; jobCtx.next = next;
+    const jobId = cur === 0 ? null : s.job;
+    $id('v14JobTitle').textContent = TIER_HEAD[next];
+    $id('v14JobHead').textContent = cur === 0 ? ('무명 협객 → ' + TIER_HEAD[1] + ' · 계열 선택') : (TIER_NAMES[jobId][cur] + ' → ' + TIER_NAMES[jobId][next]);
+    $id('v14JobSub').textContent = (jobCtx.from === 'battle' ? 'Lv.' + TIER_LEVELS[next] + ' 달성! ' : '') + '[' + s.name + '] ' + (cur === 0 ? '세 갈래 계열 중 하나를 선택하세요' : (TIER_HEAD[next] + '에서 열리는 시스템을 확인하세요'));
+    $id('v14Road').innerHTML = roadmapHTML(jobId, cur, next);
+    const grid = $id('v14JobGrid'), cmp = $id('v14JobCmp');
+    if (cur === 0) {
+      grid.style.display = ''; cmp.style.display = 'none';
+      grid.innerHTML = JOB_ORDER.map(jobCardHTML).join('');
+    } else {
+      grid.style.display = 'none'; grid.innerHTML = '';
+      cmp.style.display = '';
+      cmp.innerHTML = cmpBoxHTML(jobId, cur, false) + cmpBoxHTML(jobId, next, true);
+    }
+    $id('v14JobFoot').textContent = '전직 즉시 외형 도트 · 무기 · 전용 무공 풀이 해금되고 슬롯에 자동 저장됩니다 (2차 에코 · 3차 궁극기 · 4차 최종)';
+    $id('v14JobFoot2').textContent = jobCtx.from === 'battle' ? '승급 즉시 전투가 재개됩니다 · 현재 레벨·무공 유지' : '로비/슬롯에서 빠른 전직 · 전직 후 전투에 즉시 반영됩니다';
     jobRoot.classList.add('on');
     return true;
   }
@@ -15468,7 +15734,10 @@ function v100HwayeongBladeField(c, g, f, age) {
     if (jobRoot) jobRoot.classList.remove('on');
     try {
       if (typeof screen !== 'undefined' && screen === 'jobadv') {
-        if (keepScreen && typeof G !== 'undefined' && G) G._v14jobSkip = G.level;   /* '나중에' — 다음 레벨업/다음 판에 다시 안내 */
+        if (keepScreen && typeof G !== 'undefined' && G) {   /* '나중에' — 다음 레벨업/다음 판에 다시 안내 */
+          const ct = (G.hero && G.hero.id === 'mugmyeong') ? 0 : runTier();
+          G._v14jobSkip = ct + ':' + G.level;
+        }
         screen = 'playing';
         updateHud && updateHud();
       }
@@ -15478,26 +15747,28 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function isJobModalOpen() { return !!(jobRoot && jobRoot.classList.contains('on')); }
 
-  function celebrate(jobId) {
-    const j = JOBS[jobId];
-    try { screenFlash && screenFlash(j.color, 0.22); } catch (e) {}
-    try { if (G && G.player) { addPillar && addPillar(G.player.x, G.player.y, j.color); } } catch (e) {}
+  function celebrate(jobId, tier) {
+    const j = JOBS[jobId]; const t = tier || 1;
+    const col = t >= 4 ? TIER4_AURA[jobId] : j.color;
+    try { screenFlash && screenFlash(col, 0.22); } catch (e) {}
+    try { if (G && G.player) { addPillar && addPillar(G.player.x, G.player.y, col); } } catch (e) {}
     try {
-      if (G && G.rings) for (let k = 0; k < 3; k++) G.rings.push({ x: G.player.x, y: G.player.y, r: 10, maxR: 120 + k * 60, t: -k * 0.08, life: 0.55, color: j.color, width: 6 });
+      if (G && G.rings) for (let k = 0; k < 3; k++) G.rings.push({ x: G.player.x, y: G.player.y, r: 10, maxR: 120 + k * 60, t: -k * 0.08, life: 0.55, color: col, width: 6 });
     } catch (e) {}
-    try { banner && banner('1차 전직 — ' + j.name, j.sub + ' · ' + j.skill + ' 개방', 2600); } catch (e) {}
+    const subs = {
+      1: j.sub + ' · ' + j.skill + ' 해금',
+      2: '전용 무공 에코(연타) · 치명/공속 패시브 · 2차 오라 해금',
+      3: '전용 궁극기 Q · ' + ORIG_ULT_NAME[jobId] + ' 정식 해금',
+      4: '최종 칭호 · 최종 오라 · 궁극기/전용무공 최강화 · 유니온 2배'
+    };
+    try { banner && banner(TIER_HEAD[t] + ' — ' + TIER_NAMES[jobId][t], subs[t] || '', 2600); } catch (e) {}
     try { AudioSys.init(); AudioSys.gong && AudioSys.gong(); AudioSys.tone(660, 0.18, 'triangle', 0.08, 1320, true); } catch (e) {}
   }
 
-  function advanceJob(jobId) {
+  /* 1차 전직: 계열 선택 + 무명 협객 → 계열 영웅 교체 */
+  function advanceJobTo1(jobId, s, inRun) {
     if (!JOBS[jobId] || jobId === 'none') return false;
-    const s = (jobCtx && jobCtx.slot != null) ? ACC.slots[jobCtx.slot] : activeSlot();
-    if (!s || !s.exists) return false;
-    if (s.job !== 'none' && s.job !== jobId) { /* 재전직은 허용하지 않음 */ toast('이미 1차 전직을 마친 캐릭터입니다 (' + JOBS[s.job].name + ')'); return false; }
-    const from = jobCtx ? jobCtx.from : 'lobby';
-    const inRun = (typeof screen !== 'undefined' && screen === 'jobadv' && typeof G !== 'undefined' && G && G.hero);
-    s.job = jobId; ACC.codex.jobs[jobId] = 1;
-    if (typeof jobCtx !== 'undefined' && jobCtx && jobCtx.slot != null) ACC.activeSlot = jobCtx.slot;
+    s.job = jobId; s.tier = 1; ACC.codex.jobs[jobId] = 1;
     const hi = heroIdxOfJob(jobId);
     const uniqId = (window.V132Uniq && V132Uniq.idForHero) ? V132Uniq.idForHero(jobId) : null;
     if (inRun) {
@@ -15510,8 +15781,10 @@ function v100HwayeongBladeField(c, g, f, age) {
         G.level = Math.max(1, lv); G.xp = xp; G.xpNeed = xpNeed; G.kills = kills; G.score = score; G.time = time; G.maxCombo = maxCombo;
         G.weapons = Object.assign({}, kw, freshW); G.passives = kp; G.evolved = ke; G.timers = Object.assign({}, kt, freshT);
         if (uniqId) { G.weapons[uniqId] = Math.max(1, G.weapons[uniqId] || 0); G.timers[uniqId] = G.timers[uniqId] || 0; }
-        if (uniqId) delete G.weapons.mugmyeong;
+        delete G.weapons.mugmyeong;
+        G.jobTier = 1;
         calcStats(true);
+        applyTierNames(jobId, 1);
         try { refreshSkillChips && refreshSkillChips(); } catch (e) {}
         try { if (typeof setText === 'function') setText('heroname', G.hero.name); const _pt = document.getElementById('portrait'); if (_pt) _pt.src = G.hero.img; } catch (e) {}
         try { updateHud && updateHud(); } catch (e) {}
@@ -15520,33 +15793,87 @@ function v100HwayeongBladeField(c, g, f, age) {
         if (jobRoot) jobRoot.classList.remove('on');
         jobCtx = null;
         save();
-        celebrate(jobId);
+        celebrate(jobId, 1);
         try { renderSlots(); updateLobbyBar(); } catch (e) {}
         return true;
-      } catch (e) { console.error('V14 advance run', e); }
+      } catch (e) { console.error('V14 advance run', e); return false; }
     }
     /* 로비/슬롯에서의 빠른 전직 */
     try {
-      ACC.activeSlot = (s ? s.slot : ACC.activeSlot);
-      if (s && s.level < 5) s.level = Math.max(s.level, 5);
+      ACC.activeSlot = s.slot;
+      if (s.level < TIER_LEVELS[1]) s.level = TIER_LEVELS[1];
       selectedHero = hi;
       try { newGame(hi, selectedStage); } catch (e) {}
+      try { G.jobTier = 1; } catch (e) {}
       if (uniqId) { try { G.weapons[uniqId] = 1; calcStats(true); } catch (e) {} }
+      applyTierNames(jobId, 1);
       save();
       if (jobRoot) jobRoot.classList.remove('on'); jobCtx = null;
       if (isSlotLobbyOpen()) renderSlots();
       try {
         if (typeof screen !== 'undefined' && screen === 'select' && document.getElementById('selectscreen').classList.contains('v22active')) {
-          v22Page && v22Page('home');
-          v35RenderHero && v35RenderHero();
-          buildStageUI && buildStageUI();
+          v22Page && v22Page('home'); v35RenderHero && v35RenderHero(); buildStageUI && buildStageUI();
         }
       } catch (e) {}
       try { AudioSys.init(); AudioSys.tone(660, 0.16, 'triangle', 0.07, 1320, true); } catch (e) {}
-      toast(JOBS[jobId].name + ' · ' + JOBS[jobId].sub + ' 전직 완료 — ' + JOBS[jobId].skill + ' 해금!', 2200);
+      toast('1차 전직 완료 — ' + TIER_NAMES[jobId][1] + ' · ' + JOBS[jobId].skill + ' 해금!', 2200);
       updateLobbyBar();
       return true;
     } catch (e) { console.error('V14 advance lobby', e); return false; }
+  }
+  /* 2~4차 승급: 계열 고정, 차수만 올리고 개방 시스템 반영 */
+  function advanceTierTo(nextT, s, inRun) {
+    nextT = Math.max(2, Math.min(4, nextT));
+    const jobId = s.job; if (!jobId || jobId === 'none') return false;
+    s.tier = Math.max(slotTier(s), nextT);
+    ACC.codex.jobs[jobId] = 1;
+    save();
+    if (inRun) {
+      try {
+        G.jobTier = nextT;
+        calcStats(false);
+        applyTierNames(jobId, nextT);
+        try { refreshSkillChips && refreshSkillChips(); } catch (e) {}
+        try { updateHud && updateHud(); } catch (e) {}
+        if (typeof screen !== 'undefined') screen = 'playing';
+        if (jobRoot) jobRoot.classList.remove('on');
+        jobCtx = null;
+        celebrate(jobId, nextT);
+        try { renderSlots(); updateLobbyBar(); } catch (e) {}
+        return true;
+      } catch (e) { console.error('V14 advance tier run', e); return false; }
+    }
+    try {
+      ACC.activeSlot = s.slot;
+      const hi = heroIdxOfJob(jobId);
+      selectedHero = hi;
+      try { newGame(hi, selectedStage); try { G.jobTier = nextT; } catch (e2) {} } catch (e) {}
+      applyTierNames(jobId, nextT);
+      if (s.level < TIER_LEVELS[nextT]) s.level = TIER_LEVELS[nextT];
+      save();
+      if (jobRoot) jobRoot.classList.remove('on'); jobCtx = null;
+      if (isSlotLobbyOpen()) renderSlots();
+      try {
+        if (typeof screen !== 'undefined' && screen === 'select' && document.getElementById('selectscreen').classList.contains('v22active')) {
+          v22Page && v22Page('home'); v35RenderHero && v35RenderHero(); buildStageUI && buildStageUI();
+        }
+      } catch (e) {}
+      try { AudioSys.init(); AudioSys.tone(660, 0.16, 'triangle', 0.07, 1320, true); } catch (e) {}
+      toast(TIER_HEAD[nextT] + ' 완료 — ' + TIER_NAMES[jobId][nextT], 2200);
+      updateLobbyBar();
+      return true;
+    } catch (e) { console.error('V14 advance tier lobby', e); return false; }
+  }
+  function advanceJob(arg) {
+    const s = (jobCtx && jobCtx.slot != null) ? ACC.slots[jobCtx.slot] : activeSlot();
+    if (!s || !s.exists) return false;
+    const from = jobCtx ? jobCtx.from : 'lobby';
+    const inRun = (typeof screen !== 'undefined' && screen === 'jobadv' && typeof G !== 'undefined' && G && G.hero);
+    if (jobCtx && jobCtx.slot != null) ACC.activeSlot = jobCtx.slot;
+    const cur = slotTier(s);
+    if (cur === 0) return advanceJobTo1(arg, s, inRun);
+    if (arg !== 'next' && arg !== s.job) { toast('계열은 1차 전직에서 정해집니다 (' + JOBS[s.job].name + ' 계열)'); return false; }
+    return advanceTierTo(Math.min(4, cur + 1), s, inRun);
   }
 
   /* ── 스킨 상점 ─────────────────────────────────────────────────────────── */
@@ -15698,13 +16025,21 @@ function v100HwayeongBladeField(c, g, f, age) {
               try { if (typeof window.hitWave === 'function') window.hitWave(G, f, 0); } catch (e) {}
             }
           }
-          const slot = activeSlot();
-          if (G.level >= 5 && slot && slot.job === 'none' && !isJobModalOpen() && G._v14jobSkip !== G.level) {
-            const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-            if (now - jobOpenTick > 800) {
-              jobOpenTick = now;
-              screen = 'jobadv';
-              openJobModal({ slot: ACC.activeSlot, from: 'battle' });
+        }
+        /* 차수별 전직 자동 트리거: 0→1차 Lv.5 · 1→2차 Lv.10 · 2→3차 Lv.15 · 3→4차 Lv.20 */
+        const slot = activeSlot();
+        if (slot && !isJobModalOpen()) {
+          const curT = (G.hero.id === 'mugmyeong') ? 0 : runTier();
+          if (curT < 4) {
+            const need = TIER_LEVELS[curT + 1];
+            const tag = curT + ':' + G.level;
+            if (G.level >= need && G._v14jobSkip !== tag) {
+              const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+              if (now - jobOpenTick > 800) {
+                jobOpenTick = now;
+                screen = 'jobadv';
+                openJobModal({ slot: ACC.activeSlot, from: 'battle' });
+              }
             }
           }
         }
@@ -15712,10 +16047,55 @@ function v100HwayeongBladeField(c, g, f, age) {
     } catch (e) {}
     return r;
   };
+  function hexA(hex, a) {
+    const h = String(hex || '#ffffff').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+  }
+  /* 차수별 오라: 2·3차 = 계열색 2차 오라(발밑 링 + 무기 글로우) · 4차 = 최종 오라(금·자·적 3겹 + 불티) */
+  function drawTierAura(c) {
+    try {
+      if (typeof screen === 'undefined' || (screen !== 'playing' && screen !== 'levelup')) return;
+      if (typeof G === 'undefined' || !G || !G.player || !G.hero) return;
+      const hid = G.hero.id; if (hid === 'mugmyeong' || !JOBS[hid]) return;
+      const t = runTier(); if (t < 2) return;
+      const isFinal = t >= 4;
+      const col = isFinal ? TIER4_AURA[hid] : TIER2_AURA[hid];
+      const px = SX(G.player.x), py = SY(G.player.y) + 26 * ZOOM;
+      const now = G.time || 0;
+      c.save();
+      c.setTransform((typeof DPR === 'number' ? DPR : 1), 0, 0, (typeof DPR === 'number' ? DPR : 1), 0, 0);
+      c.globalCompositeOperation = 'screen';
+      const baseR = (isFinal ? 48 : 34) * ZOOM;
+      const pulse = 0.5 + 0.5 * Math.sin(now * (isFinal ? 3.2 : 2.4));
+      for (let k = 0; k < (isFinal ? 3 : 2); k++) {
+        const rr = baseR * (1 + k * (isFinal ? 0.26 : 0.2)) + pulse * 3 * ZOOM;
+        c.beginPath(); c.ellipse(px, py, rr, rr * 0.42, 0, 0, Math.PI * 2);
+        c.strokeStyle = hexA(col, (isFinal ? 0.58 : 0.36) * (1 - k * 0.24) * (0.72 + 0.28 * pulse));
+        c.lineWidth = Math.max(1, (isFinal ? 2.4 : 1.5) * ZOOM * 2); c.stroke();
+      }
+      const aim = isFinite(G.player.aim) ? G.player.aim : 0;
+      const wx = px + Math.cos(aim) * 42 * ZOOM, wy = py - 36 * ZOOM + Math.sin(aim) * 22 * ZOOM;
+      const gr = (isFinal ? 24 : 14) * ZOOM * 2;
+      const g = c.createRadialGradient(wx, wy, 0, wx, wy, gr);
+      g.addColorStop(0, hexA(col, isFinal ? 0.55 : 0.34)); g.addColorStop(1, hexA(col, 0));
+      c.fillStyle = g; c.beginPath(); c.arc(wx, wy, gr, 0, Math.PI * 2); c.fill();
+      if (isFinal) {
+        c.fillStyle = hexA(col, 0.6 * (0.45 + 0.55 * pulse));
+        for (let k = 0; k < 5; k++) {
+          const a = now * 1.3 + k * 1.2566, rr = baseR * (0.45 + 0.4 * Math.sin(now * 2 + k));
+          const mx = px + Math.cos(a) * rr, my = py - 8 * ZOOM - ((now * 24 + k * 13) % 36) * ZOOM;
+          c.beginPath(); c.arc(mx, my, 1.7 * ZOOM * 2, 0, Math.PI * 2); c.fill();
+        }
+      }
+      c.restore();
+    } catch (e) {}
+  }
   const _render = window.render;
   window.render = function () {
     const r = _render.apply(this, arguments);
     try { drawBeginnerFX(ctx); } catch (e) {}
+    try { drawTierAura(ctx); } catch (e) {}
     return r;
   };
 
@@ -15761,33 +16141,77 @@ function v100HwayeongBladeField(c, g, f, age) {
       }
       if (isSlotLobbyOpen()) {
         const last = window.__v14slotsSig;
-        const sig = JSON.stringify(ACC.slots.map(s => [s.exists, s.name, s.job, s.level, s.bestStage, s.bestKills])) + '|' + ACC.gold + '|' + ACC.equippedSkin + '|' + codexCount();
+        const sig = JSON.stringify(ACC.slots.map(s => [s.exists, s.name, s.job, s.tier, s.level, s.bestStage, s.bestKills])) + '|' + ACC.gold + '|' + ACC.equippedSkin + '|' + codexCount();
         if (sig !== last && !document.querySelector('#v14SlotGrid input')) { window.__v14slotsSig = sig; renderSlots(); }
       }
       updateLobbyBar();
       ensureSkillTestBtn();
+      try { applyTierNames(); } catch (e) {}
+      try { updateHudChip(); } catch (e) {}
     } catch (e) {}
   }
 
   /* 스킬 체험 패널(우상단 QA)에 빠른 전직 테스트 버튼 추가 */
+  /* QA 즉시 승급 테스트 (실전 Lv.5/10/15/20 자동 트리거와 분리) */
+  function qaSetTier(target) {
+    target = Math.max(1, Math.min(4, Math.floor(Number(target) || 1)));
+    try {
+      if (typeof screen !== 'undefined' && (screen === 'jobadv' || screen === 'select')) { toast('전투 중에만 사용할 수 있습니다'); return false; }
+      if (typeof G === 'undefined' || !G || !G.hero) { toast('전투 중에만 사용할 수 있습니다'); return false; }
+      try { V121UI && V121UI.close && V121UI.close(); } catch (e) {}
+      const s = activeSlot();
+      const heroId = G.hero.id;
+      if (!s) {
+        /* 슬롯 미선택(쇼케이스·하네스): 현재 영웅 기준으로 즉시 해금 상태 테스트 */
+        if (heroId === 'mugmyeong') { toast('캐릭터 슬롯에서 캐릭터를 선택하세요'); return false; }
+        toast('QA — 슬롯 없음 · 현재 영웅은 이미 4차 해금 상태로 동작합니다 (' + heroId + ')'); return true;
+      }
+      if (s.job === 'none') {
+        if (heroId !== 'mugmyeong' && JOBS[heroId]) {
+          /* 하네스(__setup) 로 다른 영웅을 띄운 경우 → 그 영웅 계열로 1차 승급 등록 후 계속 */
+          s.job = heroId; s.tier = 1;
+        } else {
+          /* 계열 선택 필요 → 1차 전직 모달 (계열 선택 후 다시 누르면 이어서 승급) */
+          screen = 'jobadv';
+          openJobModal({ slot: ACC.activeSlot, from: 'battle' });
+          toast('1차 전직 — 계열을 선택하세요');
+          return false;
+        }
+      }
+      const cur = slotTier(s);
+      if (target <= cur) { toast('이미 ' + cur + '차 전직 상태입니다 (' + slotClassTitle(s) + ')'); return true; }
+      const jobId = s.job;
+      const hi = heroIdxOfJob(jobId);
+      if (heroId === 'mugmyeong' || heroId !== jobId) {
+        /* 영웅 교체 포함(무명 → 계열 영웅) */
+        const r1 = advanceJobTo1(jobId, s, true);
+        if (!r1) return false;
+        s.tier = Math.max(1, cur);
+        if (target > 1) { advanceTierTo(target, s, true); }
+      } else {
+        advanceTierTo(target, s, true);
+      }
+      try { G.jobTier = Math.max(target, 1); } catch (e) {}
+      try { updateHudChip(); updateLobbyBar(); } catch (e) {}
+      toast('QA 즉시 승급 — ' + Math.max(target, 1) + '차 ' + TIER_NAMES[jobId][Math.max(target, 1)], 1800);
+      return true;
+    } catch (e) { console.error('V14 qaSetTier', e); return false; }
+  }
   function ensureSkillTestBtn() {
-    const pn = document.getElementById('v112panel'); if (!pn || document.getElementById('v14SkillJobBtn')) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.id = 'v14SkillJobBtn'; b.className = 'sb wide'; b.style.setProperty('--c', '#7fd0ec');
-    b.textContent = '✦ 1차 전직 테스트 (무명 → 선택)';
-    b.addEventListener('click', (ev) => {
+    const pn = document.getElementById('v112panel'); if (!pn || document.getElementById('v14SkillJobRow')) return;
+    const row = document.createElement('div'); row.id = 'v14SkillJobRow'; row.className = 'v14qa';
+    row.innerHTML = '<span>QA 즉시 승급</span>'
+      + [1, 2, 3, 4].map(function (n) {
+        return '<button type="button" class="sb" id="v14SkillJobBtn' + (n === 1 ? '1' : n) + '" data-v14qa="' + n + '" style="--c:#7fd0ec">' + (n === 4 ? '★ 4차 최종' : n + '차') + '</button>';
+      }).join('');
+    row.addEventListener('click', function (ev) {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v14qa]') : null; if (!b) return;
       ev.preventDefault(); ev.stopPropagation();
-      try {
-        if (typeof screen !== 'undefined' && screen !== 'playing' && screen !== 'levelup') { toast('전투 중에만 사용할 수 있습니다'); return; }
-        if (typeof G !== 'undefined' && G && G.hero && G.hero.id !== 'mugmyeong') { toast('이미 전직한 캐릭터입니다 (' + G.hero.name + ')'); return; }
-        try { V121UI && V121UI.close && V121UI.close(); } catch (e) {}
-        screen = 'jobadv';
-        openJobModal({ slot: ACC.activeSlot, from: 'battle' });
-      } catch (e) {}
+      qaSetTier(Number(b.getAttribute('data-v14qa')));
     });
     const grid = pn.querySelector('.grid');
-    if (grid) grid.parentNode.insertBefore(b, grid.nextSibling);
-    else pn.appendChild(b);
+    if (grid) grid.parentNode.insertBefore(row, grid.nextSibling);
+    else pn.appendChild(row);
   }
 
   /* 일시정지 화면에 스킨 상점 버튼 (인게임 접근) */
@@ -15825,13 +16249,16 @@ function v100HwayeongBladeField(c, g, f, age) {
     setActiveSlot: (i) => { const s = slotOf(i); if (!s || !s.exists) return false; ACC.activeSlot = i; save(); return true; },
     /* 유니온 */
     unionCount: unionCount, unionBonus: unionBonus, unionLabel: unionLabel,
-    /* 전직 */
+    /* 전직 (4차 트리) */
     openJobModal: openJobModal, closeJobModal: closeJobModal, isJobModalOpen: isJobModalOpen, advanceJob: advanceJob,
-    quickJobFromLobby: quickJobFromLobby,
+    quickJobFromLobby: quickJobFromLobby, qaSetTier: qaSetTier,
+    tier: runTier, slotTier: slotTier, classTitle: slotClassTitle,
+    tierNames: TIER_NAMES, tierLevels: TIER_LEVELS, tierHead: TIER_HEAD, tierUnlock: TIER_UNLOCK,
     /* 스킨 */
     openSkinShop: openSkinShop, closeSkinShop: closeSkinShop, isSkinShopOpen: isSkinShopOpen, setSkin: setSkin,
     skin: () => equipSkin(),
     /* 렌더 훅 */
+    ultK: ultK,
     spriteFor: spriteFor, metaFor: metaFor, skinMotion: skinMotion, shadowK: shadowK,
     skinRimInfo: skinRimInfo, skinGhostInfo: skinGhostInfo,
     /* 상태 요약 */
@@ -15839,10 +16266,14 @@ function v100HwayeongBladeField(c, g, f, age) {
       const g = (typeof G !== 'undefined') ? G : null;
       let s = null; try { s = (typeof screen !== 'undefined') ? screen : null; } catch (e) {}
       var u = unionBonus();
+      var as;
+
       return {
         version: VERSION, screen: s, hero: (g && g.hero) ? g.hero.id : null, level: g ? g.level : null,
         activeSlot: ACC.activeSlot, slots: ACC.slots.map(x => Object.assign({}, x)),
-        gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(), union: { n: u.n, atk: u.atk, hp: u.hp },
+        tier: runTier(), jobTier: (g && g.jobTier != null) ? g.jobTier : null,
+        classTitle: as = (slotTier(activeSlot()) >= 1 ? slotClassTitle(activeSlot()) : (activeSlot() ? '무명 협객' : null)),
+        gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(), union: { n: u.n, final: u.final, units: u.units, atk: u.atk, hp: u.hp },
         slotLobbyOpen: isSlotLobbyOpen(), jobModalOpen: isJobModalOpen(), skinShopOpen: isSkinShopOpen(),
         mugReady: !!(mug.frames[0] && mug.frames[0].complete && mug.frames[0].naturalWidth > 0),
         skinReady: SKIN_ORDER.filter(k => skinImg[k] && skinImg[k].complete && skinImg[k].naturalWidth > 0).length
@@ -15853,7 +16284,9 @@ function v100HwayeongBladeField(c, g, f, age) {
       const st = (g && g.stats) ? g.stats : null;
       return {
         version: VERSION, hero: g && g.hero ? g.hero.id : null,
-        stats: st ? { dmgMul: +st.dmgMul.toFixed(4), maxHp: Math.round(st.maxHp) } : null,
+        tier: runTier(), jobTier: (g && g.jobTier != null) ? g.jobTier : null,
+        classTitle: activeSlot() ? slotClassTitle(activeSlot()) : null,
+        stats: st ? { dmgMul: +st.dmgMul.toFixed(4), maxHp: Math.round(st.maxHp), crit: st.crit != null ? +st.crit.toFixed(3) : null, haste: st.haste != null ? +st.haste.toFixed(3) : null } : null,
         union: unionBonus(), unionLabel: unionLabel(),
         slot: activeSlot(), gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(),
         ui: { slots: isSlotLobbyOpen(), job: isJobModalOpen(), shop: isSkinShopOpen() },

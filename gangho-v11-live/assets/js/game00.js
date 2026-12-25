@@ -9631,7 +9631,7 @@ const UI_ICONS={
  record:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h6M9 17h3"/>'
 };
 function v22Icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+UI_ICONS[name]+'</svg>'}
-$("step1").insertAdjacentHTML("beforebegin",'<div id="v22lobby" class="hidden"><header class="v22head"><div><b>강호특공대</b><small>V2.4</small></div><span id="v22wallet"></span></header><section id="v22home"></section><nav id="v22nav" aria-label="게임 메뉴">'+[["home","대기실"],["hero","협객"],["gear","장비"],["codex","무공"],["record","기록"]].map(([id,name])=>'<button data-page="'+id+'">'+v22Icon(id)+'<span>'+name+'</span></button>').join("")+'</nav></div>');
+$("step1").insertAdjacentHTML("beforebegin",'<div id="v22lobby" class="hidden"><header class="v22head"><div><b>환생했더니 무림에 떨어졌다</b><small>V2.4</small></div><span id="v22wallet"></span></header><section id="v22home"></section><nav id="v22nav" aria-label="게임 메뉴">'+[["home","대기실"],["hero","협객"],["gear","장비"],["codex","무공"],["record","기록"]].map(([id,name])=>'<button data-page="'+id+'">'+v22Icon(id)+'<span>'+name+'</span></button>').join("")+'</nav></div>');
 $("stagebox").insertAdjacentHTML("afterend",'<div id="v22mode"></div>');
 $("stageinfo").insertAdjacentHTML("beforebegin",'<button id="v22stageexpand" class="v2btn" aria-expanded="false">전장 세부 정보 보기</button>');
 $("detail").insertAdjacentHTML("beforebegin",'<div class="v22sectionhead"><h3>선택 협객</h3><button class="v2btn" id="v22grow">경지 · 심법 성장</button></div>');
@@ -11729,7 +11729,7 @@ render=function(){
 
 
 /* ================= V3.3 UI: icons, fullscreen, quit, result/lobby polish ================= */
-document.title='강호특공대 V3.3 — 강호의 길 (가로 액션 에디션)';
+document.title='환생했더니 무림에 떨어졌다 V3.3 — 강호의 길 (가로 액션 에디션)';
 try{ const md=document.querySelector('meta[name="description"]'); if(md) md.content='가로형 무협 액션 로그라이트 V3.3 — 오행·팔괘 수묵 전장, 일러스트 아이콘, 웅장한 국악 BGM'; }catch(e){}
 
 /* ---------- fullscreen + quit (auto-fullscreen on first game action for touch devices) ---------- */
@@ -12229,7 +12229,7 @@ v3RenderShop=function(){
   `;
   try{ document.head.insertAdjacentHTML('beforeend','<style id="v34style">'+css+'</style>'); }catch(e){}
 
-  document.title='강호특공대 V3.4 — 강호의 길 (오픈월드 가로 액션 에디션)';
+  document.title='환생했더니 무림에 떨어졌다 V3.4 — 강호의 길 (오픈월드 가로 액션 에디션)';
   try{ const md=document.querySelector('meta[name="description"]'); if(md) md.content='오픈월드 강호 지도·별 난이도·소환수·DNF풍 도트 협객이 담긴 가로형 무협 액션 로그라이트 V3.4'; }catch(e){}
 
   /* ---------- PWA tip + service worker ---------- */
@@ -13920,7 +13920,7 @@ v3RenderShop=function(){
   }
   `;
   try{ document.head.insertAdjacentHTML('beforeend','<style id="v35style">'+V35_CSS+'</style>'); }catch(e){}
-  document.title='강호특공대 V3.5 — 강호의 길 (오픈월드 와일드리프트 대기실 에디션)';
+  document.title='환생했더니 무림에 떨어졌다 V3.5 — 강호의 길 (오픈월드 와일드리프트 대기실 에디션)';
   try{ const md=document.querySelector('meta[name="description"]'); if(md) md.content='픽셀 소환수 18종·무협 오픈월드 지도·와일드리프트풍 대기실·등급 상점·확률 드랍·협객별 개별 성장이 담긴 가로형 무협 액션 로그라이트 V3.5'; }catch(e){}
 
   /* =====================================================================
@@ -15239,7 +15239,7 @@ v3RenderShop=function(){
     head.dataset.v35='1'; head.classList.add('v35head');
     head.innerHTML='';
     const left=document.createElement('div'); left.id='v35headLeft';
-    left.innerHTML=`<div class="v35brand"><b>강호특공대</b><small>V3.6</small></div>
+    left.innerHTML=`<div class="v35brand"><b>환생했더니 무림에 떨어졌다</b><small>V3.6</small></div>
       <button type="button" class="v35heroBadge" id="v35heroBadge" aria-label="선택 협객 정보 — 협객 탭으로 이동">
         <img id="v35badgeImg" src="${HEROES[selectedHero].img}" alt=""><span class="v35hbName"><b id="v35badgeName">${HEROES[selectedHero].name}</b><small id="v35badgeRank"></small></span>
       </button>
@@ -15424,7 +15424,7 @@ v3RenderShop=function(){
   function v35VersionLabels(){
     try{
       const head=document.querySelector('.v22head');
-      if(head){ const b=head.querySelector('.v35brand b, b'); const sm=head.querySelector('.v35brand small'); if(sm) sm.textContent='V3.5'; if(b) b.textContent='강호특공대'; }
+      if(head){ const b=head.querySelector('.v35brand b, b'); const sm=head.querySelector('.v35brand small'); if(sm) sm.textContent='V3.5'; if(b) b.textContent='환생했더니 무림에 떨어졌다'; }
       const badge=$('v3titleBadge'); if(badge) badge.textContent='江 湖 特 攻 隊 · V3.5  와일드리프트 대기실 에디션';
       const strong=document.querySelector('#v2campbar strong'); if(strong) strong.textContent='강호의 길 · V3.5';
     }catch(e){}
@@ -17049,7 +17049,7 @@ v3RenderShop=function(){
     }catch(e){}
   }
   v36VersionLabels(); [950,1300,1900,2800,4200].forEach(ms=>setTimeout(v36VersionLabels,ms));
-  document.title='강호특공대 V3.7 — 강호의 길 (3단계 흐름 · 협객 쇼케이스 · 귀곡팔황×던파 전투 연출)';
+  document.title='환생했더니 무림에 떨어졌다 V3.7 — 강호의 길 (3단계 흐름 · 협객 쇼케이스 · 귀곡팔황×던파 전투 연출)';
   try{ const md=document.querySelector('meta[name="description"]'); if(md) md.content='96×96 소환수 18종·폭발 전투 VFX·전리품 빛기둥·문장 레벨업 카드·2열 상점·무림생존풍 먹 안개 UI가 담긴 가로형 무협 액션 로그라이트 V3.6'; }catch(e){}
 
 

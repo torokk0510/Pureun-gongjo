@@ -1,6 +1,6 @@
 
 /* ======================================================================
-   강호특공대 V4.0 — 강호의 길 (전면 개편 레이어)
+   환생했더니 무림에 떨어졌다 V4.0 — 강호의 길 (전면 개편 레이어)
    보물상자 룰렛 · 연격 피버 · 경공 대시(i-frame) · 보스 경보/장판 ·
    장비 세트효과/분해 · 전투력(CP) · 강호 임무 · 실사 월드맵 · 타이틀 키아트
    ====================================================================== */
@@ -709,8 +709,8 @@ function v4Tick(){
 /* ---------- 버전 라벨 V4.0 ---------- */
 function v4Labels(){
   try{
-    document.title='강호특공대 V14.0 — 3슬롯 전직·스킨 정식 통합';
-    const md=document.querySelector('meta[name="description"]'); if(md) md.content='강호특공대 V6.0 — 장비 연성·세트 효과 배지·무공 기여도 전투 리포트·신기록 배지·도감 수집률 달성 보상·킬 마일스톤 칭호까지 담은 가로형 무협 성장 액션 로그라이트 (고유 절기 컷인 · 보스 인장 · 보옥 스킨 상점)';
+    document.title='환생했더니 무림에 떨어졌다 V14.0';
+    const md=document.querySelector('meta[name="description"]'); if(md) md.content='환생했더니 무림에 떨어졌다 V6.0 — 장비 연성·세트 효과 배지·무공 기여도 전투 리포트·신기록 배지·도감 수집률 달성 보상·킬 마일스톤 칭호까지 담은 가로형 무협 성장 액션 로그라이트 (고유 절기 컷인 · 보스 인장 · 보옥 스킨 상점)';
     const sm=document.querySelector('.v35brand small'); if(sm) sm.textContent='V6.0';
     const bd=qs('#v3titleBadge'); if(bd) bd.textContent='江 湖 特 攻 隊 · V6.0  강호의 길';
     const strong=qs('#v2campbar strong'); if(strong) strong.textContent='강호의 길 · V6.0';
