@@ -623,29 +623,72 @@ function v4Tick(){
     const c=ctx;
     try{
       // 피버 전투 오라는 V52Ink에서 선으로 처리.
-      /* 보스 장판 예고 */
+      /* 보스 장판 예고 — V12.1 수묵·핏빛 가장자리 그라데이션 + 얇은 룬 테두리 + 차징 진행 스윕 */
+      { const _vt=(typeof G!=='undefined'&&G&&G.time)?G.time:0;
       for(const t of V4.tele){
         const k=clamp(t.t/t.life,0,1), after=t.done?(t.t-t.life)/0.28:0;
         const fade=t.done?Math.max(0,1-after):1;
+        const pulse=0.86+0.14*Math.sin(_vt*13+t.x*0.05);
         c.save();
         if(t.type==='circle'){
           const px=SX(t.x), py=SY(t.y), rr=SZ(t.r);
-          const g=c.createRadialGradient(px,py,rr*0.1,px,py,rr);
-          g.addColorStop(0,'rgba(255,70,50,'+(0.16+0.20*k)*fade+')'); g.addColorStop(.78,'rgba(255,60,40,'+(0.26+0.28*k)*fade+')'); g.addColorStop(1,'rgba(255,100,60,'+(0.6+0.35*k)*fade+')');
+          /* ① 핏빛 수묵 워시 — 중심은 옅고 가장자리로 갈수록 진해지는 번짐 */
+          const g=c.createRadialGradient(px,py,rr*0.12,px,py,rr);
+          g.addColorStop(0,'rgba(255,72,50,'+((0.05+0.07*k)*fade).toFixed(3)+')');
+          g.addColorStop(0.62,'rgba(196,30,32,'+((0.10+0.14*k)*fade).toFixed(3)+')');
+          g.addColorStop(0.88,'rgba(150,14,24,'+((0.30+0.26*k)*fade).toFixed(3)+')');
+          g.addColorStop(1,'rgba(96,8,16,'+((0.52+0.30*k)*fade).toFixed(3)+')');
           c.fillStyle=g; c.beginPath(); c.ellipse(px,py,rr,rr*0.92,0,0,6.283); c.fill();
-          c.strokeStyle='rgba(255,200,160,'+(0.6+0.4*k)*fade+')'; c.lineWidth=3; c.beginPath(); c.ellipse(px,py,rr,rr*0.92,0,0,6.283); c.stroke();
-          c.strokeStyle='rgba(255,235,210,'+(0.55*k)*fade+')'; c.lineWidth=2; c.beginPath(); c.ellipse(px,py,rr*k,rr*k*0.92,0,0,6.283); c.stroke();
-          if(t.done){ c.fillStyle='rgba(255,160,90,'+0.4*fade+')'; c.beginPath(); c.ellipse(px,py,rr*(1+after*0.35),rr*(1+after*0.35)*0.92,0,0,6.283); c.fill(); }
+          /* ② 거친 먹 테두리 + 핏빛 림 + ③ 얇은 룬 테두리(세그먼트 눈금) */
+          c.lineWidth=3.4; c.strokeStyle='rgba(70,6,12,'+(0.72*fade).toFixed(3)+')'; c.beginPath(); c.ellipse(px,py,rr,rr*0.92,0,0,6.283); c.stroke();
+          c.lineWidth=1.6; c.strokeStyle='rgba(238,96,72,'+((0.55+0.35*k)*fade*pulse).toFixed(3)+')'; c.beginPath(); c.ellipse(px,py,rr,rr*0.92,0,0,6.283); c.stroke();
+          c.lineWidth=1.4; c.strokeStyle='rgba(246,214,160,'+((0.30+0.34*k)*fade).toFixed(3)+')';
+          const seg=28, tt=_vt*0.5;
+          for(let i=0;i<seg;i++){ if(i%2) continue; const a0=tt+i/seg*6.283, a1=a0+6.283/seg*0.62;
+            c.beginPath(); c.ellipse(px,py,rr*0.93,rr*0.93*0.92,0,a0,a1); c.stroke(); }
+          /* ④ 차징 진행 스윕 — 안쪽 원이 차오르며 선단이 밝다 */
+          const rk=Math.max(1,rr*k);
+          const cg=c.createRadialGradient(px,py,0,px,py,rk);
+          cg.addColorStop(0,'rgba(255,120,80,'+(0.10*k*fade).toFixed(3)+')'); cg.addColorStop(0.82,'rgba(255,80,52,'+(0.26*k*fade).toFixed(3)+')'); cg.addColorStop(1,'rgba(255,196,140,'+(0.55*k*fade).toFixed(3)+')');
+          c.fillStyle=cg; c.beginPath(); c.ellipse(px,py,rr*k,rr*k*0.92,0,0,6.283); c.fill();
+          c.lineWidth=2.2; c.strokeStyle='rgba(255,206,150,'+(0.80*k*fade*pulse).toFixed(3)+')'; c.beginPath(); c.ellipse(px,py,rr*k,rr*k*0.92,0,0,6.283); c.stroke();
+          /* ⑤ 중심 룬 危 */
+          c.globalAlpha=(0.42+0.5*k)*fade; c.fillStyle='rgba(255,214,160,1)';
+          c.font='900 15px "Noto Serif KR",serif'; c.textAlign='center'; c.textBaseline='middle';
+          c.fillText('危',Math.round(px),Math.round(py));
+          if(t.done){ c.globalAlpha=1; c.fillStyle='rgba(255,150,90,'+(0.36*fade).toFixed(3)+')'; c.beginPath(); c.ellipse(px,py,rr*(1+after*0.35),rr*(1+after*0.35)*0.92,0,0,6.283); c.fill(); }
         } else {
           const bx=SX(t.x), by=SY(t.y), L=SZ(t.len), wd=SZ(t.w);
           c.translate(bx,by); c.rotate(t.ang);
-          const g=c.createLinearGradient(0,0,L,0); g.addColorStop(0,'rgba(255,60,40,'+(0.28+0.3*k)*fade+')'); g.addColorStop(1,'rgba(255,130,70,'+(0.10+0.12*k)*fade+')');
-          c.fillStyle=g; c.beginPath(); c.moveTo(0,-wd*0.32); c.lineTo(L,-wd*0.5); c.lineTo(L,wd*0.5); c.lineTo(0,wd*0.32); c.closePath(); c.fill();
-          c.strokeStyle='rgba(255,200,160,'+(0.35+0.5*k)*fade+')'; c.lineWidth=2.4; c.stroke();
-          c.fillStyle='rgba(255,235,210,'+(0.28*k)*fade+')'; c.beginPath(); c.moveTo(0,-wd*0.32); c.lineTo(L*k,-wd*0.5*k); c.lineTo(L*k,wd*0.5*k); c.lineTo(0,wd*0.32); c.closePath(); c.fill();
+          /* ① 핏빛 수묵 워시 — 가장자리로 갈수록 진해지는 번짐(평면 단색 → 가장자리 그라데이션) */
+          const gv=c.createLinearGradient(0,-wd*0.5,0,wd*0.5);
+          gv.addColorStop(0,'rgba(92,8,16,'+((0.58+0.30*k)*fade).toFixed(3)+')');
+          gv.addColorStop(0.12,'rgba(190,28,34,'+((0.24+0.18*k)*fade).toFixed(3)+')');
+          gv.addColorStop(0.5,'rgba(255,84,58,'+((0.05+0.09*k)*fade).toFixed(3)+')');
+          gv.addColorStop(0.88,'rgba(190,28,34,'+((0.24+0.18*k)*fade).toFixed(3)+')');
+          gv.addColorStop(1,'rgba(92,8,16,'+((0.58+0.30*k)*fade).toFixed(3)+')');
+          c.fillStyle=gv; c.beginPath(); c.moveTo(0,-wd*0.30); c.lineTo(L,-wd*0.5); c.lineTo(L,wd*0.5); c.lineTo(0,wd*0.30); c.closePath(); c.fill();
+          /* ② 수묵 가장자리 + 핏빛 림 + 얇은 룬 테두리(금빛 점선 눈금) */
+          c.lineJoin='round';
+          c.strokeStyle='rgba(54,4,10,'+(0.78*fade).toFixed(3)+')'; c.lineWidth=3.2; c.stroke();
+          c.strokeStyle='rgba(238,96,72,'+((0.55+0.35*k)*fade*pulse).toFixed(3)+')'; c.lineWidth=1.5; c.stroke();
+          c.strokeStyle='rgba(246,214,160,'+((0.26+0.30*k)*fade).toFixed(3)+')'; c.lineWidth=1.1;
+          c.setLineDash([7,9]); c.lineDashOffset=-(_vt*34+k*40);
+          c.beginPath(); c.moveTo(0,-wd*0.23); c.lineTo(L,-wd*0.41); c.lineTo(L,wd*0.41); c.lineTo(0,wd*0.23); c.closePath(); c.stroke();
+          c.setLineDash([]);
+          for(let i=1;i<=6;i++){ const u=i/7, x=L*u, ww=wd*(0.30+0.20*u)*0.92, hh=9; c.strokeStyle='rgba(246,214,160,'+((0.16+0.24*k)*fade).toFixed(3)+')'; c.lineWidth=1.2;
+            c.beginPath(); c.moveTo(x,-ww); c.lineTo(x+hh*0.6,-ww+hh); c.moveTo(x,ww); c.lineTo(x+hh*0.6,ww-hh); c.stroke(); }
+          /* ③ 차징 진행 스윕 — 시작점 → 끝으로 차오르는 밝은 띠 + 선단 횃불선 */
+          const Lk=L*k;
+          const gs=c.createLinearGradient(0,0,Math.max(1,Lk),0);
+          gs.addColorStop(0,'rgba(255,120,84,'+(0.16*k*fade).toFixed(3)+')'); gs.addColorStop(0.82,'rgba(255,150,96,'+(0.26*k*fade).toFixed(3)+')'); gs.addColorStop(1,'rgba(255,226,170,'+(0.62*k*fade).toFixed(3)+')');
+          c.fillStyle=gs; c.beginPath(); c.moveTo(0,-wd*0.30); c.lineTo(Lk,-wd*0.5*k); c.lineTo(Lk,wd*0.5*k); c.lineTo(0,wd*0.30); c.closePath(); c.fill();
+          if(k>0.02&&k<0.998){ c.strokeStyle='rgba(255,228,176,'+(0.85*fade*pulse).toFixed(3)+')'; c.lineWidth=2.4;
+            c.beginPath(); c.moveTo(Lk,-wd*0.50*k); c.lineTo(Lk,wd*0.50*k); c.stroke(); }
         }
         c.restore();
-      }
+      } }
+
       /* 대시 먹그림자 */
       for(const a of V4.after){
         const k=a.t/a.life, px=SX(a.x), py=SY(a.y), al=(1-k)*0.5;
@@ -666,7 +709,7 @@ function v4Tick(){
 /* ---------- 버전 라벨 V4.0 ---------- */
 function v4Labels(){
   try{
-    document.title='강호특공대 V12.0 — 통합 리빌드';
+    document.title='강호특공대 V12.1 — 각도 스윕 리빌드';
     const md=document.querySelector('meta[name="description"]'); if(md) md.content='강호특공대 V6.0 — 장비 연성·세트 효과 배지·무공 기여도 전투 리포트·신기록 배지·도감 수집률 달성 보상·킬 마일스톤 칭호까지 담은 가로형 무협 성장 액션 로그라이트 (고유 절기 컷인 · 보스 인장 · 보옥 스킨 상점)';
     const sm=document.querySelector('.v35brand small'); if(sm) sm.textContent='V6.0';
     const bd=qs('#v3titleBadge'); if(bd) bd.textContent='江 湖 特 攻 隊 · V6.0  강호의 길';

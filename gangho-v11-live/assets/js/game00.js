@@ -10375,14 +10375,15 @@ render=function(){
 function v3DrawDrops(){
   const drops=G.v3.drops; if(!drops||!drops.length) return;
   const t=G.time;
+  const _vd=(window.V121Sweep?V121Sweep.dropState():null); if(_vd&&_vd.skip) return; const _vk=(_vd&&_vd.k!=null)?_vd.k:1;
   ctx.save();
   for(const d of drops){
     const x=SX(d.x), y=SY(d.y);
     if(x<-44||x>W+44||y<-44||y>H+44) continue;
     const yy=y+Math.sin(t*4.5+d.ph)*2.5;
-    ctx.globalAlpha=0.5; ctx.fillStyle="rgba(0,0,0,.55)";
+    ctx.globalAlpha=0.5*_vk; ctx.fillStyle="rgba(0,0,0,.55)";
     ctx.beginPath(); ctx.ellipse(x,y+12,9,3.2,0,0,Math.PI*2); ctx.fill();
-    ctx.globalAlpha=1;
+    ctx.globalAlpha=_vk;
     if(d.kind==="silver"){
       const r=7.5+(d.val>=3?1.5:0), gl=ctx.createRadialGradient(x,yy,1,x,yy,r*3.2);
       gl.addColorStop(0,"rgba(255,236,170,.55)"); gl.addColorStop(1,"rgba(255,236,170,0)");
@@ -10426,7 +10427,7 @@ function v3DrawDrops(){
     }
     if(d.fly){
       const px=SX(G.player.x), py=SY(G.player.y-12);
-      ctx.globalAlpha=0.35; ctx.strokeStyle=d.kind==="silver"?"#ffe9b0":d.kind==="stone"?"#8fd8ff":"#f0b27a";
+      ctx.globalAlpha=0.35*_vk; ctx.strokeStyle=d.kind==="silver"?"#ffe9b0":d.kind==="stone"?"#8fd8ff":"#f0b27a";
       ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,yy);
       ctx.lineTo(x+clamp((px-x)*0.12,-14,14),yy+clamp((py-yy)*0.12,-14,14)); ctx.stroke();
     }

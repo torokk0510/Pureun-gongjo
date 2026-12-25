@@ -4184,56 +4184,91 @@ function cmBoltPts(x0, y0, x1, y1, seed, jag) {
   pts.push([x1, y1]);
   return pts;
 }
+/* V12.1 — 흑적뢰를 "진짜 번개"로: 0.042s 클립 전개(위→아래) · A↔B 반전 플리커(≈36Hz) · 포크 2~3줄(본선 도달 후 갈라짐) · 흰색 0 */
+const _v121BoltT = new Map();
+function _v121BoltCounter(k) { try { const w = window; w.__v121c = w.__v121c || {}; w.__v121c[k] = (w.__v121c[k] || 0) + 1; } catch (e) {} }
+function _v121BoltPath(c, pts, prog) {
+  c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  if (prog >= .995) { for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); return; }
+  const f = clamp(prog, 0, 1) * (pts.length - 1), k = Math.floor(f);
+  for (let i = 1; i <= k; i++) c.lineTo(pts[i][0], pts[i][1]);
+  if (k < pts.length - 1) { const u = f - k, a = pts[k], b = pts[k + 1]; c.lineTo(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u); }
+}
+function _v121Reflect(pts) {
+  const n = pts.length, a = pts[0], b = pts[n - 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+  const out = new Array(n); out[0] = pts[0]; out[n - 1] = pts[n - 1];
+  for (let i = 1; i < n - 1; i++) { const p = pts[i], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2; const qx = a[0] + dx * t, qy = a[1] + dy * t; out[i] = [qx + (qx - p[0]), qy + (qy - p[1])]; }
+  return out;
+}
 function cmBoltDraw(c, pts, a, w, seed, nFork, forkLen) {
-  if (a <= .02) return;
-  const path = v9sCurve(pts);
+  if (!pts || pts.length < 2 || a <= .02) return;
+  const nowT = (typeof G !== 'undefined' && G && typeof G.time === 'number') ? G.time : 0;
+  let stt = _v121BoltT.get(seed);
+  if (!stt || nowT - stt.t0 > 1.5 || nowT < stt.t0) { stt = { t0: nowT - .012 }; _v121BoltT.set(seed, stt); if (_v121BoltT.size > 480) _v121BoltT.clear(); }
+  const age = Math.max(0, nowT - stt.t0);
+  const prog = clamp(age / .042, 0, 1);                          // 0.03~0.05s 초고속 클립 전개
+  const par = Math.floor(age / .028 + seed * .37) % 2;            // A↔B 반전 플리커(≈36Hz)
+  const P = par ? _v121Reflect(pts) : pts;
+  const a2 = a * (par ? .92 : .76);
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  // ① 핏빛 외곽 헤일로 → ② 진홍 본선
+  _v121BoltPath(c, P, prog);
   c.globalCompositeOperation = 'screen';
-  c.strokeStyle = 'rgba(160,12,30,' + fnum(clamp(.42 * a), 3) + ')'; c.lineWidth = w * 4.6; c.stroke(path);
-  c.strokeStyle = 'rgba(255,42,60,' + fnum(clamp(.82 * a), 3) + ')'; c.lineWidth = w * 2.1; c.stroke(path);
-  // ③ 칠흑 코어 — 흰빛 없이 검붉은 심
+  c.strokeStyle = 'rgba(150,10,26,' + fnum(clamp(.44 * a2), 3) + ')'; c.lineWidth = w * 4.6; c.stroke();
+  c.strokeStyle = 'rgba(250,46,60,' + fnum(clamp(.84 * a2), 3) + ')'; c.lineWidth = w * 2.0; c.stroke();
   c.globalCompositeOperation = 'source-over';
-  c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.97 * a), 3) + ')'; c.lineWidth = Math.max(.55, w); c.stroke(path);
-  // ④ 코어 안쪽 가는 핏빛 잔광
+  c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.97 * a2), 3) + ')'; c.lineWidth = Math.max(.55, w); c.stroke();
   c.globalCompositeOperation = 'screen';
-  c.strokeStyle = 'rgba(143,11,28,' + fnum(clamp(.55 * a), 3) + ')'; c.lineWidth = Math.max(.45, w * .42); c.stroke(path);
-  // ⑤ 분기 잔선 — 본선에서 갈라져 나오는 가는 가닥
-  if (nFork > 0) {
-    const n = pts.length;
-    for (let k = 0; k < nFork; k++) {
-      const sd = seed + k * 13.7 + 5.1;
-      const idx = 1 + Math.floor(rnd(sd) * Math.max(1, n - 2));
-      const bx = pts[idx][0], by = pts[idx][1];
-      const dir = k % 2 ? 1 : -1;
-      const ang = Math.atan2(pts[n - 1][1] - pts[0][1], pts[n - 1][0] - pts[0][0]) + dir * (0.38 + 0.5 * rnd(sd + 2));
-      const L = forkLen * (0.55 + 0.75 * rnd(sd + 3));
-      const ex = bx + Math.cos(ang) * L, ey = by + Math.sin(ang) * L * .8;
-      const bp = v9sCurve(cmBoltPts(bx, by, ex, ey, sd + 4, 5));
-      c.globalCompositeOperation = 'screen';
-      c.strokeStyle = 'rgba(214,22,40,' + fnum(clamp(.58 * a), 3) + ')'; c.lineWidth = Math.max(.7, w * 1.15); c.stroke(bp);
-      c.globalCompositeOperation = 'source-over';
-      c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.90 * a), 3) + ')'; c.lineWidth = Math.max(.45, w * .52); c.stroke(bp);
+  c.strokeStyle = 'rgba(255,122,92,' + fnum(clamp(.5 * a2), 3) + ')'; c.lineWidth = Math.max(.45, w * .4); c.stroke();
+  /* 분기 포크 2~3줄 — 본선이 지나간 지점에서 갈라져 나오는 잔가지 아크 */
+  const nF = Math.max(2, Math.min(3, nFork || 2)), n = P.length;
+  for (let k = 0; k < nF; k++) {
+    const sd = seed + k * 13.7 + 5.1;
+    const idx = 1 + Math.floor(rnd(sd) * Math.max(1, n - 2));
+    const fp = clamp((prog - idx / (n - 1)) / .35, 0, 1);
+    if (fp <= .03) continue;
+    const bx = P[idx][0], by = P[idx][1], dir = k % 2 ? 1 : -1;
+    const baseA = Math.atan2(P[n - 1][1] - P[0][1], P[n - 1][0] - P[0][0]);
+    const ang = baseA + dir * (.38 + .5 * rnd(sd + 2));
+    const fl = (forkLen || 30) * (.55 + .75 * rnd(sd + 3));
+    const fpts = cmBoltPts(bx, by, bx + Math.cos(ang) * fl, by + Math.sin(ang) * fl * .8, sd + 4, 5);
+    _v121BoltPath(c, fpts, fp);
+    c.globalCompositeOperation = 'screen';
+    c.strokeStyle = 'rgba(214,22,40,' + fnum(clamp(.66 * a2), 3) + ')'; c.lineWidth = Math.max(.7, w * 1.05); c.stroke();
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.9 * a2), 3) + ')'; c.lineWidth = Math.max(.45, w * .5); c.stroke();
+    _v121BoltCounter('cFork');
+  }
+  c.restore();
+  _v121BoltCounter('cBolt');
+  if (prog >= .995) _v121BoltCounter('cBoltHit');
+}
+/* V12.1 — 접촉점 핏빛 방전 스파크: 2단 분기 잔가지 + 0.03s 고속 플리커 */
+function cmBoltSpark(c, x, y, a, seed, n, L) {
+  if (a <= .02) return;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const fi = Math.floor(((typeof G !== 'undefined' && G && G.time) ? G.time : 0) / .03) % 2;
+  for (let k = 0; k < n + 2; k++) {
+    const sd = seed + k * 5.7 + 1.3 + fi * 17.3;
+    const an = -PI * .5 + (k / Math.max(1, n + 1) - .5) * 2.9 + (rnd(sd) - .5) * .5;
+    const ll = L * (.45 + .8 * rnd(sd + 2));
+    const sp = cmBoltPts(x, y, x + Math.cos(an) * ll, y + Math.sin(an) * ll * .62, sd + 3, 3.5);
+    const pth = v9sCurve(sp);
+    c.globalCompositeOperation = 'screen';
+    c.strokeStyle = 'rgba(255,42,60,' + fnum(clamp(.66 * a), 3) + ')'; c.lineWidth = 1.5; c.stroke(pth);
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.92 * a), 3) + ')'; c.lineWidth = .8; c.stroke(pth);
+    if (k % 2 === 0) {
+      const mid = sp[Math.floor(sp.length / 2)];
+      const a2 = an + (k % 4 === 0 ? .5 : -.5), l2 = ll * .42;
+      const sp2 = cmBoltPts(mid[0], mid[1], mid[0] + Math.cos(a2) * l2, mid[1] + Math.sin(a2) * l2 * .7, sd + 9, 2.5);
+      const p2 = v9sCurve(sp2);
+      c.globalCompositeOperation = 'screen'; c.strokeStyle = 'rgba(214,22,40,' + fnum(clamp(.5 * a), 3) + ')'; c.lineWidth = 1.0; c.stroke(p2);
+      c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.85 * a), 3) + ')'; c.lineWidth = .55; c.stroke(p2);
+      _v121BoltCounter('cFork');
     }
   }
   c.restore();
-}
-// 지면 스파크 — 착뢰점에서 사방으로 튀는 짧은 흑적 잔선
-function cmBoltSpark(c, x, y, a, seed, n, L) {
-  if (a <= .02) return;
-  c.save();
-  for (let k = 0; k < n; k++) {
-    const sd = seed + k * 5.7 + 1.3;
-    const an = -PI * .5 + (k / Math.max(1, n - 1) - .5) * 2.7 + (rnd(sd) - .5) * .5;
-    const ll = L * (0.45 + 0.8 * rnd(sd + 2));
-    const ex = x + Math.cos(an) * ll, ey = y + Math.sin(an) * ll * .62;
-    const sp = v9sCurve(cmBoltPts(x, y, ex, ey, sd + 3, 3.5));
-    c.globalCompositeOperation = 'screen';
-    c.strokeStyle = 'rgba(255,42,60,' + fnum(clamp(.66 * a), 3) + ')'; c.lineWidth = 1.5; c.stroke(sp);
-    c.globalCompositeOperation = 'source-over';
-    c.strokeStyle = 'rgba(12,3,8,' + fnum(clamp(.92 * a), 3) + ')'; c.lineWidth = .8; c.stroke(sp);
-  }
-  c.restore();
+  _v121BoltCounter('cSpark');
 }
 
 // 흑적뢰 폭풍 — 대검 전조→연쇄 낙하→초대형 주검 착탄에 맞춰 하늘 상단→지면/검 착탄점으로 내리친다
@@ -7838,6 +7873,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
     // 본체 — 발사 순간 X로 길게 늘고 Y로 납작하게 붙었다가 제 모양으로
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    /* V12.1 선형 와이프 — 앞날(+x)부터 그어지고 꼬리(-x)부터 지워진다 */
+    const _rev = ss(0, 0.075, age), _wp = 1 - ss(0, 0.16, p.life);
+    const _low = Math.max(1 - _rev, _wp);
+    if (_low < 0.995) {
+    if (_low > 0.004) { ctx.beginPath(); ctx.rect(-L * 0.62 + L * 1.08 * _low - 2, -Hh * 1.2, L * 1.2, Hh * 2.4); ctx.clip(); try { window.__v121c = window.__v121c || {}; window.__v121c.swordWipe = (window.__v121c.swordWipe || 0) + 1; } catch (e) {} }
     // V11.2 2단 참격 파동 — 옅은 후면 바람 초승달이 본체 뒤에서 늦게 따라오며 잔류 바람을 그린다
     const lag = 0.10 + 0.04 * Math.sin(age * 18 + st.seed);
     blit(SPR.sword_wave, -L * (0.14 + lag * 0.4), Hh * 0.05, L * 0.86, Hh * 1.12, Math.sin(age * 21 + st.seed) * 0.035, alpha * 0.30, false);
@@ -7847,6 +7887,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     // 미세 파동 리플 — 얇은 두 번째 겹이 살짝 어긋나며 일렁임
     const rp = Math.sin(age * 27 + st.seed * 1.7);
     blit(SPR.sword_wave, -L * 0.05, rp * Hh * 0.045, L * 0.97, Hh * 1.03, rp * 0.018, alpha * 0.26 * (0.5 + 0.5 * Math.abs(rp)), false);
+    }
     ctx.restore();
   }
 
@@ -7964,7 +8005,13 @@ function v100HwayeongBladeField(c, g, f, age) {
       S.ghCount++;
     }
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    blit(SPR.jade_needle, L * 0.02, 0, L, Hh, 0, alpha, false);
+    /* V12.1 선형 와이프 — 앞날(+x)부터 그어지고 꼬리(-x)부터 지워진다 */
+    const _rev = ss(0, 0.070, age), _wp = 1 - ss(0, 0.14, p.life);
+    const _low = Math.max(1 - _rev, _wp);
+    if (_low < 0.995) {
+      if (_low > 0.004) { ctx.beginPath(); ctx.rect(-L * 0.62 + L * 1.08 * _low - 2, -Hh * 1.2, L * 1.2, Hh * 2.4); ctx.clip(); try { window.__v121c = window.__v121c || {}; window.__v121c.dokWipe = (window.__v121c.dokWipe || 0) + 1; } catch (e) {} }
+      blit(SPR.jade_needle, L * 0.02, 0, L, Hh, 0, alpha, false);
+    }
     ctx.restore();
   }
 
@@ -8313,7 +8360,13 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
     ctx.save();
     ctx.translate(x + bx, y + by); ctx.rotate(ang + aJ); ctx.translate(0, lane + Math.sin(age * 11 + st.seed) * 1.1);
-    blit(SPR[MC_NEEDLE[mcT]], L * 0.03, 0, L, Hh, 0, alpha, false);
+    /* V12.1 선형 와이프 — 앞날(+x)부터 그어지고 꼬리(-x)부터 지워진다 */
+    const _rev = ss(0, 0.070, age), _wp = 1 - ss(0, 0.14, p.life);
+    const _low = Math.max(1 - _rev, _wp);
+    if (_low < 0.995) {
+      if (_low > 0.004) { ctx.beginPath(); ctx.rect(-L * 0.60 + L * 1.16 * _low - 2, -Hh * 1.4, L * 1.2, Hh * 2.8); ctx.clip(); try { window.__v121c = window.__v121c || {}; window.__v121c.mcWipe = (window.__v121c.mcWipe || 0) + 1; } catch (e) {} }
+      blit(SPR[MC_NEEDLE[mcT]], L * 0.03, 0, L, Hh, 0, alpha, false);
+    }
     ctx.restore();
   }
 
@@ -10098,7 +10151,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const v = ensure(); if (!v) return;
     const pl = G.player, st = G.stats, now = G.time;
     v.lastT = now;
-    if (v.fx.length) { let w = 0; for (let i = 0; i < v.fx.length; i++) { const e = v.fx[i]; if (now - e.t0 <= e.dur + 0.03) v.fx[w++] = e; } v.fx.length = w; }
+    if (v.fx.length) { let w = 0; for (let i = 0; i < v.fx.length; i++) { const e = v.fx[i]; if (now - e.t0 <= e.dur + (e.type === 'clawSlash' ? 0.24 : 0.03)) v.fx[w++] = e; } /* V12.1: 혈영조 3연 시간차 긁기(0.045s×3)가 끝까지 보이도록 수명 연장 */ v.fx.length = w; }
 
     if (G.weapons.binghonryun) tickBing(v, dt, pl, st, now);
 
@@ -10997,22 +11050,25 @@ function v100HwayeongBladeField(c, g, f, age) {
 })();
 
 /* ============================================================================
-   강호특공대 V12.0 — 평타·고유 스킬·일반 무공 통합 리빌드 + 보스 10줄(×10)
-   ① 3인 평타 + 고유 스킬(흑린일섬 · 마중붕천 · 낙화연무) — 원화 WebP 스프라이트 12종
-      · 스쿼시·스트레치 · 실제 궤적 모션블러 잔상(2~3겹) · 월드 공간 파티클(웨이크) ·
-        접지 그림자 · 바닥 잔흔 데칼(crack/scorch/petal) ·
-        적 타격 4박자(스윙 → 접촉 섬광/미세 스냅 → 넉백/림라이트 → 잔광 소멸)
-      · 레거시 V71/V98 코드 브러시(기본·스킬)는 이 레이어가 대신하도록 필터링(궁극기는 100% 보존)
-   ② 일반 선택 무공 세대교체 — V10.4 신규 5종(빙혼륜·폭염진·유성창·혈영조·화염선풍)과
-      레거시 투사체(elderblade·shuriken·spear·needle·moonblade…)를 계열별 공용 원화 패밀리
-      (검/창/독/뇌/화/빙/암기/마기) 스프라이트 + 잔상·웨이크·그림자·타격 스파크로 교체
-   ③ 보스 ×10 멀티 체력바 — 궁극기 보스 딜 밸런스(V120Ult: 궁극기 1회 ≈ 2줄, 캡 2.4줄)
-      + 머리 위 ×N 멀티 바(캔버스) — 화면 상단 DOM 바는 _v120_webgame_ui.js 가 담당
-   ※ 게임 로직·수치·발사 로직 무수정(보스 HP ×10 · 궁극기 보스 캡은 build.py 패치).
+   강호특공대 V12.1 — 각도 스윕 참격 · 마이크로 대시 · 보스 데미지 트레일
+   (V12.0 통합 리빌드 기반 — 평타·고유 스킬·일반 무공을 "통짜 팝인" 없이 실시간 각도 스윕으로)
+   ① 스윕 클립 엔진 — blitSweepX(선형 머리→꼬리 전개 · 꼬리 와이프) · blitSweepY(상향 분출) ·
+      blitSector(부채꼴 각도 스윕). 모든 평타·고유 스킬 스프라이트가 0.06~0.09s 클립 전개 후 와이프아웃.
+      · 묵야 창격 / 천마 마검 참격 / 화영 쾌검 — 선형 스윕(머리→꼬리) + 꼬리 와이프
+      · 묵야 흑린일섬 — 부채꼴 0°→155° 고속 스윕 + 날끝 하이라이트 추적 + 꼬리 분열 소멸
+      · 천마 마중붕천 — 지면 파쇄(0.05s) → 흑적뢰·마염 상향 클립 전개(0.11s) → 상단 흩어짐 3단 시간차
+        · 흑적뢰는 영점 클립 전개(0.04s) + 포크 2~3줄 + A↔B 고속 플리커 + 접촉 방전 스파크인 "진짜 번개"
+      · 화영 낙화연무 — 3연속 시간차 사선 검무(-28° → +0.065s +24° → +0.065s 0° 피니시) + 궤적 따라 터지는 3D 매화
+   ② 마이크로 런지 & 반동 — drawPlayer 래퍼(시각 전용 오프셋 · 판정 좌표 무수정) + 발밑 추진 먼지 웨이크
+   ③ 시각 정리 — 대형 고유 스킬 중 엽전/보석 드롭을 스킬 뒤 레이어·0.38α로 · 폭염진 0°→360° 방사 점화 ·
+      화염선풍 내외 2중 역회전 + 호흡 + 알파 슬림 · 빙혼륜 출생 스윕 + 서리 파편 · 유성창 가속 + 꼬리 와이프 + 착탄 균열 ·
+      혈영조 3연 시간차 긁기 · 레거시 G.rings → 부드러운 수묵 충격 링 스프라이트
+   ④ 보스 — ×10 멀티 체력바 지연 잔상(Damage Trail, ~0.30s 유지 후 감쇠) + 예고선(수묵 핏빛 가장자리·룬 테두리·차징 스윕, build.py 패치)
+   ⑤ 일반 선택 무공 세대교체·보스 궁극기 밸런스는 V12.0 그대로 보존.
    ============================================================================ */
 (function () {
   'use strict';
-  if (window.V120Unify) return;
+  if (window.V121Sweep) return;
 
   const SPR12_DATA = {
     'mukya_basic_spear':'data:image/webp;base64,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',
@@ -11061,6 +11117,8 @@ function v100HwayeongBladeField(c, g, f, age) {
   const C3 = (r, g, b) => [r, g, b];
 
   const TOT = { basic: 0, skill: 0, ghost: 0, impact: 0, wakePush: 0, decal: 0, legacy: 0, kick: 0 };
+  const TOT121 = { sweep: 0, wipe: 0, sector: 0, bolt: 0, fork: 0, lightningHit: 0, lunge: 0, dust: 0, dropBehind: 0, ring: 0, clawStroke: 0, ignition: 0, ignitionSweep: 0, vortexDual: 0, iceShard: 0, meteorWipe: 0, meteorLand: 0, petalBurst: 0, trailHit: 0 };
+  let _v121Now = 0;
 
   /* ── 스프라이트 블릿 ─────────────────────────────────────────────────── */
   function blit(im, cx, cy, w, h, rot, alpha, flip) {
@@ -11084,6 +11142,161 @@ function v100HwayeongBladeField(c, g, f, age) {
     ctx.drawImage(im, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
+  /* ══════════════════════════════════════════════════════════════════════
+     V12.1 스윕 클립 엔진 — "한 번에 뚝" 팝인 금지 · 각도/방향 스윕 전개 + 꼬리 와이프
+     ══════════════════════════════════════════════════════════════════════ */
+  // 로컬 x축 선형 스윕: 머리(+x)부터 그어지며 뒤로 전개(rev 0→1) → 꼬리(-x)부터 소거(wipe 0→1)
+  function blitSweepX(im, cx, cy, w, h, rot, alpha, flip, rev, wipe) {
+    if (!sprReady(im) || alpha <= 0.004 || w <= 0.2 || h <= 0.2) return false;
+    const r = rev > 1 ? 1 : rev < 0 ? 0 : rev, wp = wipe > 1 ? 1 : wipe < 0 ? 0 : wipe;
+    const low = Math.max(1 - r, wp);
+    if (low >= 0.992) return false;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rot) ctx.rotate(rot);
+    if (flip) ctx.scale(flip, 1);
+    if (low > 0.004) { ctx.beginPath(); ctx.rect(-w * 0.5 + w * low - 0.5, -h * 0.62, w * (1 - low) + 1, h * 1.24); ctx.clip(); }
+    ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return true;
+  }
+  // 로컬 y축 상향 스윕: 바닥(+y)에서 위(−y)로 전개(rev) → 위에서 아래로 소거(wipe)
+  function blitSweepY(im, cx, cy, w, h, rot, alpha, flip, rev, wipe) {
+    if (!sprReady(im) || alpha <= 0.004 || w <= 0.2 || h <= 0.2) return false;
+    const r = rev > 1 ? 1 : rev < 0 ? 0 : rev, wp = wipe > 1 ? 1 : wipe < 0 ? 0 : wipe;
+    const top = Math.max(1 - 2 * r, -1 + 2 * wp);
+    if (top >= 0.992) return false;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rot) ctx.rotate(rot);
+    if (flip) ctx.scale(flip, 1);
+    if (top > -0.996) { ctx.beginPath(); ctx.rect(-w * 0.62, top * h * 0.5 - 0.5, w * 1.24, (1 - top) * h * 0.5 + 1); ctx.clip(); }
+    ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return true;
+  }
+  // 부채꼴(원점 ox,oy · 기준각 baseRot) 스윕 클립: a0→a1 상대각만 보이게 클립한 뒤 스프라이트를 그 위치에 그린다
+  function blitSector(im, ox, oy, baseRot, cx, cy, w, h, rot, alpha, flip, a0, a1) {
+    if (!sprReady(im) || alpha <= 0.004 || w <= 0.2 || h <= 0.2) return false;
+    if (a1 - a0 <= 0.004) return false;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(baseRot);
+    const R = Math.hypot(cx - ox, cy - oy) + Math.max(w, h) * 1.3 + 12;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R, a0, a1);
+    ctx.closePath();
+    ctx.clip();
+    const dx = cx - ox, dy = cy - oy, cs = Math.cos(-baseRot), sn = Math.sin(-baseRot);
+    ctx.translate(dx * cs - dy * sn, dx * sn + dy * cs);
+    if (rot) ctx.rotate(rot - baseRot);
+    if (flip) ctx.scale(flip, 1);
+    ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return true;
+  }
+  // 같은 중심 둘레를 0→360° 점화하는 방사 스윕(폭염진)
+  function blitRadialSweep(im, cx, cy, w, h, rot, alpha, flip, rev) {
+    if (rev >= 0.995) return blit(im, cx, cy, w, h, rot, alpha, flip);
+    if (rev <= 0.004) return false;
+    return blitSector(im, cx, cy, -Math.PI / 2, cx, cy, w, h, rot, alpha, flip, 0, TAU * rev);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     V12.1 흑적뢰(黑赤雷) — 진짜 번개(영점 클립 전개 · 지그재그 · 포크 2~3줄 · A↔B 플리커 · 방전 스파크)
+     화이트 픽셀 0: 코어는 칠흑(#0c0308), 외곽은 핏빛(255,42,60 계열 · 최소 채널 < 245)
+     ══════════════════════════════════════════════════════════════════════ */
+  function boltJag(x0, y0, x1, y1, seed, jag, varB) {
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const N = Math.max(6, Math.min(15, Math.round(len / 20)));
+    const pts = [[x0, y0]];
+    let acc = 0;
+    for (let k = 1; k < N; k++) {
+      const u = k / N, env = Math.sin(Math.PI * u);
+      const sgn = ((k + varB) % 2 ? 1 : -1);
+      const n1 = (h01(seed + k * 3.71 + varB * 7.7) - 0.5) * 2;
+      const n2 = (h01(seed + k * 5.13 + varB * 3.19) - 0.5) * 2;
+      acc = acc * 0.12 + (sgn * 0.45 + n1 * 0.75 + n2 * 0.2) * jag * (0.30 + 0.70 * env);
+      pts.push([x0 + dx * u + nx * acc, y0 + dy * u + ny * acc]);
+    }
+    pts.push([x1, y1]);
+    return pts;
+  }
+  function boltPath(c, pts, prog) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    const f = clamp01(prog) * (pts.length - 1), k = Math.floor(f);
+    for (let i = 1; i <= k; i++) c.lineTo(pts[i][0], pts[i][1]);
+    if (k < pts.length - 1) { const u = f - k, a = pts[k], b = pts[k + 1]; c.lineTo(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u); }
+    return c;
+  }
+  // 부분 경로(prog)를 따라 4겹 번개 스트로크 — 핏빛 헤일로 → 진홍 본선 → 칠흑 코어 → 코어 잔광
+  function strokeRedBolt(c, pts, prog, a, w) {
+    if (a <= 0.01 || prog <= 0.01) return;
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (prog < 0.995) boltPath(c, pts, prog);
+    else { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); }
+    c.globalCompositeOperation = 'screen';
+    c.strokeStyle = 'rgba(150,10,26,' + clamp01(0.42 * a).toFixed(3) + ')'; c.lineWidth = w * 4.4; c.stroke();
+    c.strokeStyle = 'rgba(246,44,60,' + clamp01(0.84 * a).toFixed(3) + ')'; c.lineWidth = w * 1.9; c.stroke();
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(12,3,8,' + clamp01(0.96 * a).toFixed(3) + ')'; c.lineWidth = Math.max(0.55, w); c.stroke();
+    c.globalCompositeOperation = 'screen';
+    c.strokeStyle = 'rgba(255,122,92,' + clamp01(0.5 * a).toFixed(3) + ')'; c.lineWidth = Math.max(0.45, w * 0.4); c.stroke();
+    c.restore();
+  }
+  // 상향 분출 흑적뢰 — bt(분출 후 경과초)로 0.04s 전개 · 38Hz A↔B 플리커 · 포크 2~3줄 · 상단/지면 방전 스파크
+  function drawRedBoltUp(gx, gy, Hh, Wd, seed, alpha, bt, nMain, i) {
+    if (bt < 0 || bt > 0.40 || alpha <= 0.02) return;
+    const prog = clamp01(bt / 0.042);
+    const varB = Math.floor(bt / 0.026 + seed * 0.37) % 2;
+    const flk = 0.84 + 0.16 * (varB ? 1 : 0.56);
+    const fadeO = 1 - ss(0.27, 0.40, bt);
+    const a = alpha * flk * fadeO;
+    if (a <= 0.02) return;
+    ctx.save();
+    const topY = gy - Hh * 0.94;
+    for (let b = 0; b < nMain; b++) {
+      const sd = seed + b * 23.7 + varB * 41.3;
+      const ox = (b === 0 ? 0 : (b % 2 ? 1 : -1) * Wd * 0.24 * (0.6 + 0.7 * h01(seed + b * 3.3)));
+      const x0 = gx + ox, x1 = gx + ox * 0.5 + (h01(sd + 1.7) - 0.5) * Wd * 0.30;
+      const pts = boltJag(x0, gy - 2, x1, topY - b * Hh * 0.04, sd, Math.max(4.5, Wd * 0.062), varB);
+      strokeRedBolt(ctx, pts, prog, a * (b ? 0.84 : 1), b ? 1.6 : 2.5);
+      TOT121.bolt++;
+      const nF = b ? 2 : 3, n = pts.length;
+      for (let k = 0; k < nF; k++) {
+        const s2 = sd + k * 13.7 + 5.1;
+        const idx = 1 + Math.floor(h01(s2) * Math.max(1, n - 2));
+        const fp = clamp01((prog - idx / (n - 1)) / 0.30);
+        if (fp <= 0.03) continue;
+        const bx = pts[idx][0], by = pts[idx][1];
+        const dir = (k + varB) % 2 ? 1 : -1;
+        const ang = -Math.PI / 2 + dir * (0.42 + 0.5 * h01(s2 + 2));
+        const fl = Hh * (0.15 + 0.13 * h01(s2 + 3));
+        const fpts = boltJag(bx, by, bx + Math.cos(ang) * fl, by + Math.sin(ang) * fl, s2 + 4, 5, varB + k);
+        strokeRedBolt(ctx, fpts, fp, a * 0.82, 1.15);
+        TOT121.fork++;
+      }
+      if (prog >= 0.99) {
+        const spT = clamp01((bt - 0.042) / 0.20);
+        for (let k = 0; k < 5; k++) {
+          const s3 = sd + k * 6.3 + 1.1;
+          const an = -Math.PI / 2 + ((k / 4) - 0.5) * 2.6 + (h01(s3) - 0.5) * 0.4;
+          const ll = Hh * (0.06 + 0.10 * h01(s3 + 2)) * (0.4 + 0.8 * spT);
+          const sp = boltJag(x1, topY, x1 + Math.cos(an) * ll, topY + Math.sin(an) * ll * 0.7, s3 + 3, 3, varB);
+          strokeRedBolt(ctx, sp, clamp01(bt / 0.06), a * (1 - spT * 0.6) * 0.9, 1.0);
+        }
+        glowDot(x1, topY, Hh * 0.12 * (1 - spT * 0.4), [255, 96, 84], a * 0.55);
+        TOT121.lightningHit++;
+      }
+    }
+    ctx.restore();
+  }
+
   /* ── 발광 점(월드 파티클·접촉 섬광) ──────────────────────────────────── */
   const GDOT = new Map();
   function glowDot(x, y, r, rgb, a) {
@@ -11222,20 +11435,22 @@ function v100HwayeongBladeField(c, g, f, age) {
     const t = lt / dur;
     const ca = Math.cos(A), sa = Math.sin(A);
     const grow = easeOut(clamp01(t / 0.42));
-    const fade = 1 - ss(0.52, 1.0, t);
-    if (fade <= 0.015) return;
-    const alpha = Math.min(1, lt / 0.08) * fade;
+    // V12.1 각도 스윕 — 0.065s 머리→꼬리 전개 · 0.150s부터 꼬리 와이프
+    const rev = easeOut(clamp01(lt / 0.065)), wipe = ss(0.150, 0.238, lt);
+    if (wipe >= 0.992) return;
+    const alpha = Math.min(1, lt / 0.045) * (1 - ss(0.86, 1, t) * 0.45);
     const L = r * 1.86 * (0.55 + 0.55 * grow);
     const H = L * (128 / 384) * (1.18 - 0.18 * grow);
     const dist = r * (0.12 + 0.52 * grow);
-    // 1겹 모션블러 잔상
-    if (t > 0.10) {
+    // 1겹 모션블러 잔상 — 늦게 따라 전개되는 스윕 고스트
+    if (lt > 0.03) {
       const g1 = easeOut(clamp01((t - 0.06) / 0.42));
       const d1 = r * (0.10 + 0.46 * g1);
-      blit(SPR.mukya_basic_spear, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.94, H * 0.90, A, alpha * 0.30, false);
+      blitSweepX(SPR.mukya_basic_spear, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.94, H * 0.90, A, alpha * 0.30, false, easeOut(clamp01((lt - 0.022) / 0.075)), ss(0.135, 0.222, lt));
       TOT.ghost++;
     }
-    blit(SPR.mukya_basic_spear, cx + ca * dist, cy + sa * dist * 0.72, L, H, A, alpha, false);
+    blitSweepX(SPR.mukya_basic_spear, cx + ca * dist, cy + sa * dist * 0.72, L, H, A, alpha, false, rev, wipe);
+    TOT121.sweep++; if (wipe > 0.02) TOT121.wipe++; if (rev < 0.999) TOT121.sector += 0;
     // 접지 그림자
     shadowEllipse(cx + ca * r * 0.52, cy + sa * r * 0.52 * 0.72 + r * 0.16, r * 0.95 * (0.5 + 0.5 * grow), r * 0.23, alpha * 0.30);
     // 접촉 섬광 (타격 2번째 박자)
@@ -11259,38 +11474,77 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   }
 
-  /* ── 묵야 고유 스킬 흑린일섬 — 거대 수평/사선 일섬 + 3겹 잔상 + 마찰 스파크 + 흑자 균열 데칼 ── */
+  /* ── 묵야 고유 스킬 흑린일섬 — 부채꼴 0°→155° 고속 스윕 + 날끝 하이라이트 추적 + 꼬리 분열 소멸 ── */
   function drawMukyaSkillHit(cx, cy, A, r, local, i, f, now) {
-    const dur = 0.50, lead = 0.10;
+    const dur = 0.52, lead = 0.10;
     const lt = local + lead; if (lt < 0 || lt > dur) return;
     const t = lt / dur;
-    const grow = easeOut(clamp01(t / 0.30));
-    const fade = 1 - ss(0.46, 1.0, t);
-    if (fade <= 0.015) return;
+    const grow = easeOut(clamp01(t / 0.34));
+    const HW = 1.36;                                  // ±78° → 총 156° 부채꼴 스윕
+    const rev = easeOut(clamp01(lt / 0.088));         // 0.088s 고속 스윕 전개
+    const wipe = ss(0.345, 0.515, lt);               // 꼬리부터 갈라지며 소멸
+    if (wipe >= 0.992) return;
     const ca = Math.cos(A), sa = Math.sin(A);
     const tilt = (i === 0 ? -0.16 : 0.10);
-    const alpha = Math.min(1, lt / 0.05) * fade * (i ? 0.95 : 1.0);
+    const alpha = Math.min(1, lt / 0.04) * (1 - ss(0.80, 1, t) * 0.35) * (i ? 0.95 : 1.0);
     const L = r * 2.28 * (0.78 + 0.30 * grow) * (1 + i * 0.08);
     const H = L * (288 / 640) * (1.24 - 0.24 * grow);
     const dist = r * (0.44 + 0.18 * grow + i * 0.10);
-    // 3겹 잔상 — 실제 궤적 모션블러
-    const DLY = [0.034, 0.068, 0.104], GA = [0.34, 0.20, 0.11];
+    // 3겹 잔상 — 실제 각도 스윕을 늦게 따라오는 부채꼴 고스트
+    const DLY = [0.032, 0.064, 0.098], GA = [0.32, 0.19, 0.10];
     for (let g = 0; g < 3; g++) {
       const lgg = lt - DLY[g]; if (lgg <= 0) continue;
-      const gg = easeOut(clamp01(lgg / (dur * 0.30)));
+      const gg = easeOut(clamp01(lgg / (dur * 0.34)));
       const Lg = r * 2.28 * (0.78 + 0.30 * gg) * (1 + i * 0.08) * (0.92 - 0.05 * g);
       const dg = r * (0.42 + 0.18 * gg + i * 0.10);
-      blit(SPR.mukya_skill_slash, cx + ca * dg, cy + sa * dg * 0.72, Lg, Lg * (288 / 640), A + tilt + (i ? 1 : -1) * 0.035 * (g + 1), alpha * GA[g], false);
+      const rg = easeOut(clamp01(lgg / 0.088)), wg = ss(0.325, 0.497, lgg);
+      if (wg < 0.992) {
+        blitSector(SPR.mukya_skill_slash, cx, cy, A, cx + ca * dg, cy + sa * dg * 0.72, Lg, Lg * (288 / 640), A + tilt + (i ? 1 : -1) * 0.035 * (g + 1), alpha * GA[g], false, -HW + 2 * HW * wg, -HW + 2 * HW * rg);
+        TOT121.sector++; if (wg > 0.02) TOT121.wipe++;
+      }
       TOT.ghost++;
     }
-    // 본체 — 스쿼시·스트레치
-    blit(SPR.mukya_skill_slash, cx + ca * dist, cy + sa * dist * 0.72, L, H, A + tilt + Math.sin(t * 9 + i) * 0.012, alpha, false);
+    // 본체 — 부채꼴 스윕 전개
+    blitSector(SPR.mukya_skill_slash, cx, cy, A, cx + ca * dist, cy + sa * dist * 0.72, L, H, A + tilt + Math.sin(t * 9 + i) * 0.012, alpha, false, -HW + 2 * HW * wipe, -HW + 2 * HW * rev);
+    TOT121.sweep++; TOT121.sector++; if (wipe > 0.02) TOT121.wipe++;
+    // 날끝 하이라이트 스파크 추적 — 스윕 머리를 따라가는 창끝 섬광
+    const hE = -HW + 2 * HW * rev;
+    const tipX = cx + Math.cos(A + hE * 0.88) * r * (1.02 + 0.24 * grow), tipY = cy + Math.sin(A + hE * 0.88) * r * (1.02 + 0.24 * grow) * 0.72 - r * 0.06;
+    if (rev < 0.999) {
+      glowDot(tipX, tipY, r * 0.55, [210, 180, 255], 0.85 * alpha);
+      glowDot(tipX, tipY, r * 0.27, [170, 120, 255], 0.95 * alpha);
+    } else if (lt < 0.22) {
+      glowDot(tipX, tipY, r * 0.46 * (1 - clamp01((lt - 0.088) / 0.13)), [200, 170, 255], 0.62 * alpha);
+    }
+    if (rev >= 0.999 && once(f, 'tip' + i)) {
+      for (let k = 0; k < 6; k++) {
+        const a2 = A + hE * 0.88 + (h01(f.seed + i * 7 + k * 2.3) - 0.5) * 0.9, sp = 130 + h01(f.seed + k * 4.1) * 190;
+        wakePush({ kind: k % 2 ? 'streak' : 'spark', x: f.x + Math.cos(A) * 205 * (f.scale || 1) * 0.86, y: f.y + Math.sin(A) * 205 * (f.scale || 1) * 0.42,
+          vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp * 0.5 - 22, ay: 60, t0: now, life: 0.22 + h01(f.seed + k) * 0.18, sz: 1.4 + h01(f.seed + k * 2) * 1.0, len: 8 + h01(f.seed + k * 3) * 9,
+          col: k % 2 ? '#e6dcff' : '#a678ff', rgb: k % 2 ? [200, 170, 255] : [150, 96, 255], a0: 0.9, seed: f.seed + k });
+      }
+    }
+    // 꼬리부터 갈라지는 소멸 — 와이프가 지나가는 꼬리에서 갈라지는 잔선
+    if (wipe > 0.02 && wipe < 0.99) {
+      const tailA = A + (-HW + 2 * HW * wipe);
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const rr0 = r * (0.56 + 0.26 * k), aOff = 0.04 + 0.055 * k;
+        const sx = cx + Math.cos(tailA + aOff) * rr0, sy = cy + Math.sin(tailA + aOff) * rr0 * 0.72;
+        const len = r * (0.12 + 0.18 * wipe);
+        ctx.globalAlpha = (1 - wipe) * 0.55;
+        ctx.strokeStyle = k % 2 ? '#b48cff' : '#7a44ee'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(tailA + aOff) * len * 0.5, sy + Math.sin(tailA + aOff) * len * 0.5 * 0.72 + 3);
+        ctx.lineTo(sx + Math.cos(tailA + aOff + 0.1) * len, sy + Math.sin(tailA + aOff + 0.1) * len * 0.72 + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     // 접지 그림자 · 바닥 잔광
     const gx = cx + ca * r * 0.62, gy = cy + sa * r * 0.62 * 0.72 + r * 0.22;
     shadowEllipse(gx, gy, r * (0.70 + 0.38 * grow), r * 0.24, alpha * 0.34);
     glowDot(gx, gy, r * 1.15, [120, 62, 230], alpha * 0.30);
-    // 창/검 끝 잔광
-    glowDot(cx + ca * r * 1.2, cy + sa * r * 1.2 * 0.72 - r * 0.1, r * 0.62, [200, 170, 255], alpha * 0.40);
     // 스폰(히트 순간 1회) — 마찰 스파크 · 흑자 균열 데칼 · 카메라 킥
     if (local >= 0 && once(f, 's' + i)) {
       kick(now, i === 0 ? 2.2 : 3.4);
@@ -11332,25 +11586,27 @@ function v100HwayeongBladeField(c, g, f, age) {
     const t = lt / dur;
     const ca = Math.cos(A), sa = Math.sin(A);
     const grow = easeOut(clamp01(t / 0.40));
-    const fade = 1 - ss(0.50, 1.0, t);
-    if (fade <= 0.01) return;
-    const alpha = Math.min(1, lt / 0.07) * fade;
+    // V12.1 각도 스윕 — 0.075s 전개 · 0.170s부터 꼬리 와이프
+    const rev = easeOut(clamp01(lt / 0.075)), wipe = ss(0.170, 0.268, lt);
+    if (wipe >= 0.992) return;
+    const alpha = Math.min(1, lt / 0.045) * (1 - ss(0.84, 1, t) * 0.45);
     const L = r * 2.05 * (0.60 + 0.54 * grow);
     const H = L * (224 / 448) * (1.18 - 0.18 * grow);
     const dist = r * (0.14 + 0.56 * grow);
-    if (t > 0.10) {
+    if (lt > 0.035) {
       const g1 = easeOut(clamp01((t - 0.08) / 0.40));
       const d1 = r * (0.12 + 0.50 * g1);
-      blit(SPR.cheonma_basic_slash, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.90, H * 0.86, A - 0.06, alpha * 0.30, false);
+      blitSweepX(SPR.cheonma_basic_slash, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.90, H * 0.86, A - 0.06, alpha * 0.30, false, easeOut(clamp01((lt - 0.026) / 0.085)), ss(0.155, 0.252, lt));
       TOT.ghost++;
     }
-    if (t > 0.18) {
+    if (lt > 0.065) {
       const g2 = easeOut(clamp01((t - 0.15) / 0.40));
       const d2 = r * (0.10 + 0.44 * g2);
-      blit(SPR.cheonma_basic_slash, cx + ca * d2, cy + sa * d2 * 0.72, L * 0.78, H * 0.78, A - 0.11, alpha * 0.16, false);
+      blitSweepX(SPR.cheonma_basic_slash, cx + ca * d2, cy + sa * d2 * 0.72, L * 0.78, H * 0.78, A - 0.11, alpha * 0.16, false, easeOut(clamp01((lt - 0.052) / 0.095)), ss(0.14, 0.238, lt));
       TOT.ghost++;
     }
-    blit(SPR.cheonma_basic_slash, cx + ca * dist, cy + sa * dist * 0.72 - r * 0.08, L, H, A, alpha, false);
+    blitSweepX(SPR.cheonma_basic_slash, cx + ca * dist, cy + sa * dist * 0.72 - r * 0.08, L, H, A, alpha, false, rev, wipe);
+    TOT121.sweep++; if (wipe > 0.02) TOT121.wipe++;
     shadowEllipse(cx + ca * r * 0.56, cy + sa * r * 0.56 * 0.72 + r * 0.16, r * 0.98 * (0.5 + 0.5 * grow), r * 0.24, alpha * 0.32);
     const fx = cx + ca * r * 1.02, fy = cy + sa * r * 1.02 * 0.72;
     const cT = clamp01((t - 0.34) / 0.32);
@@ -11370,32 +11626,68 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   }
 
-  /* ── 천마 고유 스킬 마중붕천 — 흑적뢰·마염 솟구침 + 바닥 그을음/균열 + 감쇠 카메라 킥 ── */
+  /* ── 천마 고유 스킬 마중붕천 — ① 지면 파쇄(0.05s) → ② 흑적뢰·마염 상향 분출 클립 전개(0.11s, 진짜 번개) → ③ 상단 흩어짐 ── */
   function drawCheonmaSkillHit(cx, cy, A, r, local, i, f, now) {
-    const dur = 0.60, lead = 0.08;
+    const dur = 0.62, lead = 0.08;
     const lt = local + lead; if (lt < 0 || lt > dur) return;
     const t = lt / dur;
-    const rise = clamp01(lt / 0.09);
-    const over = lt < 0.17 ? 1 + 0.16 * Math.sin(clamp01((lt - 0.05) / 0.12) * Math.PI) : 1;
-    const fade = 1 - ss(0.44, 1.0, t);
-    if (fade <= 0.015) return;
     const gx = cx + Math.cos(A) * r * (0.52 + i * 0.20);
     const gy = cy + Math.sin(A) * r * (0.52 + i * 0.20) * 0.72 + r * 0.20;
-    const Hh = r * (1.95 + i * 0.22) * (0.28 + 0.72 * easeOut(rise)) * over;
-    const Wd = Hh * (384 / 512) * (1.36 - 0.36 * rise);
-    const alpha = Math.min(1, lt / 0.05) * fade * (i ? 0.94 : 1.0);
-    shadowEllipse(gx, gy, r * (0.52 + 0.30 * rise), r * 0.18, alpha * 0.50);
-    glowDot(gx, gy - Hh * 0.20, r * 1.25, [255, 96, 80], alpha * 0.34);
-    // 2겹 잔상(위로 쓸어 올리는 잔불)
-    if (lt > 0.05) {
-      const H2 = Hh * 0.92, a2 = alpha * 0.26;
-      blit(SPR.cheonma_skill_eruption, gx, gy - H2 * 0.50 - r * 0.10 * (lt / dur), Wd * 1.14, H2 * 1.06, (i ? -1 : 1) * 0.035, a2, false);
-      TOT.ghost++;
+    const sgn = i ? 1 : -1;
+    // ① 지면 파쇄 (0–0.05s) — 바닥이 먼저 갈라지는 충격
+    if (lt < 0.17) {
+      const p = clamp01(lt / 0.05), q = clamp01((lt - 0.028) / 0.14);
+      if (p > 0) {
+        ringBlit(gx, gy, r * (0.24 + 0.44 * easeOut(p)), [255, 96, 78], (1 - q) * 0.72, 0.42);
+        glowDot(gx, gy + 2, r * (0.40 + 0.30 * easeOut(p)), [255, 84, 70], (1 - q) * (0.40 + 0.28 * p));
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.lineCap = 'round';
+        for (let k = 0; k < 7; k++) {
+          const an = -Math.PI / 2 + (k / 6 - 0.5) * 2.6 + (h01(f.seed + i * 7 + k) - 0.5) * 0.3;
+          const l0 = r * (0.10 + 0.30 * p) * (0.5 + 0.8 * h01(f.seed + k * 2.3));
+          ctx.globalAlpha = (1 - q) * 0.85;
+          ctx.strokeStyle = k % 2 ? '#ff7a5c' : '#8a1d22'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(gx + Math.cos(an) * l0 * 0.4, gy + Math.sin(an) * l0 * 0.28);
+          ctx.lineTo(gx + Math.cos(an) * l0, gy + Math.sin(an) * l0 * 0.55); ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
-    blit(SPR.cheonma_skill_eruption, gx, gy - Hh * 0.50, Wd, Hh, (i ? 0.04 : -0.04) + Math.sin(t * 13 + i) * 0.02, alpha, false);
+    // ② 흑적뢰·마염 상향 분출 (0.02–0.13s 클립 전개)
+    const rise = easeOut(clamp01((lt - 0.02) / 0.11));
+    const over = lt < 0.17 ? 1 + 0.14 * Math.sin(clamp01((lt - 0.05) / 0.12) * Math.PI) : 1;
+    const fade = 1 - ss(0.50, 1.0, t);
+    if (fade <= 0.015) return;
+    const Hh = r * (1.95 + i * 0.22) * (0.30 + 0.70 * rise) * over;
+    const Wd = Hh * (384 / 512) * (1.34 - 0.34 * rise) * 0.94;
+    const alpha = Math.min(1, lt / 0.04) * fade * (i ? 0.94 : 1.0);
+    const flick = 0.86 + 0.14 * (Math.floor(lt * 52 + i * 3 + f.seed) % 2 ? 1 : 0.78);
+    shadowEllipse(gx, gy, r * (0.52 + 0.30 * rise), r * 0.18, alpha * 0.50);
+    glowDot(gx, gy - Hh * 0.20, r * 1.25, [255, 96, 80], alpha * 0.30 * flick);
+    const wipe = ss(0.42, 0.60, lt);                        // 상단 흩어짐 — 위→아래 와이프
+    if (lt > 0.01 && wipe < 0.992) {
+      if (lt > 0.05) {
+        blitSweepY(SPR.cheonma_skill_eruption, gx, gy - Hh * 0.50, Wd * 1.12, Hh * 1.05, sgn * 0.035, alpha * 0.24 * flick, false, easeOut(clamp01((lt - 0.035) / 0.12)), ss(0.44, 0.61, lt));
+        TOT.ghost++;
+      }
+      blitSweepY(SPR.cheonma_skill_eruption, gx, gy - Hh * 0.50, Wd, Hh, sgn * 0.045 + Math.sin(t * 13 + i) * 0.018, alpha * flick, false, rise, wipe);
+      TOT121.sweep++; if (wipe > 0.02) TOT121.wipe++;
+    }
+    // 흑적뢰 — 진짜 번개: 0.04s 초고속 상향 전개 + 포크 2~3줄 + A↔B 플리커 + 접촉 방전 스파크
+    if (lt > 0.03 && lt < 0.43) drawRedBoltUp(gx, gy, Hh, Wd, f.seed + i * 17.3, alpha, lt - 0.03, 2, i);
+    // ③ 상단 흩어짐 — 분출 정점(0.15s) 위로 튀는 잔불·파편
+    if (lt >= 0.15 && once(f, 'top' + i)) {
+      const ty = gy - Hh * 0.92;
+      for (let k = 0; k < 7; k++) {
+        const a2 = -Math.PI / 2 + (h01(f.seed + i * 13 + k * 2.7) - 0.5) * 1.6, sp = 90 + h01(f.seed + k * 4.3) * 170;
+        wakePush({ kind: k % 2 ? 'streak' : 'ember', x: gx + (h01(f.seed + k) - 0.5) * Wd * 0.5, y: ty + h01(f.seed + k * 1.9) * Hh * 0.16,
+          vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, ay: -60, t0: now, life: 0.30 + h01(f.seed + k * 3.1) * 0.30,
+          sz: 1.5 + h01(f.seed + k * 2.1) * 1.2, len: 8 + h01(f.seed + k * 5.1) * 9,
+          col: k % 2 ? '#ff8a6a' : '#e2344a', rgb: k % 2 ? [255, 120, 90] : [230, 60, 80], a0: 0.9, seed: f.seed + k });
+      }
+    }
     // 바닥 섬광 링
     const rr = clamp01(lt / 0.30);
-    if (rr < 1) ringBlit(gx, gy, r * (0.35 + 0.85 * rr), [255, 90, 80], (1 - rr) * 0.50, 0.45);
+    if (rr < 1) ringBlit(gx, gy, r * (0.35 + 0.85 * rr), [255, 90, 80], (1 - rr) * 0.46, 0.45);
     if (local >= 0 && once(f, 's' + i)) {
       kick(now, 4.4 + i * 0.8);
       const wscale = f.scale || 1;
@@ -11434,19 +11726,21 @@ function v100HwayeongBladeField(c, g, f, age) {
     const t = lt / dur;
     const ca = Math.cos(A), sa = Math.sin(A);
     const grow = easeOut(clamp01(t / 0.40));
-    const fade = 1 - ss(0.50, 1.0, t);
-    if (fade <= 0.01) return;
-    const alpha = Math.min(1, lt / 0.06) * fade;
+    // V12.1 각도 스윕 — 0.060s 전개 · 0.140s부터 꼬리 와이프
+    const rev = easeOut(clamp01(lt / 0.060)), wipe = ss(0.140, 0.228, lt);
+    if (wipe >= 0.992) return;
+    const alpha = Math.min(1, lt / 0.04) * (1 - ss(0.86, 1, t) * 0.45);
     const L = r * 2.0 * (0.55 + 0.58 * grow);
     const H = L * (160 / 448) * (1.15 - 0.15 * grow);
     const dist = r * (0.16 + 0.58 * grow);
-    if (t > 0.09) {
+    if (lt > 0.028) {
       const g1 = easeOut(clamp01((t - 0.07) / 0.40));
       const d1 = r * (0.14 + 0.52 * g1);
-      blit(SPR.hwaryeong_basic_thrust, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.92, H * 0.88, A, alpha * 0.28, false);
+      blitSweepX(SPR.hwaryeong_basic_thrust, cx + ca * d1, cy + sa * d1 * 0.72, L * 0.92, H * 0.88, A, alpha * 0.28, false, easeOut(clamp01((lt - 0.02) / 0.07)), ss(0.126, 0.214, lt));
       TOT.ghost++;
     }
-    blit(SPR.hwaryeong_basic_thrust, cx + ca * dist, cy + sa * dist * 0.72, L, H, A, alpha, false);
+    blitSweepX(SPR.hwaryeong_basic_thrust, cx + ca * dist, cy + sa * dist * 0.72, L, H, A, alpha, false, rev, wipe);
+    TOT121.sweep++; if (wipe > 0.02) TOT121.wipe++;
     shadowEllipse(cx + ca * r * 0.55, cy + sa * r * 0.55 * 0.72 + r * 0.16, r * 0.95 * (0.5 + 0.5 * grow), r * 0.23, alpha * 0.28);
     const tx = cx + ca * r * 1.00, ty = cy + sa * r * 1.00 * 0.72;
     const cT = clamp01((t - 0.32) / 0.34);
@@ -11471,37 +11765,71 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   }
 
-  /* ── 화영 고유 스킬 낙화연무 — 다단 사선 매화 검무 아크 + 3D 회전 꽃잎 폭풍 + 낙화 데칼 ── */
-  function drawHwayeongSkillHit(cx, cy, A, r, local, i, f, now) {
-    const dur = 0.42, lead = 0.06;
-    const lt = local + lead; if (lt < 0 || lt > dur) return;
-    const t = lt / dur;
-    const pop = easeOutBack(clamp01(t / 0.34)) * (1 - 0.12 * ss(0.30, 1, t));
-    const fade = 1 - ss(0.44, 1.0, t);
-    if (fade <= 0.015) return;
-    const alpha = Math.min(1, lt / 0.05) * fade * (0.94 - i * 0.06);
-    const aim = A + (i - 1) * 0.42;
+  /* ── 화영 고유 스킬 낙화연무 — 3연속 시간차 사선 검무(1타 -28° → +0.065s 2타 +24° → +0.065s 3타 0° 피니시) + 궤적 따라 터지는 3D 매화 꽃잎 ── */
+  const HW_SLASH = [-0.49, 0.42, 0.0];
+  function drawHwayeongSlash(cx, cy, A, r, lt, i, k, f, now) {
+    const dur = 0.30;
+    if (lt < 0 || lt > dur) return;
+    const tt = lt / dur;
+    const rev = easeOut(clamp01(lt / 0.055));        // 0.055s 부채꼴 스윕 전개
+    const wipe = ss(0.160, 0.295, lt);              // 꼬리 와이프
+    if (wipe >= 0.992 || rev <= 0.004) return;
+    const aim = A + HW_SLASH[k] + (i - 1) * 0.10;
     const gx = cx + Math.cos(aim) * r * (0.46 + i * 0.09);
     const gy = cy + Math.sin(aim) * r * (0.46 + i * 0.09) * 0.72 - r * 0.06;
-    const S = r * (1.20 + i * 0.09) * (0.62 + 0.40 * pop);
-    if (lt > 0.05) {
-      blit(SPR.hwaryeong_skill_dance, gx + Math.cos(aim) * r * 0.06, gy - r * 0.03, S * 0.90, S * 0.90, aim + 0.55 + lt * 2.4, alpha * 0.30, false);
+    const S = r * (1.02 + k * 0.05 + i * 0.07) * (0.68 + 0.34 * rev);
+    const alpha = Math.min(1, lt / 0.03) * (1 - ss(0.80, 1, tt) * 0.4) * (0.92 - k * 0.04);
+    const HW = 0.92;                                  // ±52.7° 부채꼴
+    if (lt > 0.03) {                                  // 고스트 1겹 — 늦게 따라오는 스윕
+      blitSector(SPR.hwaryeong_skill_dance, cx, cy, aim, gx + Math.cos(aim) * r * 0.05, gy - r * 0.03, S * 0.9, S * 0.9, aim + 0.3 * (k - 1) + lt * 1.2, alpha * 0.26, false, -HW + 2 * HW * ss(0.15, 0.28, lt - 0.022), -HW + 2 * HW * easeOut(clamp01((lt - 0.022) / 0.07)));
       TOT.ghost++;
     }
-    blit(SPR.hwaryeong_skill_dance, gx, gy, S, S, aim + (i - 1) * 0.2 + lt * 1.4, alpha, false);
-    shadowEllipse(gx, gy + r * 0.22, r * (0.60 + 0.22 * pop), r * 0.20, alpha * 0.32);
-    glowDot(gx, gy, r * 0.95, [250, 120, 170], alpha * 0.30);
+    blitSector(SPR.hwaryeong_skill_dance, cx, cy, aim, gx, gy, S, S, aim + 0.22 * (k - 1) + lt * 0.9, alpha, false, -HW + 2 * HW * wipe, -HW + 2 * HW * rev);
+    TOT121.sweep++; TOT121.sector++; if (wipe > 0.02) TOT121.wipe++;
+    shadowEllipse(gx, gy + r * 0.22, r * (0.52 + 0.20 * rev), r * 0.18, alpha * 0.26);
+    glowDot(gx, gy, r * 0.80, [250, 120, 170], alpha * 0.24);
+    // 검무 궤적을 따라 시간차로 터지는 3D 매화 꽃잎
+    if (lt >= 0.015) {
+      for (let m = 0; m < 4; m++) {
+        if (lt < 0.02 + m * 0.018 || !once(f, 'bt' + i + k + '_' + m)) continue;
+        const ang = aim + (-0.52 + 0.35 * m) + (h01(f.seed + m) - 0.5) * 0.2;
+        const dd = r * (0.46 + 0.13 * m);
+        const wx = f.x + Math.cos(ang) * dd * 0.94, wy = f.y + Math.sin(ang) * dd * 0.70 - 8;
+        for (let j = 0; j < 2; j++) {
+          const sd = f.seed + i * 31 + k * 17 + m * 5.3 + j * 2.9;
+          wakePush({ kind: 'petal', x: wx + (h01(sd) - 0.5) * 14, y: wy + (h01(sd + 1.3) - 0.5) * 10,
+            vx: Math.cos(ang) * (40 + 60 * h01(sd + 2.1)) + (h01(sd + 3) - 0.5) * 50, vy: -30 - h01(sd + 4.1) * 50, ay: 34, wob: 10, wobF: 7 + j,
+            seed: sd, t0: now, life: 0.44 + h01(sd + 5) * 0.30, sz: 10 + h01(sd + 6) * 6, rot: h01(sd + 7) * TAU, vr: (j ? 2.1 : -1.8), ry0: h01(sd + 8) * TAU, ryV: 6 + j * 2, a0: 0.94 });
+        }
+        TOT121.petalBurst++;
+      }
+    }
+  }
+  function drawHwayeongSkillHit(cx, cy, A, r, local, i, f, now) {
+    const dur = 0.47, lead = 0.06;
+    const lt = local + lead; if (lt < 0 || lt > dur) return;
+    const t = lt / dur;
+    const fade = 1 - ss(0.56, 1.0, t);
+    const pop = easeOut(clamp01(lt / 0.30));
+    // 3연속 시간차 사선 검무 — 1타 → +0.065s 2타 → +0.065s 3타 피니시
+    for (let k = 0; k < 3; k++) drawHwayeongSlash(cx, cy, A, r, lt - k * 0.065, i, k, f, now);
     // 3D 회전 꽃잎 폭풍 — 월드 공간(적·히어로와 같은 좌표계)을 회전하며 흩날린다
-    const nP = 8 + i * 2;
-    for (let k = 0; k < nP; k++) {
-      const sd = f.seed * 3.7 + i * 17 + k * 2.9;
-      const ang = sd + lt * (5.2 + (k % 3) * 1.4) * (k % 2 ? 1 : -1);
-      const rad0 = r * (0.24 + 0.62 * h01(sd + 1.3)) * (0.55 + 0.60 * pop);
-      const pxx = gx + Math.cos(ang) * rad0;
-      const pyy = gy + Math.sin(ang) * rad0 * 0.62 - r * 0.12 * Math.sin(clamp01(t) * Math.PI) * (0.4 + h01(sd + 2.2));
-      const sz = r * (0.20 + 0.14 * h01(sd + 4.1));
-      const ry = sd * 2.1 + lt * (9 + (k % 4) * 2.2);
-      blit3D(SPR.petal_single, pxx, pyy, sz, sz, ang * 0.7 + lt * 2.5, ry, alpha * 0.92);
+    if (fade > 0.015) {
+      const alpha = Math.min(1, lt / 0.05) * fade * (0.90 - i * 0.05);
+      const aim = A + (i - 1) * 0.42;
+      const gx = cx + Math.cos(aim) * r * (0.46 + i * 0.09);
+      const gy = cy + Math.sin(aim) * r * (0.46 + i * 0.09) * 0.72 - r * 0.06;
+      const nP = 6 + i * 2;
+      for (let k = 0; k < nP; k++) {
+        const sd = f.seed * 3.7 + i * 17 + k * 2.9;
+        const ang = sd + lt * (5.2 + (k % 3) * 1.4) * (k % 2 ? 1 : -1);
+        const rad0 = r * (0.24 + 0.62 * h01(sd + 1.3)) * (0.55 + 0.60 * pop);
+        const pxx = gx + Math.cos(ang) * rad0;
+        const pyy = gy + Math.sin(ang) * rad0 * 0.62 - r * 0.12 * Math.sin(clamp01(t) * Math.PI) * (0.4 + h01(sd + 2.2));
+        const sz = r * (0.20 + 0.14 * h01(sd + 4.1));
+        const ry = sd * 2.1 + lt * (9 + (k % 4) * 2.2);
+        blit3D(SPR.petal_single, pxx, pyy, sz, sz, ang * 0.7 + lt * 2.5, ry, alpha * 0.92);
+      }
     }
     if (local >= 0 && once(f, 's' + i)) {
       kick(now, 1.5 + i * 0.25);
@@ -11657,7 +11985,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     if (!v || !G || v.G !== G) return false;
     const D = DBG();
     const pl = G.player, st = G.stats;
-    // 1) 빙혼륜 — 회전 빙청륜(ice_ring) 2~4개 + 잔상 + 접지 그림자
+    // 1) 빙혼륜 — 회전 빙청륜(ice_ring) + 출생 스윕 + 바깥으로 튀는 서리 조각 웨이크 + 잔상 + 접지 그림자
     const blv = G.weapons && G.weapons.binghonryun;
     if (blv && v.orb) {
       const ev = !!G.evolved.binghonryun, o = v.orb;
@@ -11665,8 +11993,10 @@ function v100HwayeongBladeField(c, g, f, age) {
       const count = 2 + Math.floor(blv / 2) + (ev ? 2 : 0);
       const bladeR = (22 + blv * 1.25) * (st.area || 1) * (ev ? 1.16 : 1);
       const Rs = SZ(R), px = SX(pl.x), py = SY(pl.y);
+      if (!o._v121t0 || o._v121t0 > now) o._v121t0 = now;
+      const born = easeOut(clamp01((now - o._v121t0) / 0.22));   // V12.1 출생 스윕
       // 궤도 가이드(은은한 빙안개)
-      for (let k = 0; k < 2; k++) ringBlit(px, py, Rs * (1 - k * 0.08), [150, 214, 240], (ev ? 0.16 : 0.11) * (1 - k * 0.4), 0.86);
+      for (let k = 0; k < 2; k++) ringBlit(px, py, Rs * (1 - k * 0.08), [150, 214, 240], (ev ? 0.16 : 0.11) * (1 - k * 0.4) * born, 0.86);
       const sz = SZ(bladeR) * 2.5 * (ev ? 1.08 : 1);
       for (let i = 0; i < count; i++) {
         const a = o.angle + i / count * TAU;
@@ -11675,82 +12005,141 @@ function v100HwayeongBladeField(c, g, f, age) {
         for (let g = 1; g <= 2; g++) {
           const aa = a - 0.20 * g;
           const gx = px + Math.cos(aa) * Rs, gy = py + Math.sin(aa) * Rs * 0.86;
-          blit(SPR.ice_ring, gx, gy, sz * (1 - 0.06 * g), sz * (1 - 0.06 * g) * 0.86, (aa + Math.PI / 2) + 0.9 * g, (0.30 - 0.11 * g) * (ev ? 1.25 : 1), i % 2 ? -1 : 1);
+          blit(SPR.ice_ring, gx, gy, sz * (1 - 0.06 * g), sz * (1 - 0.06 * g) * 0.86, (aa + Math.PI / 2) + 0.9 * g, (0.30 - 0.11 * g) * (ev ? 1.25 : 1) * born, i % 2 ? -1 : 1);
           TOT.ghost++;
         }
-        shadowEllipse(bx, by + sz * 0.26, sz * 0.36, sz * 0.12, 0.26);
-        blit(SPR.ice_ring, bx, by, sz, sz * 0.86, a + Math.PI / 2 + o.angle * 0.4, ev ? 0.96 : 0.88, i % 2 ? -1 : 1);
-        if (D && D.lum) D.lum(bx, by, sz * 0.55, [150, 214, 240], 0.16, 0.7, 0, 'screen');
+        shadowEllipse(bx, by + sz * 0.26, sz * 0.36, sz * 0.12, 0.26 * born);
+        const rotB = a + Math.PI / 2 + o.angle * 0.4;
+        if (born < 0.999) blitSector(SPR.ice_ring, bx, by, rotB, bx, by, sz, sz * 0.86, rotB, (ev ? 0.96 : 0.88) * born, i % 2 ? -1 : 1, -Math.PI * 0.5, -Math.PI * 0.5 + TAU * born);
+        else blit(SPR.ice_ring, bx, by, sz, sz * 0.86, rotB, ev ? 0.96 : 0.88, i % 2 ? -1 : 1);
+        if (D && D.lum) D.lum(bx, by, sz * 0.55, [150, 214, 240], 0.16 * born, 0.7, 0, 'screen');
+        // 바깥으로 튀는 서리 조각 웨이크
+        if (!o._v121wt || now - o._v121wt > 0.06) {
+          if (i === 0) o._v121wt = now;
+          const wAng = a + 0.45 + (h01(o.angle * 3.1 + i * 1.7) - 0.5) * 0.6;
+          const wrx = pl.x + Math.cos(a) * R * 1.06, wry = pl.y + Math.sin(a) * R * 0.86 * 1.06;
+          wakePush({ kind: 'streak', x: wrx, y: wry, vx: Math.cos(wAng) * (70 + 60 * h01(o.angle + i)), vy: Math.sin(wAng) * (70 + 60 * h01(o.angle + i * 2)) * 0.55 - 14, ay: 0, t0: now,
+            life: 0.24 + 0.18 * h01(i + o.angle * 1.3), sz: 1.3 + 0.9 * h01(i * 2.7), len: 6 + 7 * h01(i * 3.1), col: i % 2 ? '#d8f1ff' : '#9fd6f2', rgb: i % 2 ? [170, 220, 245] : [120, 60, 200], seed: i + o.angle });
+          wakePush({ kind: 'ember', x: wrx, y: wry, vx: Math.cos(wAng) * 26, vy: -10 - 16 * h01(i * 5.1), ay: 0, t0: now, life: 0.30 + 0.2 * h01(i * 4.3), sz: 2.0 + 1.4 * h01(i * 6.1), rgb: [170, 224, 248], a0: 0.8, seed: i });
+          TOT121.iceShard++;
+        }
         F104.orbit++;
       }
     }
-    // 2) 폭염진 — 묵금 도술진(flame_formation) 원화 + 회전 + 상승 불티
+    // 2) 폭염진 — 0°→360° 방사형 점화 스윕 전개 → 중심 폭발·잔불 (과밀도 시 알파·크기 절제)
     if (v.arrays) for (let i = 0; i < v.arrays.length; i++) {
       const z = v.arrays[i];
       const x = SX(z.x), y = SY(z.y), R = SZ(z.r);
       const alpha = ss(0, 0.20, z.t) * (1 - ss(z.dur - 0.32, z.dur, z.t));
       if (alpha <= 0.012) continue;
-      const pop = 0.72 + 0.28 * easeOut(clamp01(z.t / 0.25));
+      let crowd = 0;
+      for (let j = 0; j < v.arrays.length; j++) { const z2 = v.arrays[j]; if (z2 === z || z2.kind !== 'fire') continue; if (Math.hypot(z2.x - z.x, z2.y - z.y) < (z2.r + z.r) * 0.82) crowd++; }
+      const cK = 1 - Math.min(0.42, crowd * 0.20);
+      const pop = 0.72 + 0.28 * easeOut(clamp01(z.t / 0.25)) * (1 - Math.min(0.16, crowd * 0.08));
       const Wd = R * 2.34 * pop, Hd = Wd * (256 / 448);
-      shadowEllipse(x, y + R * 0.06, R * 1.02, R * 0.60, alpha * 0.42);
-      if (D && D.lum) D.lum(x, y, R * 1.25, [236, 180, 96], alpha * 0.22, 0.62, 0, 'screen');
-      blit(SPR.flame_formation, x, y, Wd, Hd, z.t * 0.45 + z.seed, alpha * (z.evo ? 0.96 : 0.9), false);
-      if (z.evo) blit(SPR.flame_formation, x, y, Wd * 0.82, Hd * 0.82, -z.t * 0.6 + z.seed * 2, alpha * 0.52, false);
+      shadowEllipse(x, y + R * 0.06, R * 1.02, R * 0.60, alpha * 0.36 * cK);
+      if (D && D.lum) D.lum(x, y, R * 1.25, [236, 180, 96], alpha * 0.18 * cK, 0.62, 0, 'screen');
+      const igRev = easeOut(clamp01(z.t / 0.13));
+      const rotZ = z.t * 0.45 + z.seed;
+      if (igRev < 0.995) {
+        blitRadialSweep(SPR.flame_formation, x, y, Wd, Hd, rotZ, alpha * (z.evo ? 0.94 : 0.86) * cK, false, igRev);
+        TOT121.ignitionSweep++; TOT121.sector++;
+      } else {
+        blit(SPR.flame_formation, x, y, Wd, Hd, rotZ, alpha * (z.evo ? 0.92 : 0.84) * cK, false);
+        if (z.evo) blit(SPR.flame_formation, x, y, Wd * 0.78, Hd * 0.78, -z.t * 0.6 + z.seed * 2, alpha * 0.30 * cK, false);
+      }
+      TOT121.ignition++;
+      // 점화 완료 순간 — 중심 폭발(1회) + 잔불
+      if (z.t >= 0.13 && once(z, 'burst')) {
+        ringBlit(x, y, R * 0.52, [255, 190, 96], 0.55, 0.60);
+        glowDot(x, y, R * 0.55, [255, 168, 88], 0.55 * cK);
+        for (let k = 0; k < 8; k++) {
+          const a2 = k / 8 * TAU + z.seed, sp = 80 + 90 * h01(z.seed + k);
+          wakePush({ kind: k % 2 ? 'ember' : 'streak', x: z.x + Math.cos(a2) * z.r * 0.35, y: z.y + Math.sin(a2) * z.r * 0.35 * 0.7, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp * 0.55 - 26, ay: -30, t0: now, life: 0.3 + 0.24 * h01(z.seed + k * 3.1), sz: 1.8 + 1.5 * h01(z.seed + k * 2.2), len: 7 + 7 * h01(z.seed + k * 4.4), col: k % 2 ? '#ffc47a' : '#e8823c', rgb: [240, 176, 92], a0: 0.85, seed: z.seed + k });
+        }
+      }
       // 상승 불티
       if (!z._v12t || now - z._v12t > 0.06) {
         z._v12t = now;
-        for (let k = 0; k < 2; k++) wakePush({ kind: 'ember', x: z.x + (Math.random() - 0.5) * z.r * 1.6, y: z.y + (Math.random() - 0.5) * z.r * 0.7, vx: (Math.random() - 0.5) * 20, vy: -52 - Math.random() * 46, ay: -20, t0: now, life: 0.36 + Math.random() * 0.3, sz: 2.0 + Math.random() * 1.6, rgb: k ? [240, 176, 92] : [236, 132, 56], a0: 0.85, seed: z.seed + k });
+        const nE = crowd ? 1 : 2;
+        for (let k = 0; k < nE; k++) wakePush({ kind: 'ember', x: z.x + (Math.random() - 0.5) * z.r * 1.6, y: z.y + (Math.random() - 0.5) * z.r * 0.7, vx: (Math.random() - 0.5) * 20, vy: -52 - Math.random() * 46, ay: -20, t0: now, life: 0.36 + Math.random() * 0.3, sz: 2.0 + Math.random() * 1.6, rgb: k ? [240, 176, 92] : [236, 132, 56], a0: 0.85, seed: z.seed + k });
       }
       F104.arrays++;
     }
-    // 3) 유성창 — 유성창 원화(meteor_spear) + 꼬리 잔상 3겹
+    // 3) 유성창 — 가속 사선 낙하 + 꼬리 와이프 잔상(머리→꼬리 전개 · 꼬리부터 소거)
     if (v.spears) for (let i = 0; i < v.spears.length; i++) {
       const s = v.spears[i];
       const age = s.maxLife - s.life, alpha = ss(0, 0.05, age) * ss(0, 0.09, s.life);
       if (alpha <= 0.01) continue;
       const x = SX(s.x), y = SY(s.y), Rr = SZ(s.r);
-      const L = Rr * (11.4 + (s.evo ? 1.4 : 0)) * (0.82 + 0.18 * ss(0, 0.08, age));
+      const q = clamp01(1 - s.life / Math.max(0.01, s.maxLife));
+      const acc = 0.80 + 0.36 * q;                                 // 비행할수록 길게 늘어나는 가속 스트레치
+      const L = Rr * (11.4 + (s.evo ? 1.4 : 0)) * (0.82 + 0.18 * ss(0, 0.08, age)) * acc;
       const Hh = L * (160 / 448);
+      const rev = easeOut(clamp01(age / 0.05));
       if (s.trail) for (let k = Math.min(s.trail.length - 1, 9); k >= 1; k -= 3) {
         const tpt = s.trail[k];
-        blit(SPR.meteor_spear, SX(tpt.x), SY(tpt.y), L * (0.9 - k * 0.02), Hh * (0.9 - k * 0.02), s.angle, alpha * (0.26 - k * 0.02), false);
+        const wK = clamp01((k - 2) / 8) * 0.85;
+        if (blitSweepX(SPR.meteor_spear, SX(tpt.x), SY(tpt.y), L * (0.9 - k * 0.02), Hh * (0.9 - k * 0.02), s.angle, alpha * (0.26 - k * 0.02), false, 1, wK)) TOT121.meteorWipe++;
         TOT.ghost++;
       }
       shadowEllipse(x, y + Rr * 0.8, Rr * 1.7, Rr * 0.44, alpha * 0.26);
       if (D && D.lum) D.lum(x, y, Rr * 2.6, [236, 190, 120], alpha * 0.16, 0.58, 0, 'screen');
-      blit(SPR.meteor_spear, x + Math.cos(s.angle) * L * 0.16, y + Math.sin(s.angle) * L * 0.16, L * (1.26 - 0.26 * ss(0, 0.06, age)), Hh * (0.86 + 0.14 * ss(0, 0.06, age)), s.angle, alpha, false);
+      blitSweepX(SPR.meteor_spear, x + Math.cos(s.angle) * L * 0.16, y + Math.sin(s.angle) * L * 0.16, L * (1.26 - 0.26 * ss(0, 0.06, age)), Hh * (0.86 + 0.14 * ss(0, 0.06, age)), s.angle, alpha, false, rev, 0);
+      TOT121.sweep++; if (rev < 0.999) TOT121.meteorWipe++;
       if (!s._v12t || now - s._v12t > 0.04) {
         s._v12t = now;
         wakePush({ kind: 'ember', x: s.x, y: s.y, vx: -Math.cos(s.angle) * 40 + (Math.random() - 0.5) * 30, vy: -Math.sin(s.angle) * 40 * 0.6 - 16 + (Math.random() - 0.5) * 20, ay: 0, t0: now, life: 0.2 + Math.random() * 0.16, sz: 1.9 + Math.random() * 1.5, rgb: [240, 190, 120], a0: 0.8, seed: s.seed + now * 5 });
+        if (Math.random() < 0.45) wakePush({ kind: 'streak', x: s.x - Math.cos(s.angle) * s.r * 1.2, y: s.y - Math.sin(s.angle) * s.r * 1.2 * 0.7 + 4, vx: -Math.cos(s.angle) * 50 + (Math.random() - 0.5) * 50, vy: -Math.sin(s.angle) * 30 - 8, ay: 30, t0: now, life: 0.22 + Math.random() * 0.14, sz: 1.2, len: 6 + Math.random() * 6, col: '#d8c2a0', rgb: [214, 196, 164], a0: 0.55, seed: s.seed + now * 3 });
       }
       F104.spears++;
     }
-    // 4) 혈영조 — 혈영조 fx clawSlash → blood_claw 원화
+    // 4) 혈영조 — 발톱 1타 → +0.045s 2타 → +0.045s 3타 시간차 긁기 + 진행 방향 클립 와이프
     if (v.fx) for (let i = 0; i < v.fx.length; i++) {
-      const e = v.fx[i]; const u = (now - e.t0) / e.dur; if (u < 0 || u > 1) continue;
+      const e = v.fx[i];
       const x = SX(e.x), y = SY(e.y);
       if (e.type === 'clawSlash') {
         const R = e.R || SZ(120);
-        const S = R * 1.86 * (0.74 + 0.30 * easeOut(u));
-        const alpha = ss(0, 0.16, u) * (1 - ss(0.5, 1, u));
-        blit(SPR.blood_claw, x + Math.cos(e.a) * R * 0.42, y + Math.sin(e.a) * R * 0.42 * 0.72, S, S * 0.86, e.a - 0.35 + Math.sin(u * 5) * 0.05, alpha * 0.92, e.evo ? 1 : -1);
-        glowDot(x + Math.cos(e.a) * R * 0.5, y + Math.sin(e.a) * R * 0.5 * 0.72, R * 0.36, [180, 56, 68], alpha * 0.20);
+        const cAge = now - e.t0;
+        if (cAge < 0 || cAge > 0.46) { F104.fx++; continue; }
+        const nSt = e.evo ? 4 : 3;
+        for (let k = 0; k < nSt; k++) {
+          const lk = cAge - k * 0.045; if (lk < 0) continue;
+          const uk = clamp01(lk / 0.26);
+          const rev = easeOut(clamp01(lk / 0.05));
+          const wipe = ss(0.165, 0.255, lk);
+          if (wipe >= 0.992) continue;
+          const aK = e.a + (k - (nSt - 1) / 2) * 0.30 + Math.sin(lk * 18) * 0.03;
+          const S = R * 1.86 * (0.70 + 0.34 * easeOut(uk)) * (1 - k * 0.03);
+          const alpha = Math.min(1, lk / 0.03) * (1 - ss(0.78, 1, uk) * 0.45);
+          blitSweepX(SPR.blood_claw, x + Math.cos(aK) * R * 0.42, y + Math.sin(aK) * R * 0.42 * 0.72, S, S * 0.86, aK - 0.35, alpha * 0.92, e.evo ? 1 : -1, rev, wipe);
+          TOT121.clawStroke++; TOT121.sweep++; if (wipe > 0.02) TOT121.wipe++;
+          if (k === 0) glowDot(x + Math.cos(e.a) * R * 0.5, y + Math.sin(e.a) * R * 0.5 * 0.72, R * 0.36, [180, 56, 68], alpha * 0.20);
+        }
         F104.fx++; continue;
       }
       if (e.type === 'clawHit') { F104.fx++; continue; }
     }
-    // 5) 화염선풍 — 화염 회오리 원화(flame_vortex) + 접지 그림자 + 회전 흔들림
+    // 5) 화염선풍 — 내부/외부 2중 역회전 레이어 + 상하 미세 호흡 + 알파 슬림(중앙 주황 덩어리 제거) + 과밀도 완화
     if (v.vortexes) for (let i = 0; i < v.vortexes.length; i++) {
       const q = v.vortexes[i];
       const alpha = ss(0, 0.16, q.t) * ss(0, 0.32, q.life);
       if (alpha <= 0.01) continue;
       const x = SX(q.x), y = SY(q.y), R = SZ(q.r);
-      const Hh = R * (3.1 + (q.evo ? 0.4 : 0)) * (0.72 + 0.28 * ss(0, 0.22, q.t));
+      let crowd = 0;
+      for (let j = 0; j < v.vortexes.length; j++) { const q2 = v.vortexes[j]; if (q2 !== q && Math.hypot(q2.x - q.x, q2.y - q.y) < (q2.r + q.r) * 0.85) crowd++; }
+      const slim = 1 - Math.min(0.42, crowd * 0.20);
+      const breathe = 1 + 0.055 * Math.sin(q.rot * 2.3 + q.seed);           // 상하 미세 호흡
+      const Hh = R * (3.1 + (q.evo ? 0.32 : 0)) * (0.72 + 0.28 * ss(0, 0.22, q.t)) * breathe;
       const Wd = Hh * (288 / 384);
-      shadowEllipse(x, y + R * 0.46, R * 1.06, R * 0.42, alpha * 0.44);
-      if (D && D.lum) D.lum(x, y + R * 0.2, R * 1.2, [240, 150, 70], alpha * 0.22, 0.62, 0, 'screen');
-      blit(SPR.flame_vortex, x + Math.sin(q.rot * 0.7) * R * 0.10, y - Hh * 0.44, Wd, Hh, Math.sin(q.rot * 0.5) * 0.07, alpha * 0.92, q.rot % 2 > 1 ? -1 : 1);
-      if (q.evo) blit(SPR.flame_vortex, x + Math.sin(q.rot * 0.7 + 2) * R * 0.16, y - Hh * 0.40, Wd * 0.82, Hh * 0.86, -Math.sin(q.rot * 0.5) * 0.06, alpha * 0.46, q.rot % 2 > 1 ? 1 : -1);
+      shadowEllipse(x, y + R * 0.46, R * 1.06, R * 0.42, alpha * 0.36 * slim);
+      if (D && D.lum) D.lum(x, y + R * 0.2, R * 1.2, [240, 150, 70], alpha * 0.16 * slim, 0.62, 0, 'screen');
+      // 외곽 레이어 — 시계 방향 회전
+      blit(SPR.flame_vortex, x + Math.sin(q.rot * 0.7) * R * 0.10, y - Hh * 0.44, Wd, Hh, Math.sin(q.rot * 0.5) * 0.07, alpha * 0.70 * slim, q.rot % 2 > 1 ? -1 : 1);
+      // 내부 레이어 — 반대 방향 역회전 + 슬림(0.58 크기)
+      blit(SPR.flame_vortex, x - Math.sin(q.rot * 0.9 + 1.3) * R * 0.07, y - Hh * 0.40, Wd * 0.58, Hh * 0.72, -Math.sin(q.rot * 0.6) * 0.08, alpha * 0.44 * slim, q.rot % 2 > 1 ? 1 : -1);
+      if (q.evo) blit(SPR.flame_vortex, x + Math.sin(q.rot * 0.7 + 2) * R * 0.16, y - Hh * 0.38, Wd * 0.74, Hh * 0.80, -Math.sin(q.rot * 0.5 + 1.1) * 0.06, alpha * 0.26 * slim, q.rot % 2 > 1 ? 1 : -1);
+      TOT121.vortexDual++;
       if (!q._v12t || now - q._v12t > 0.05) {
         q._v12t = now;
         wakePush({ kind: 'ember', x: q.x + Math.cos(q.rot) * q.r * 0.7, y: q.y + Math.sin(q.rot) * q.r * 0.3, vx: (Math.random() - 0.5) * 60, vy: -70 - Math.random() * 70, ay: -30, t0: now, life: 0.3 + Math.random() * 0.26, sz: 1.9 + Math.random() * 1.7, rgb: (Math.random() < 0.5 ? [240, 176, 92] : [236, 110, 50]), a0: 0.85, seed: q.seed + q.rot });
@@ -11765,6 +12154,15 @@ function v100HwayeongBladeField(c, g, f, age) {
       const R = e.R || SZ(30);
       const grow = easeOut(u), fade = 1 - u;
       let sprKey = 'gold_burst', sq = 1, rr = null, alphaK = 1, cy = y;
+      // V12.1 유성창 착탄 먼지·균열 — 창이 멈춘 자리에 흙먼지·균열 데칼
+      if ((e.type === 'spearEnd' || e.type === 'spearHit') && once(e, 'land' + e.type)) {
+        decal({ k: 'crack', x: e.x, y: e.y + 3, r: R * (e.type === 'spearEnd' ? 1.9 : 1.1), life: 1.3, var: Math.floor(e.seed * 3) % 3, rot: e.a || 0, sq: 0.6, a0: 0.7 });
+        for (let k = 0; k < 7; k++) {
+          const a2 = (e.a || 0) + Math.PI + (h01(e.seed + k * 2.1) - 0.5) * 2.2, sp = 80 + h01(e.seed + k * 4.3) * 150;
+          wakePush({ kind: k % 2 ? 'ember' : 'streak', x: e.x, y: e.y + 4, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp * 0.5 - 40, ay: 80, t0: now, life: 0.3 + h01(e.seed + k) * 0.25, sz: 2.2 + h01(e.seed + k * 2) * 1.6, len: 8 + h01(e.seed + k * 3) * 8, col: k % 2 ? '#ffd9a8' : '#c98a52', rgb: [232, 190, 130], a0: 0.85, seed: e.seed + k });
+        }
+        TOT121.meteorLand++;
+      }
       switch (e.type) {
         case 'iceHit': sprKey = 'ice_burst'; sq = 0.72; alphaK = 0.9; break;
         case 'iceNova': sprKey = 'ice_burst'; sq = 0.60; alphaK = 0.92; break;
@@ -11846,13 +12244,35 @@ function v100HwayeongBladeField(c, g, f, age) {
       return { bars, barHp, idx, inBar };
     }
   };
-  window.V120Ult = V120Ult;
+  window.V121Ult = V120Ult; window.V120Ult = V120Ult;
 
-  // 보스 머리 위 ×N 멀티 체력 바 (캔버스 오버레이)
+  /* ── V12.1 보스 HP 바 지연 잔상(Damage Trail) — ~0.30s 유지 후 부드럽게 감쇠 ── */
+  const BOSS_TRAIL = { id: null, hp: 0, hpSeen: 0, tHit: -9, maxHp: 0, last: -9 };
+  function bossTrail(e, now) {
+    if (!e || e.hp <= 0) { BOSS_TRAIL.id = null; return null; }
+    if (BOSS_TRAIL.id !== e.id || BOSS_TRAIL.maxHp !== e.maxHp) { BOSS_TRAIL.id = e.id; BOSS_TRAIL.maxHp = e.maxHp; BOSS_TRAIL.hp = e.hp; BOSS_TRAIL.hpSeen = e.hp; BOSS_TRAIL.tHit = -9; BOSS_TRAIL.last = now; }
+    if (e.hp < BOSS_TRAIL.hpSeen - 0.01) { BOSS_TRAIL.tHit = now; TOT121.trailHit++; }
+    if (e.hp > BOSS_TRAIL.hp) BOSS_TRAIL.hp = e.hp;
+    BOSS_TRAIL.hpSeen = e.hp;
+    const dt = Math.max(0, Math.min(0.06, now - BOSS_TRAIL.last));
+    BOSS_TRAIL.last = now;
+    if (now > BOSS_TRAIL.tHit + 0.30) {
+      const d = BOSS_TRAIL.hp - e.hp;
+      if (d > 0.01) BOSS_TRAIL.hp = Math.max(e.hp, BOSS_TRAIL.hp - Math.max(d * (1 - Math.exp(-dt / 0.12)), dt * BOSS_TRAIL.maxHp * 0.55));
+    }
+    if (BOSS_TRAIL.hp < e.hp) BOSS_TRAIL.hp = e.hp;
+    const info = V120Ult.barsInfo(e), barHp = e.maxHp / info.bars;
+    const tw = clamp01((BOSS_TRAIL.hp - (info.idx - 1) * barHp) / barHp);
+    return { trailW: tw, hold: (now - BOSS_TRAIL.tHit) < 0.30, spent: BOSS_TRAIL.hp > e.hp + 0.01, hp: Math.round(BOSS_TRAIL.hp) };
+  }
+
+  // 보스 머리 위 ×N 멀티 체력 바 (캔버스 오버레이) + V12.1 지연 잔상 게이지
   const BAR_COLORS = ['#d94a3a', '#e0702f', '#d9a23a', '#c2c25a', '#6fc09c', '#3fb8c9', '#4a86d9', '#6d6bd9', '#a05ad9', '#c94f9a'];
   function drawBossOverhead(now) {
-    if (!G || !G.boss || G.boss.hp <= 0) return;
-    const e = G.boss; if (e.spawnT > 0) return;
+    if (!G || !G.boss || G.boss.hp <= 0) { bossTrail(null, now); return; }
+    const e = G.boss;
+    const tr = bossTrail(e, now);
+    if (e.spawnT > 0) return;
     const info = V120Ult.barsInfo(e); if (!info || info.idx <= 0) return;
     const x = SX(e.x), y = SY(e.y) - SZ(e.r * 2.35) - 34 * ZOOM;
     if (x < -120 || x > W + 120 || y < -30 || y > H + 40) return;
@@ -11868,8 +12288,20 @@ function v100HwayeongBladeField(c, g, f, age) {
     ctx.globalAlpha = 0.42; ctx.fillStyle = nextCol;
     ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h, 3.5); ctx.fill();
     ctx.globalAlpha = 1;
-    // 현재 줄 채움
     const fw = Math.max(2, w * info.inBar);
+    // V12.1 지연 잔상 — 깎인 양만큼 현재 채움 오른쪽에 백금/주황 잔상 게이지
+    if (tr && tr.trailW > info.inBar + 0.004) {
+      const tx0 = x - w / 2 + fw, tx1 = x - w / 2 + w * tr.trailW;
+      const tg = ctx.createLinearGradient(tx0, 0, tx1, 0);
+      tg.addColorStop(0, tr.hold ? 'rgba(255,242,216,0.96)' : 'rgba(255,210,156,0.9)');
+      tg.addColorStop(0.55, tr.hold ? 'rgba(255,196,122,0.95)' : 'rgba(250,162,96,0.74)');
+      tg.addColorStop(1, tr.hold ? 'rgba(242,152,92,0.92)' : 'rgba(230,132,82,0.42)');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.roundRect(tx0, y, Math.max(1.5, tx1 - tx0), h, 2.5); ctx.fill();
+      if (tr.hold) { ctx.fillStyle = 'rgba(255,240,212,0.92)'; ctx.fillRect(tx1 - 1.4, y - 1, 2.0, h + 2); }
+      ctx.restore();
+    }
+    // 현재 줄 채움
     const lg = ctx.createLinearGradient(x - w / 2, 0, x - w / 2 + w, 0);
     lg.addColorStop(0, 'rgba(20,10,12,0.85)'); lg.addColorStop(0.45, col); lg.addColorStop(1, '#e8d8c0');
     ctx.fillStyle = lg;
@@ -11887,6 +12319,235 @@ function v100HwayeongBladeField(c, g, f, age) {
     ctx.fillText('×' + info.idx, bx + 13, by + 0.5);
     ctx.restore();
   }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     V12.1 ③ 시각 정리 — 드롭 Z-오더(대형 고유 스킬 뒤 레이어) · 레거시 G.rings 수묵 링 스프라이트
+     ══════════════════════════════════════════════════════════════════════ */
+  let DROPO = null; let DROPC = { skip: false, k: 1 };
+  function dropState() { return DROPO || DROPC; }
+  function bigSkillOn(now) {
+    if (!G || !G.v70 || !G.v70.events) return false;
+    const evs = G.v70.events;
+    for (let i = 0; i < evs.length; i++) { const f = evs[i]; if (f && f.type === 'skill') { const age = now - f.time; if (age >= 0 && age < f.life + 0.02) return true; } }
+    return false;
+  }
+  const RING121 = new Map();
+  function hexRGB121(c) {
+    if (typeof c === 'string') {
+      const m = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(c.trim());
+      if (m) { let h = m[1]; if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+      const r = /^rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(c); if (r) return [+r[1], +r[2], +r[3]];
+    }
+    return [226, 204, 164];
+  }
+  // 부드러운 페이드 기류·수묵 충격 링 스프라이트 (프리렌더 캔버스)
+  function ringSprite121(col) {
+    const rgb = hexRGB121(col), key = rgb.join(',');
+    let cv = RING121.get(key); if (cv) return cv;
+    const S = 192, cx = S / 2;
+    cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d');
+    const rgba = (a) => 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')';
+    const gr = g.createRadialGradient(cx, cx, S * 0.16, cx, cx, S * 0.5);
+    gr.addColorStop(0, rgba(0)); gr.addColorStop(0.50, rgba(0.03)); gr.addColorStop(0.68, rgba(0.26));
+    gr.addColorStop(0.79, rgba(0.72)); gr.addColorStop(0.86, rgba(0.30)); gr.addColorStop(1, rgba(0));
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.globalCompositeOperation = 'destination-out';
+    for (let k = 0; k < 34; k++) {
+      const a0 = h01(k * 13.7 + 1.1) * TAU, span = 0.05 + h01(k * 7.3) * 0.26;
+      g.strokeStyle = 'rgba(0,0,0,' + (0.22 + 0.5 * h01(k * 3.3)).toFixed(3) + ')';
+      g.lineWidth = 3 + h01(k * 5.1) * 9;
+      g.beginPath(); g.arc(cx, cx, S * (0.40 + (h01(k * 9.1) - 0.5) * 0.05), a0, a0 + span); g.stroke();
+    }
+    g.globalCompositeOperation = 'screen';
+    for (let k = 0; k < 20; k++) {
+      const a0 = h01(k * 17.3 + 5.7) * TAU, span = 0.08 + h01(k * 11.9) * 0.3;
+      g.strokeStyle = rgba(0.16 + 0.34 * h01(k * 2.7));
+      g.lineWidth = 1.2 + h01(k * 4.9) * 1.8;
+      g.beginPath(); g.arc(cx, cx, S * (0.385 + (h01(k * 6.1) - 0.5) * 0.03), a0, a0 + span); g.stroke();
+    }
+    if (RING121.size > 40) RING121.clear();
+    RING121.set(key, cv);
+    return cv;
+  }
+  function drawRings121(now) {
+    if (!G || !G.rings || !G.rings.length) return;
+    const rs = G.rings, n = Math.min(rs.length, 26);
+    for (let i = rs.length - n; i < rs.length; i++) {
+      const r = rs[i]; if (!r || r.t < 0 || !(r.life > 0)) continue;
+      const k = clamp01(r.t / r.life);
+      const rr = SZ(r.r || r.maxR || 25);
+      if (rr < 1.5) continue;
+      const x = SX(r.x), y = SY(r.y);
+      if (x < -rr * 1.5 - 50 || x > W + rr * 1.5 + 50 || y < -rr - 50 || y > H + rr + 50) continue;
+      const spr = ringSprite121(r.color || '#dcc8a4');
+      const env = (1 - k) * (1 - k * 0.35) * clamp01(r.t / 0.026);
+      if (env <= 0.012) continue;
+      const wide = Math.min(1.55, 0.88 + ((r.width || 16) / 56));
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = Math.min(1, env * 0.98);
+      ctx.translate(x, y);
+      ctx.scale(1, 0.64);
+      ctx.rotate(0.37 + i * 1.13 + (r.x + r.y) * 0.01);
+      ctx.drawImage(spr, -rr * wide, -rr * wide, rr * 2 * wide, rr * 2 * wide);
+      ctx.restore();
+      TOT121.ring++;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     V12.1 ② 마이크로 런지 & 반동 — 몸동작↔이펙트 물리 동기화 (시각 전용, 판정 좌표 무수정)
+     ══════════════════════════════════════════════════════════════════════ */
+  const LUNGE = { basic: { peak: 5.2, tP: 0.075, tEnd: 0.26 }, skill: { peak: 12.0, tP: 0.105, tEnd: 0.46 } };
+  function lungeOffset(now) {
+    if (!G || !G.v70 || !G.v70.events) return null;
+    const evs = G.v70.events; let bx = 0, by = 0, any = false;
+    for (let i = 0; i < evs.length; i++) {
+      const f = evs[i]; if (!f || f.type === 'ultimate') continue;
+      const age = now - f.time; if (age < 0 || age > 0.5) continue;
+      const pr = f.type === 'basic' ? LUNGE.basic : LUNGE.skill;
+      if (age > pr.tEnd) continue;
+      let e;
+      if (age < pr.tP) e = easeOut(clamp01(age / pr.tP));
+      else { const x = clamp01((age - pr.tP) / (pr.tEnd - pr.tP)); e = Math.exp(-3.4 * x) * Math.cos(x * Math.PI * 1.25); }
+      const mag = pr.peak * e * (f.scale || 1);
+      bx += Math.cos(f.aim) * mag; by += Math.sin(f.aim) * mag * 0.72; any = true;
+    }
+    return any ? { x: bx, y: by } : null;
+  }
+  // 발밑 추진 먼지·기류 웨이크 — 발동 순간 1회
+  function emitLungeDust(now) {
+    if (!G || !G.v70 || !G.v70.events) return;
+    const evs = G.v70.events;
+    for (let i = 0; i < evs.length; i++) {
+      const f = evs[i]; if (!f || f.type === 'ultimate') continue;
+      const age = now - f.time; if (age < 0 || age > 0.07) continue;
+      if (!once(f, 'ldust')) continue;
+      const ca = Math.cos(f.aim), sa = Math.sin(f.aim);
+      const n = f.type === 'basic' ? 4 : 7;
+      for (let k = 0; k < n; k++) {
+        const sp = (f.type === 'basic' ? 60 : 110) + h01(f.seed + k * 3.1) * 60;
+        wakePush({ kind: k % 2 ? 'streak' : 'ember', x: f.x - ca * 10 + (h01(f.seed + k) - 0.5) * 14, y: f.y + 12 + (h01(f.seed + k * 2.3) - 0.5) * 5,
+          vx: -ca * sp * 0.8 + (h01(f.seed + k * 4.7) - 0.5) * 30, vy: -sa * sp * 0.5 * 0.72 - 8 - h01(f.seed + k * 5.3) * 14, ay: 20,
+          t0: now, life: 0.22 + h01(f.seed + k * 6.1) * 0.16, sz: 1.9 + h01(f.seed + k * 7.1) * 1.2, len: 6 + h01(f.seed + k * 8.1) * 6,
+          col: '#d8cdb8', rgb: [214, 200, 176], a0: 0.62, seed: f.seed + k });
+      }
+      TOT121.dust++; TOT121.lunge++;
+    }
+  }
+  try {
+    if (typeof window.drawPlayer === 'function' && !window.drawPlayer.__v121) {
+      const origDrawPlayer = window.drawPlayer;
+      const w = function () {
+        const pl = (G && G.player) || null;
+        let off = null;
+        try { if (pl && typeof screen !== 'undefined' && screen === 'playing') off = lungeOffset(G.time); } catch (e) { off = null; }
+        if (pl && off && (off.x || off.y)) { pl.x += off.x; pl.y += off.y; }
+        let ret;
+        try { ret = origDrawPlayer.apply(this, arguments); }
+        finally { if (pl && off && (off.x || off.y)) { pl.x -= off.x; pl.y -= off.y; } }
+        return ret;
+      };
+      w.__v121 = true; window.drawPlayer = w;
+    }
+  } catch (e) { try { console.error('V121 drawPlayer wrap', e); } catch (_) {} }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     V12.1 흑적뢰(천마 궁극기 · v80_runtime2 cmDarkStorm)도 진짜 번개로 —
+     클립 전개(0.042s) · 포크 2~3줄 · A↔B 반전 플리커(≈36Hz) · 접촉 방전 스파크
+     ══════════════════════════════════════════════════════════════════════ */
+  function reflectPts(pts) {
+    const n = pts.length, a = pts[0], b = pts[n - 1];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+    const out = new Array(n); out[0] = pts[0]; out[n - 1] = pts[n - 1];
+    for (let i = 1; i < n - 1; i++) {
+      const p = pts[i], t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2;
+      const qx = a[0] + dx * t, qy = a[1] + dy * t;
+      out[i] = [qx + (qx - p[0]), qy + (qy - p[1])];
+    }
+    return out;
+  }
+  try {
+    if (typeof window.cmBoltPts === 'function' && typeof window.cmBoltDraw === 'function' && !window.cmBoltDraw.__v121) {
+      const _cmPts = window.cmBoltPts;
+      window.cmBoltDraw = function (c, pts, a, w, seed, nFork, forkLen) {
+        if (!pts || pts.length < 2 || a <= 0.02) return;
+        const nowT = (G && typeof G.time === 'number') ? G.time : 0;
+        let stt = BOLT_T.get(seed);
+        if (!stt || nowT - stt.t0 > 1.5 || nowT < stt.t0) { stt = { t0: nowT - 0.012 }; BOLT_T.set(seed, stt); if (BOLT_T.size > 480) BOLT_T.clear(); }
+        const age = Math.max(0, nowT - stt.t0);
+        const prog = clamp01(age / 0.042);                // 0.03~0.05s 초고속 클립 전개
+        const par = Math.floor(age / 0.028 + seed * 0.37) % 2;
+        const P = par ? reflectPts(pts) : pts;            // A↔B 반전 플리커
+        const a2 = a * (par ? 0.92 : 0.76);
+        c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+        if (prog < 0.995) boltPath(c, P, prog);
+        else { c.beginPath(); c.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) c.lineTo(P[i][0], P[i][1]); }
+        c.globalCompositeOperation = 'screen';
+        c.strokeStyle = 'rgba(150,10,26,' + clamp01(0.44 * a2).toFixed(3) + ')'; c.lineWidth = w * 4.6; c.stroke();
+        c.strokeStyle = 'rgba(250,46,60,' + clamp01(0.84 * a2).toFixed(3) + ')'; c.lineWidth = w * 2.0; c.stroke();
+        c.globalCompositeOperation = 'source-over';
+        c.strokeStyle = 'rgba(12,3,8,' + clamp01(0.97 * a2).toFixed(3) + ')'; c.lineWidth = Math.max(0.55, w); c.stroke();
+        c.globalCompositeOperation = 'screen';
+        c.strokeStyle = 'rgba(255,122,92,' + clamp01(0.5 * a2).toFixed(3) + ')'; c.lineWidth = Math.max(0.45, w * 0.4); c.stroke();
+        // 분기 포크 2~3줄
+        const nF = Math.max(2, Math.min(3, nFork || 2)), n = P.length;
+        for (let k = 0; k < nF; k++) {
+          const sd = seed + k * 13.7 + 5.1;
+          const idx = 1 + Math.floor(h01(sd) * Math.max(1, n - 2));
+          const fp = clamp01((prog - idx / (n - 1)) / 0.35);
+          if (fp <= 0.03) continue;
+          const bx = P[idx][0], by = P[idx][1];
+          const dir = k % 2 ? 1 : -1;
+          const baseA = Math.atan2(P[n - 1][1] - P[0][1], P[n - 1][0] - P[0][0]);
+          const ang = baseA + dir * (0.38 + 0.5 * h01(sd + 2));
+          const fl = (forkLen || 30) * (0.55 + 0.75 * h01(sd + 3));
+          const fpts = _cmPts(bx, by, bx + Math.cos(ang) * fl, by + Math.sin(ang) * fl * 0.8, sd + 4, 5);
+          if (fp < 0.995) boltPath(c, fpts, fp); else { c.beginPath(); c.moveTo(fpts[0][0], fpts[0][1]); for (let i = 1; i < fpts.length; i++) c.lineTo(fpts[i][0], fpts[i][1]); }
+          c.globalCompositeOperation = 'screen';
+          c.strokeStyle = 'rgba(214,22,40,' + clamp01(0.66 * a2).toFixed(3) + ')'; c.lineWidth = Math.max(0.7, w * 1.05); c.stroke();
+          c.globalCompositeOperation = 'source-over';
+          c.strokeStyle = 'rgba(12,3,8,' + clamp01(0.9 * a2).toFixed(3) + ')'; c.lineWidth = Math.max(0.45, w * 0.5); c.stroke();
+          TOT121.fork++;
+        }
+        c.restore();
+        TOT121.bolt++;
+        if (prog >= 0.995) TOT121.lightningHit++;
+      };
+      window.cmBoltDraw.__v121 = true;
+      if (typeof window.cmBoltSpark === 'function' && !window.cmBoltSpark.__v121) {
+        window.cmBoltSpark = function (c, x, y, a, seed, n, L) {
+          if (a <= 0.02) return;
+          c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+          const fi = Math.floor(((G && G.time) || 0) / 0.03) % 2;
+          for (let k = 0; k < n + 2; k++) {
+            const sd = seed + k * 5.7 + 1.3 + fi * 17.3;
+            const an = -Math.PI * 0.5 + (k / Math.max(1, n + 1) - 0.5) * 2.9 + (h01(sd) - 0.5) * 0.5;
+            const ll = L * (0.45 + 0.8 * h01(sd + 2));
+            const sp = _cmPts(x, y, x + Math.cos(an) * ll, y + Math.sin(an) * ll * 0.62, sd + 3, 3.5);
+            const pth = v9sCurve(sp);
+            c.globalCompositeOperation = 'screen';
+            c.strokeStyle = 'rgba(255,42,60,' + clamp01(0.66 * a).toFixed(3) + ')'; c.lineWidth = 1.5; c.stroke(pth);
+            c.globalCompositeOperation = 'source-over';
+            c.strokeStyle = 'rgba(12,3,8,' + clamp01(0.92 * a).toFixed(3) + ')'; c.lineWidth = 0.8; c.stroke(pth);
+            if (k % 2 === 0) {
+              const mid = sp[Math.floor(sp.length / 2)];
+              const a2 = an + (k % 4 === 0 ? 0.5 : -0.5), l2 = ll * 0.42;
+              const sp2 = _cmPts(mid[0], mid[1], mid[0] + Math.cos(a2) * l2, mid[1] + Math.sin(a2) * l2 * 0.7, sd + 9, 2.5);
+              const p2 = v9sCurve(sp2);
+              c.globalCompositeOperation = 'screen'; c.strokeStyle = 'rgba(214,22,40,' + clamp01(0.5 * a).toFixed(3) + ')'; c.lineWidth = 1.0; c.stroke(p2);
+              c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(12,3,8,' + clamp01(0.85 * a).toFixed(3) + ')'; c.lineWidth = 0.55; c.stroke(p2);
+              TOT121.fork++;
+            }
+          }
+          c.restore();
+          TOT121.lightningHit++;
+        };
+        window.cmBoltSpark.__v121 = true;
+      }
+    }
+  } catch (e) { try { console.error('V121 cmBolt', e); } catch (_) {} }
 
   /* ══════════════════════════════════════════════════════════════════════
      레거시 코드 브러시 래핑 — 기본·스킬 브러시는 V12 스프라이트가 대신한다
@@ -11943,41 +12604,54 @@ function v100HwayeongBladeField(c, g, f, age) {
   // V9.8 기본·스킬 코드 오버레이(V98)는 V12 스프라이트가 대신한다 — DBG 플래그로 오프
   try { window.V80DBG = window.V80DBG || {}; window.V80DBG.noBasic = true; } catch (e) {}
 
-  // V52Ink.combat 래퍼 — 레거시 투사체(계열 패밀리) 숨김 + V12 후처리(평타·스킬·임팩트·웨이크·머리 위 바)
+  // V52Ink.combat 래퍼 — 레거시 투사체(계열 패밀리)·레거시 코드 링 숨김 + V12.1 후처리
+  //   (드롭 뒤 레이어 · 마이크로 런지 먼지 · 평타·스킬 스윕 · 수묵 링 · 보스 트레일·머리 위 바)
   try {
-    if (window.V52Ink && typeof V52Ink.combat === 'function' && !V52Ink.combat.__v120) {
+    if (window.V52Ink && typeof V52Ink.combat === 'function' && !V52Ink.combat.__v121) {
       const prevCombat = V52Ink.combat;
       const w = function () {
-        let oP = null;
+        let oP = null, oR = null;
         try {
           if (G && G.projs && G.projs.length) {
             const leg = G.projs.filter(isLegacyProj);
             if (leg.length) { oP = G.projs; G.projs = oP.filter(p => !isLegacyProj(p)); }
           }
+          if (G && G.rings && G.rings.length) { oR = G.rings; G.rings = []; }   // V12.1: 코드 링은 이 레이어가 수묵 링 스프라이트로 그린다
         } catch (e) {}
         let ret;
         try { ret = prevCombat.apply(this, arguments); }
-        finally { if (oP) G.projs = oP; }
+        finally { if (oP) G.projs = oP; if (oR) G.rings = oR; }
         try {
           if (G && typeof screen !== 'undefined' && screen === 'playing') {
-            const ultOn = !!(G.v70 && G.v70.events && G.v70.events.some(f => f.type === 'ultimate' && G.time - f.time < f.life));
-            if (!ultOn) {
-              drawHeroBasics(G.time);
-              drawLegacyProjs(G.time);
-              drawWake12(G.time);
+            const now = G.time;
+            const ultOn = !!(G.v70 && G.v70.events && G.v70.events.some(f => f.type === 'ultimate' && now - f.time < f.life));
+            const big = bigSkillOn(now);
+            DROPC = big ? { skip: true, k: 1 } : { skip: false, k: 1 };
+            if (big) {           // 대형 고유 스킬 중 — 엽전/보석 드롭을 스킬 이펙트 뒤 레이어·0.38α로
+              try {
+                if (window.v3DrawDrops && G.v3 && G.v3.drops && G.v3.drops.length) { DROPO = { skip: false, k: 0.38 }; window.v3DrawDrops(); TOT121.dropBehind++; }
+              } catch (e) {}
+              DROPO = null;
             }
-            drawBossOverhead(G.time);
-          }
-        } catch (e) { try { console.error('V120 post', e); } catch (_) {} }
+            if (!ultOn) {
+              emitLungeDust(now);
+              drawHeroBasics(now);
+              drawLegacyProjs(now);
+              drawWake12(now);
+            }
+            drawRings121(now);
+            drawBossOverhead(now);
+          } else { DROPC = { skip: false, k: 1 }; }
+        } catch (e) { try { console.error('V121 post', e); } catch (_) {} }
         return ret;
       };
-      w.__v120 = true; V52Ink.combat = w;
+      w.__v120 = true; w.__v121 = true; V52Ink.combat = w;
     }
-  } catch (e) { try { console.error('V120 combat wrap', e); } catch (_) {} }
+  } catch (e) { try { console.error('V121 combat wrap', e); } catch (_) {} }
 
-  window.V120Unify = {
-    version: '12.0',
-    style: 'full-unify',
+  window.V121Sweep = {
+    version: '12.1',
+    style: 'sweep-feel',
     sprites: Object.keys(SPR12_DATA),
     _spr: SPR,
     spriteInfo: () => ({ loaded: SPR12_LOADED, total: Object.keys(SPR12_DATA).length, names: Object.keys(SPR12_DATA) }),
@@ -11990,31 +12664,49 @@ function v100HwayeongBladeField(c, g, f, age) {
       kinds: Object.keys(LEGACY_KINDS), sprites: Object.assign({}, FAMILY_SPR), v104: { binghonryun: 'ice_ring', pokyeomjin: 'flame_formation', yuseongchang: 'meteor_spear', hyeolyeongjo: 'blood_claw', hwayeomseonpung: 'flame_vortex' }
     },
     ult: V120Ult,
-    bars: { colors: BAR_COLORS, overhead: true },
-    diagnostics: () => ({
-      sprites: SPR12_LOADED + '/' + Object.keys(SPR12_DATA).length,
-      wake: WK.arr.length,
-      tot: Object.assign({}, TOT),
-      v104: Object.assign({}, F104),
-      boss: G && G.boss ? Object.assign({ hp: Math.round(G.boss.hp), maxHp: Math.round(G.boss.maxHp) }, V120Ult.barsInfo(G.boss)) : null,
-      events: G && G.v70 && G.v70.events ? G.v70.events.filter(f => f.type !== 'ultimate').length : 0,
-      impacts: G && G.v71 && G.v71.impacts ? G.v71.impacts.filter(i => i.type !== 'ultimate').length : 0
-    })
+    bars: { colors: BAR_COLORS, overhead: true, trailHold: 0.30, trailTau: 0.12 },
+    sweep: { linearReveal: [0.055, 0.088], tailWipe: [0.14, 0.52], fanHalf: 1.36, fanDeg: 156, hwayeongStagger: 0.065, hwayeongOffsets: HW_SLASH.slice(), boltReveal: 0.042, boltFlicker: 0.026, clawStagger: 0.045, lunge: LUNGE, dropAlpha: 0.38 },
+    dropState, bossTrail, lungeOffset,
+    diagnostics: () => {
+      let tr = null;
+      try { if (G && G.boss && G.boss.hp > 0) { const q = bossTrail(G.boss, G.time); tr = q ? { trailW: +q.trailW.toFixed(3), hold: q.hold, spent: q.spent } : null; } } catch (e) {}
+      return {
+        sprites: SPR12_LOADED + '/' + Object.keys(SPR12_DATA).length,
+        wake: WK.arr.length,
+        tot: Object.assign({}, TOT),
+        tot121: Object.assign({}, TOT121),
+        v104: Object.assign({}, F104),
+        boss: G && G.boss ? Object.assign({ hp: Math.round(G.boss.hp), maxHp: Math.round(G.boss.maxHp) }, V120Ult.barsInfo(G.boss)) : null,
+        trail: tr,
+        drop: { skip: DROPC.skip, k: DROPC.k, behind: TOT121.dropBehind },
+        events: G && G.v70 && G.v70.events ? G.v70.events.filter(f => f.type !== 'ultimate').length : 0,
+        impacts: G && G.v71 && G.v71.impacts ? G.v71.impacts.filter(i => i.type !== 'ultimate').length : 0,
+        swordWipe: (window.__v121c && window.__v121c.swordWipe) || 0,
+        dokWipe: (window.__v121c && window.__v121c.dokWipe) || 0,
+        mcWipe: (window.__v121c && window.__v121c.mcWipe) || 0,
+        cBolt: (window.__v121c && window.__v121c.cBolt) || 0,
+        cFork: (window.__v121c && window.__v121c.cFork) || 0,
+        cBoltHit: (window.__v121c && window.__v121c.cBoltHit) || 0,
+        cSpark: (window.__v121c && window.__v121c.cSpark) || 0
+      };
+    }
   };
-  window.V120Final = window.V120Unify;
+  window.V120Unify = window.V121Sweep;
+  window.V120Final = window.V121Sweep;
+  window.V121Family = window.V120Family;
 })();
 
 /* ============================================================================
-   강호특공대 V12.0 — 완전판 웹게임 UI 「스킬 체험」 + 보스 ×10 멀티 체력바 HUD
+   강호특공대 V12.1 — 완전판 웹게임 UI 「스킬 체험」 + 보스 ×10 멀티 체력바 HUD
    · 우상단(기본은 접힌 칩) → 열면 V11.3 업그레이드 7종 진화 스킬 즉시 발사 +
      ✦ 현재 영웅 고유 스킬 즉시 발사(흑린일섬·마중붕천·낙화연무) +
      ☠ 보스 즉시 소환(×10 체력바 확인용) + 전장 테스트 웨이브 소환 + 무공 초기화.
    · 화면 상단 보스 체력바(#bossbar)에 ×10 → ×1 배수 배지 + 줄마다 바뀌는 10색 순환 레이어
-     (다음 줄 색상이 뒷배경으로 비침) — updateHud 래퍼로 갱신. 게임 수치·로직 무수정.
+     + V12.1 지연 잔상 게이지(#bosstrail — 깎인 양을 ~0.30s 백금/주황으로 유지 후 감쇠).
    ============================================================================ */
 (function () {
   'use strict';
-  if (window.V120UI) return;
+  if (window.V121UI) return;
   var SKILLS = [
     ['sword', '01 파천검기', '#e0c284'],
     ['butterfly', '02 천접무', '#d97a6e'],
@@ -12057,6 +12749,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     + '#bosstick,#bosstick2,.bosstick2{display:none!important}'
     + '#bossouter{position:relative}'
     + '#bossnext{position:absolute;left:0;top:0;bottom:0;width:100%;background:#3a2a2e;opacity:.42;pointer-events:none;z-index:0}'
+    + '#bosstrail{position:absolute;top:0;bottom:0;left:0;width:0;display:none;pointer-events:none;z-index:0;border-radius:2px}'
     + '#hud #bossfill{position:relative;z-index:1}'
     + '#bossmult{position:absolute;left:2px;right:auto;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;display:none;align-items:center;justify-content:center;'
     + 'min-width:34px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:6px;background:rgba(10,8,12,.9);border:1.5px solid #e0492f;'
@@ -12077,8 +12770,8 @@ function v100HwayeongBladeField(c, g, f, age) {
     document.body.appendChild(chip);
     var pn = document.createElement('div');
     pn.id = 'v112panel'; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'V12.0 스킬 체험');
-    var html = '<div class="hd"><b>스킬 체험 <small>V12.0 통합 리빌드</small></b><button type="button" data-act="close" aria-label="닫기">×</button></div>'
-      + '<div class="sec">✦ 원화 히어로 스킬 (V12.0)</div><div class="grid">'
+    var html = '<div class="hd"><b>스킬 체험 <small>V12.1 각도 스윕</small></b><button type="button" data-act="close" aria-label="닫기">×</button></div>'
+      + '<div class="sec">✦ 원화 히어로 스킬 (V12.1 스윕)</div><div class="grid">'
       + '<button type="button" class="sb unique wide" data-act="unique">✦ 고유 스킬 즉시 발사</button>'
       + '<button type="button" class="sb boss wide" data-act="boss">☠ 보스 소환 · 10줄 체력바</button>'
       + '</div><div class="sec">진화 무공 7종 (V11.3)</div><div class="grid">';
@@ -12115,6 +12808,11 @@ function v100HwayeongBladeField(c, g, f, age) {
         var nx = document.createElement('div'); nx.id = 'bossnext';
         outer.insertBefore(nx, outer.firstChild);
       }
+      if (outer && !$('bosstrail')) {
+        var trh = document.createElement('div'); trh.id = 'bosstrail';
+        var nxe = $('bossnext');
+        if (nxe && nxe.nextSibling) outer.insertBefore(trh, nxe.nextSibling); else outer.appendChild(trh);
+      }
       if (bar && !$('bossmult')) {
         var bd = document.createElement('span'); bd.id = 'bossmult'; bd.textContent = '×10';
         bar.appendChild(bd);
@@ -12131,7 +12829,8 @@ function v100HwayeongBladeField(c, g, f, age) {
     } catch (e) {}
   }
   function syncBossHud() {
-    if (typeof G === 'undefined' || !G || !G.boss) { var bm0 = $('bossmult'); if (bm0 && !G) bm0.classList.remove('on'); return; }
+    if (typeof G === 'undefined' || !G || !G.boss) { var bm0 = $('bossmult'); if (bm0 && !G) bm0.classList.remove('on'); var tr0 = $('bosstrail'); if (tr0) tr0.style.display = 'none'; return; }
+    if (G.boss.hp <= 0) { var trd = $('bosstrail'); if (trd) trd.style.display = 'none'; }
     var e = G.boss, U = window.V120Ult;
     var info = U ? U.barsInfo(e) : null; if (!info) return;
     var fill = $('bossfill'), nx = $('bossnext'), bd = $('bossmult');
@@ -12147,6 +12846,21 @@ function v100HwayeongBladeField(c, g, f, age) {
     bd.style.borderColor = col;
     bd.style.color = '#ffe6c4';
     bd.classList.add('on');
+    /* V12.1 지연 잔상(Damage Trail) — 깎인 양을 ~0.30s 백금/주황으로 유지 후 부드럽게 감쇠 */
+    var trEl = $('bosstrail'), SW = window.V121Sweep;
+    if (trEl && SW && SW.bossTrail) {
+      var tr = null; try { tr = SW.bossTrail(e, G.time); } catch (er) { tr = null; }
+      if (tr && tr.trailW > info.inBar + 0.004) {
+        trEl.style.display = 'block';
+        trEl.style.left = (info.inBar * 100).toFixed(1) + '%';
+        trEl.style.width = Math.max(0.8, (tr.trailW - info.inBar) * 100).toFixed(1) + '%';
+        trEl.style.opacity = tr.hold ? '0.96' : '0.72';
+        trEl.style.background = tr.hold ? 'linear-gradient(90deg,#fff0d2,#ffc578 55%,#f0965c)' : 'linear-gradient(90deg,#ffd39c,#f2a262 60%,#e68452)';
+        trEl.style.boxShadow = tr.hold ? '0 0 8px rgba(255,205,130,.85)' : 'none';
+      } else {
+        trEl.style.display = 'none';
+      }
+    }
   }
   function refreshVis() {
     if (!built) return;
@@ -12245,7 +12959,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function info() {
     var pn = $('v112panel'), chip = $('v112chip'), bd = $('bossmult');
-    return { version: '12.0', built: built, visible: vis, open: open,
+    return { version: '12.1', built: built, visible: vis, open: open,
       chip: !!(chip && chip.offsetParent !== null || (chip && chip.style.display === 'flex')),
       panel: !!(pn && pn.classList.contains('on')),
       buttons: pn ? pn.querySelectorAll('[data-fire]').length : 0,
@@ -12256,8 +12970,9 @@ function v100HwayeongBladeField(c, g, f, age) {
       bossMultText: bd ? bd.textContent : '' };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
-  window.V120UI = { version: '12.0', open: function () { setOpen(true); }, close: function () { setOpen(false); }, toggle: toggle, fire: fire, fireUnique: fireUnique, summonBoss: summonBossNow, wave: wave, reset: resetWeapons, info: info, skills: SKILLS.map(function (s) { return s[0]; }) };
-  window.V113UI = window.V120UI;   // V11.3 호환 별칭
-  window.V112UI = window.V120UI;
+  window.V121UI = { version: '12.1', open: function () { setOpen(true); }, close: function () { setOpen(false); }, toggle: toggle, fire: fire, fireUnique: fireUnique, summonBoss: summonBossNow, wave: wave, reset: resetWeapons, info: info, skills: SKILLS.map(function (s) { return s[0]; }) };
+  window.V120UI = window.V121UI;   // V12.0 호환 별칭
+  window.V113UI = window.V121UI;
+  window.V112UI = window.V121UI;
 })();
 
