@@ -1,0 +1,17 @@
+{
+  "name": "다음 생에는 나를 죽여라",
+  "short_name": "다음생",
+  "description": "죽인 자의 종족으로 다시 태어나는 도트 RPG — 황혼의 목령 마을 V0.1",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    { "src": "assets/ui/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/ui/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
