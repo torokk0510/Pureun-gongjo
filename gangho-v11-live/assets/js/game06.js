@@ -550,7 +550,7 @@ setTimeout(v45ContentFix, 600);
    ====================================================================== */
 function v45Labels(){
   try{
-    if(document.title !== '환생했더니 무림에 떨어졌다 V14.2') document.title = '환생했더니 무림에 떨어졌다 V14.2';
+    if(document.title !== '환생했더니 무림에 떨어졌다 V14.3') document.title = '환생했더니 무림에 떨어졌다 V14.3';
     const sm = qs('.v35brand small'); if(sm && sm.textContent !== 'V6.0') sm.textContent = 'V6.0';
   }catch(e){}
 }

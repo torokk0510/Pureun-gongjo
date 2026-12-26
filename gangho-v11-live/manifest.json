@@ -1,0 +1,16 @@
+{
+ "name": "환생했더니 무림에 떨어졌다",
+ "short_name": "환생무림",
+ "description": "5대 직업 0→4차 전직 · 차수별 궁극기(Q) · 스킨 20종 공격 모션 — 가로 화면 전용 무림 액션",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#08070a",
+ "theme_color": "#0b090d"
+}

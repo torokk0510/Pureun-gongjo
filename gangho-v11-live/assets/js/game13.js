@@ -14927,7 +14927,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function mkAccount() {
     const slots = [mkSlot(0, true), mkSlot(1, false), mkSlot(2, false)];
-    return { v: 142, gold: 0, skins: [], equippedSkin: 'default', codex: { enemies: {}, weapons: {}, jobs: {} }, slots: slots, activeSlot: -1 };
+    return { v: 143, gold: 0, skins: [], equippedSkin: 'default', codex: { enemies: {}, weapons: {}, jobs: {} }, slots: slots, activeSlot: -1 };
   }
   let ACC = mkAccount();
   let saveT = 0;
@@ -15438,12 +15438,12 @@ function v100HwayeongBladeField(c, g, f, age) {
   #v14toast.safe{left:auto;right:108px;top:7px;transform:none;max-width:46vw;text-align:right;font-size:11.5px;padding:6px 11px;
     border-color:rgba(255,210,122,.85);background:rgba(20,15,7,.97);box-shadow:0 4px 14px rgba(0,0,0,.72);animation:v14toastInSafe .18s ease-out;}
   @keyframes v14toastInSafe{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-  @media (max-width:560px){
+  @media (max-width:560px) and (orientation:portrait){
     /* 모바일(390×844): 헤더·로드맵·카드 버튼을 가리지 않도록 모달 하단 도크(정적 안내문 줄 위) */
     #v14toast.safe{left:10px;right:10px;top:auto;bottom:6px;max-width:none;text-align:center;font-size:10.5px;padding:6px 10px;}
   }
   /* 모바일 세로 */
-  @media (max-width:560px){
+  @media (max-width:560px) and (orientation:portrait){
     .v14panel{padding:9px 9px 9px;}
     .v14ttl b{font-size:16px;} .v14ttl i{font-size:9.5px;} .v14ttl s{display:none;}
     .v14acct{gap:4px;font-size:9px;padding-top:5px;} .v14acct span{padding:3px 6px;}
@@ -15515,7 +15515,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   html body #selectscreen .screen-inner > h1.title{white-space:nowrap;letter-spacing:-.045em!important;}
   html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{font-size:clamp(22px,4.6vw,46px)!important;width:100%!important;max-width:100%!important;letter-spacing:-.05em!important;}
   html body #v35headLeft .v35brand b{font-size:12.5px!important;letter-spacing:-.03em!important;}
-  @media (max-width:560px){
+  @media (max-width:560px) and (orientation:portrait){
     html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
     html body #selectscreen .screen-inner > h1.title, html body .screen-inner.compact h1.title{font-size:clamp(16px,5.4vw,28px)!important;}
     .v14road{padding:5px 0 2px;} .v14rd b{font-size:8px;} .v14rd em{display:none;} .v14rd small{font-size:7.5px;}
@@ -15593,7 +15593,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     slotRoot.id = 'v14slotRoot'; slotRoot.className = 'v14root';
     slotRoot.innerHTML = '<div class="v14scrim"></div>'
       + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="3슬롯 캐릭터 선택">'
-      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.2 · 3 SLOTS · 5대 직업</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
+      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.3 · 3 SLOTS · 5대 직업</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
       + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SlotShop">✦ 스킨 상점</button><button type="button" class="v14tbtn" id="v14SlotClose">닫기 ✕</button></div></header>'
       + '<div class="v14acct" id="v14SlotAcct"></div>'
       + '<div class="v14slots" id="v14SlotGrid"></div>'
@@ -15990,14 +15990,28 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
 
   /* ── 스킨 상점 (V14.2 — 전 직업 5명 공용 · 계정 골드 구매 · 영구 해금) ────── */
-  let shopRoot = null, shopFrom = 'lobby';
+  let shopRoot = null, shopFrom = 'lobby', shopJobSel = null;
   function shopJob() {
     try {
+      if (shopJobSel && SKIN_JOBS.indexOf(shopJobSel) >= 0) return shopJobSel;
       const s = activeSlot();
       if (s && s.job !== 'none' && JOBS[s.job] && SKIN_JOBS.indexOf(s.job) >= 0) return s.job;
       if (typeof G !== 'undefined' && G && G.hero && SKIN_JOBS.indexOf(G.hero.id) >= 0) return G.hero.id;
+      if (typeof selectedHero === 'number' && HEROES[selectedHero] && SKIN_JOBS.indexOf(HEROES[selectedHero].id) >= 0) return HEROES[selectedHero].id;
     } catch (e) {}
     return 'mukya';
+  }
+  function renderShopCards() {
+    if (!shopRoot) return;
+    const grid = $id('v14SkinGrid'); if (!grid) return;
+    grid.innerHTML = ['default'].concat(SKIN_ORDER).map(skinCardHTML).join('');
+    refreshSkinShop();
+  }
+  function setShopJob(j) {
+    if (SKIN_JOBS.indexOf(j) < 0) return false;
+    shopJobSel = j;
+    renderShopCards();
+    return true;
   }
   function buySkin(id) {
     if (id === 'default' || !SKIN_PRICE[id]) return false;
@@ -16022,10 +16036,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     shopRoot = document.createElement('div'); shopRoot.id = 'v14skinRoot'; shopRoot.className = 'v14root';
     shopRoot.innerHTML = '<div class="v14scrim"></div>'
       + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="스킨 상점 · 전 직업 공용 4종">'
-      + '<header class="v14head"><div class="v14ttl"><b>스킨 상점</b><i>전 직업(묵야·천마·화영·청운·현무) 공용 4종</i><s>계정 골드로 1회 구매 시 5대 직업·3슬롯 영구 해금 · 장착 즉시 인게임 도트·림라이트·잔상 반영</s></div>'
+      + '<header class="v14head v143shophead"><div class="v14ttl"><b>스킨 상점</b><i>전 직업 공용 4종 · 계정 골드 영구 해금</i><s>5대 직업 · 3슬롯 영구 해금 · 장착 즉시 반영</s></div>'
+      + '<div class="v143shoptabs" id="v143ShopTabs" role="group" aria-label="미리보기 직업 선택">' + JOB_ORDER.map(function (jid) { return '<button type="button" class="v143sjob" data-v143job="' + jid + '" aria-pressed="false" style="--tc:' + JOBS[jid].color + '"><img src="' + JOBS[jid].portrait + '" alt=""><b>' + esc(JOBS[jid].name) + '</b></button>'; }).join('') + '</div>'
       + '<div class="v14tools"><span class="v14gold" id="v14SkinGold">💰 0 G</span><button type="button" class="v14tbtn" id="v14SkinClose">닫기 ✕</button></div></header>'
       + '<div class="v14skingrid" id="v14SkinGrid" role="listbox" aria-label="전 직업 공용 스킨 5종"></div>'
-      + '<footer class="v14foot"><span>장착 상태: <b id="v14SkinCur">기본 스킨</b></span><span id="v14SkinFoot">스킨 가격 — 산타걸 300G · 바니걸 500G · 오피스룩 500G · 레드 비키니 700G (구매 시 전 직업 영구 해금)</span></footer>'
+      + '<footer class="v14foot v143shopfoot"><span>장착 상태: <b id="v14SkinCur">기본 스킨</b></span><span id="v14SkinFoot">산타걸 300G · 바니걸 500G · 오피스룩 500G · 레드 비키니 700G — 구매 시 전 직업 영구 해금</span></footer>'
       + '</section>';
     document.body.appendChild(shopRoot);
     shopRoot.addEventListener('click', (ev) => {
@@ -16034,6 +16049,12 @@ function v100HwayeongBladeField(c, g, f, age) {
       onShopCardClick(c.getAttribute('data-v14skin'));
     });
     $id('v14SkinClose').addEventListener('click', closeSkinShop);
+    const tabWrap = $id('v143ShopTabs');
+    if (tabWrap) tabWrap.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v143job]') : null; if (!b || !b.classList.contains('v143sjob')) return;
+      ev.preventDefault(); ev.stopPropagation();
+      setShopJob(b.getAttribute('data-v143job'));
+    });
   }
   function onShopCardClick(k) {
     if (k !== 'default' && !skinOwned(k)) {
@@ -16055,9 +16076,10 @@ function v100HwayeongBladeField(c, g, f, age) {
     const price = SKIN_PRICE[k] || 0;
     const dot = k === 'default' ? ('assets/v70/' + job + '-00.png') : skinFileOf(job, k);
     const sub = k === 'default' ? (jn + ' · ' + ((JOBS[job] && JOBS[job].weapon) || '기본 무기')) : (jn + ' · ' + ((SKIN_WEAPON[k] && SKIN_WEAPON[k][job]) || s.sub));
-    const art = k === 'default'
-      ? '<span class="v14sart2 base"><img src="' + dot + '" alt="기본 스킨 도트"></span>'
-      : '<span class="v14sart2"><img src="assets/v134/art_' + k + '.webp" alt="' + esc(s.name) + ' 스킨 일러스트" decoding="async"><span class="v14stag">' + (owned ? s.tag : 'LOCKED') + '</span><span class="v14seq">✦ 장착 중</span><span class="v14sdot"><img src="' + dot + '" alt="' + esc(jn) + ' 적용 도트"></span></span>';
+    /* V14.3 — 큰 프리뷰 = 현재 선택 직업의 실제 적용 투명 도트(대기) · 모서리 = 스킨 일러스트 썸네일 */
+    const art = '<span class="v14sart2 base v143dotart" data-v143job="' + job + '"><img class="v143bigdot" src="' + dot + '" alt="' + esc(jn) + ' ' + esc(s.name) + ' 적용 도트" decoding="async">'
+      + (k === 'default' ? '' : '<span class="v143illo"><img src="assets/v134/art_' + k + '.webp" alt="' + esc(s.name) + ' 일러스트" decoding="async"></span>')
+      + '<span class="v14stag">' + (owned ? s.tag : 'LOCKED') + '</span><span class="v14seq">✦ 장착 중</span></span>';
     return '<div class="v14scard' + (owned ? '' : ' locked') + '" data-v14skin="' + k + '" role="option" style="--tc:' + s.tc + '" tabindex="0" aria-label="' + esc(s.name) + ' 스킨 — ' + esc(sub) + '">'
       + art + '<span class="v14smeta2"><span class="v14snm2">' + esc(s.name) + '</span><span class="v14ssub2">' + esc(sub) + '</span><span class="v14sline2">' + esc(s.line) + '</span></span>'
       + '<span class="v14sequip" data-v14equip="' + k + '">' + (owned ? '장착' : ('🔒 ' + price + 'G 구매')) + '</span></div>';
@@ -16065,8 +16087,8 @@ function v100HwayeongBladeField(c, g, f, age) {
   function openSkinShop(from) {
     ensureStyle(); ensureShopUI();
     shopFrom = from || 'lobby';
-    $id('v14SkinGrid').innerHTML = ['default'].concat(SKIN_ORDER).map(skinCardHTML).join('');
-    refreshSkinShop();
+    shopJobSel = null;                 /* 열 때마다 현재 선택 직업을 따라간다 (하드코딩 최초값 없음) */
+    renderShopCards();
     shopRoot.classList.add('on');
     return true;
   }
@@ -16085,7 +16107,11 @@ function v100HwayeongBladeField(c, g, f, age) {
       if (tg && k !== 'default') tg.textContent = owned ? SKIN_INFO[k].tag : 'LOCKED';
     });
     const el = $id('v14SkinCur');
-    if (el) el.textContent = cur === 'default' ? ('기본 스킨 (' + ((JOBS[shopJob()] && JOBS[shopJob()].name) || '묵야') + ')') : (SKIN_INFO[cur].name + ' (' + cur + ')');
+    const jnow = shopJob(), jnowName = (JOBS[jnow] && JOBS[jnow].name) || '묵야';
+    if (el) el.textContent = cur === 'default' ? ('기본 스킨 · ' + jnowName) : (SKIN_INFO[cur].name + ' · ' + jnowName + ' (' + cur + ')');
+    try {
+      shopRoot.querySelectorAll('[data-v143job]').forEach((b) => { if (b.classList.contains('v143sjob')) { const on = b.getAttribute('data-v143job') === jnow; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } });
+    } catch (e) {}
     const gd = $id('v14SkinGold');
     if (gd) gd.textContent = '💰 ' + ACC.gold.toLocaleString() + ' G';
   }
@@ -16442,6 +16468,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     tierUltNames: TIER_ULT_NAMES, tierUltBadge: TIER_ULT_BADGE, tierUltMul: TIER_ULT_MUL, tierUltName: tierUltName,
     skinMeta: SKIN_META, skinFileOf: skinFileOf,
     skin: () => equipSkin(),
+    shopJob: () => shopJob(), setShopJob: setShopJob, renderShopCards: renderShopCards,
+    exportSave: () => JSON.stringify(ACC),
+    importSave: (obj) => { try { if (!obj || typeof obj !== 'object' || !Array.isArray(obj.slots) || !obj.slots.some(s => s && s.exists)) return false; ACC = sanitizeAccount(obj); save(); if (isSlotLobbyOpen()) renderSlots(); updateLobbyBar(); return true; } catch (e) { return false; } },
+    sanitize: sanitizeAccount,
+    resetAccount: () => { ACC = mkAccount(); save(); if (isSlotLobbyOpen()) renderSlots(); updateLobbyBar(); return true; },
     /* V14.1 — 토스트 safe 위치/QA */
     toast: toast,
     toastSafe: () => { const t = $id('v14toast'); return !!(t && t.classList.contains('safe')); },
@@ -17819,7 +17850,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const pn = $id('v112panel'); if (!pn || $id('v142qarow')) return;
     const row = document.createElement('div');
     row.id = 'v142qarow'; row.className = 'v14qa v142qa';
-    row.innerHTML = '<span>V14.2 차수별 Q</span>'
+    row.innerHTML = '<span>V14.3 차수별 Q</span>'
       + '<button type="button" class="sb" data-v142qa="q" data-n="1" style="--c:#9fd8e6">1차 Q</button>'
       + '<button type="button" class="sb" data-v142qa="q" data-n="2" style="--c:#7fd0ec">2차 Q</button>'
       + '<button type="button" class="sb" data-v142qa="q" data-n="3" style="--c:#ffd27a">3차 Q</button>'
@@ -17885,6 +17916,762 @@ function v100HwayeongBladeField(c, g, f, age) {
       };
     }
   });
+  window.V142Polish = API;
+  window.V141Jobs = API;
+  window.V140RPG = API;
+  window.V14RPG = API;
+})();
+
+/* ============================================================================
+   환생했더니 무림에 떨어졌다 V14.3 — 가로화면 전용(Landscape Only) · 정합성·UX 대청소
+   ────────────────────────────────────────────────────────────────────────────
+   ① 가로화면 전용: #v143rotate (수묵+금박 회전 안내) · 전체화면 가로 고정 버튼
+        · innerHeight > innerWidth / orientation:portrait 감지 → 게임 루프 자동 일시정지
+        · 가로 복귀 즉시 해제 · manifest orientation:landscape
+   ② 타이틀 화면: 수묵+금박 엠블럼 로고 (轉生武林 크레스트 + 금박 타이틀 + 5대 직업 미니 배지)
+   ③ 스킨 상점: 5직업 탭 — 현재 선택 직업의 실제 스킨 투명 도트(대기) 큰 프리뷰 + 직업별 무기 문구
+   ④ 전직·궁극기 컷인: 직업별 전용 무기 아이콘 (묵야=창 · 천마=대검 · 화영=쾌검 · 청운=부채 · 현무=권갑)
+   ⑤ 실전 HUD: 상단 우측 '스킬 체험' 버튼 제거 → 일시정지(⏸) 내 '스킬 체험 · QA 패널' 로 이동
+        · '영기 충만 — ...' 알림 띠를 상단 안전 위치(타이머 옆 작은 배지)로 이동
+   ⑥ 3슬롯 로비: '백업/복원' — 세이브 코드(Base64) 복사 / 붙여넣기 복원 (형식 검증 · 손상 코드 방어)
+   ⑦ 스킨 20종 인게임 공격 모션: 대기 도트 ↔ 공격 포즈(_atk) 2프레임 전환
+        · 평타·전용 무공·궁극기 발동 시 _atk 로 즉시 전환 → 0.22~0.28s 후 대기 복귀
+        · 짧은 스쿼시/런지/스미어 잔상 + 림라이트 실루엣 연동 (V14.2 바운스·그림자·림과 결합)
+   ⑧ window.V143Landscape = { version:'14.3', ... } + V142Polish~V14RPG 별칭 유지
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.V143Landscape) return;
+  const VERSION = '14.3';
+  const $id = (x) => document.getElementById(x);
+  const JOBS = ['mukya', 'cheonma', 'hwaryeong', 'cheongun', 'hyeonmu'];
+  const SKINS = ['santa', 'bunny', 'office', 'swimsuit'];
+  const JOB_INFO = {
+    mukya:     { name: '묵야', weapon: '흑룡창',     wep: '창',   color: '#9277ff', art: 'assets/portraits/mukya.webp' },
+    cheonma:   { name: '천마', weapon: '혈마검',     wep: '대검', color: '#dc72f4', art: 'assets/portraits/cheonma.webp' },
+    hwaryeong: { name: '화영', weapon: '매화검',     wep: '쾌검', color: '#fc8eb4', art: 'assets/portraits/hwaryeong.webp' },
+    cheongun:  { name: '청운', weapon: '백학선 부채', wep: '부채', color: '#4fe0c8', art: 'assets/portraits/cheongun.webp' },
+    hyeonmu:   { name: '현무', weapon: '금강 권갑',   wep: '권갑', color: '#ffc94d', art: 'assets/portraits/hyeonmu.webp' }
+  };
+  /* V14.3 — 스킨 20종 공격 포즈(_atk) 정규화 메타 (대기 프레임과 신장·발 접지선 0px 일치) */
+  const ATK_META = {"mukya_santa":{"drawScale":1.14856,"bottomFrac":0.01407,"W":1438,"H":995},"cheonma_office":{"drawScale":1.0215,"bottomFrac":0.047782,"W":238,"H":293},"hwaryeong_santa":{"drawScale":1.0459,"bottomFrac":0.046667,"W":444,"H":300},"cheongun_santa":{"drawScale":1.0312,"bottomFrac":0.050505,"W":300,"H":297},"mukya_bunny":{"drawScale":1.1298,"bottomFrac":0.013553,"W":1084,"H":1033},"mukya_office":{"drawScale":1.0003,"bottomFrac":0.014231,"W":1498,"H":1054},"mukya_swimsuit":{"drawScale":1.0199,"bottomFrac":0.0175,"W":1156,"H":800},"cheonma_santa":{"drawScale":1.06247,"bottomFrac":0.045752,"W":344,"H":306},"cheonma_bunny":{"drawScale":1.00694,"bottomFrac":0.048276,"W":326,"H":290},"cheonma_swimsuit":{"drawScale":1.0355,"bottomFrac":0.050505,"W":320,"H":297},"hwaryeong_bunny":{"drawScale":1.15627,"bottomFrac":0.045045,"W":366,"H":333},"hwaryeong_office":{"drawScale":1.11915,"bottomFrac":0.043614,"W":424,"H":321},"hwaryeong_swimsuit":{"drawScale":1.1191,"bottomFrac":0.046729,"W":418,"H":321},"cheongun_bunny":{"drawScale":1.17839,"bottomFrac":0.04142,"W":356,"H":338},"cheongun_office":{"drawScale":1.07986,"bottomFrac":0.048232,"W":360,"H":311},"cheongun_swimsuit":{"drawScale":1.025,"bottomFrac":0.05102,"W":286,"H":294},"hyeonmu_santa":{"drawScale":1.14006,"bottomFrac":0.042813,"W":344,"H":327},"hyeonmu_bunny":{"drawScale":1.08331,"bottomFrac":0.048077,"W":368,"H":312},"hyeonmu_office":{"drawScale":1.01109,"bottomFrac":0.048276,"W":312,"H":290},"hyeonmu_swimsuit":{"drawScale":1.00344,"bottomFrac":0.051903,"W":350,"H":289}};
+
+  /* ── 직업별 전용 무기 아이콘 (컷인 · V14.3) ─────────────────────────────── */
+  const WEP_SVG = {
+    mukya: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 41 32 16"/><path d="M30 13 42 6 38 18 33 19Z" fill="currentColor" stroke-width="1.6"/><path d="M24 24c3 2 4.4 5 4.6 8.6" stroke-width="1.8"/><path d="M9 39l3 3" stroke-width="2"/></svg>',
+    cheonma: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 37 33 15" stroke-width="5.4"/><path d="M31 12 42 6 38 18 33 17Z" fill="currentColor" stroke-width="1.6"/><path d="M10 30 18 38" stroke-width="3"/><path d="M9 39 13 43" stroke-width="3"/></svg>',
+    hwaryeong: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 39 38 10" stroke-width="2.1"/><path d="M35 8 42 6 40 13Z" fill="currentColor" stroke-width="1.4"/><circle cx="13" cy="35" r="4.2" stroke-width="2.2"/><path d="M9 39 6 42" stroke-width="2.4"/></svg>',
+    cheongun: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 40 8 19a21 21 0 0 1 32 0Z"/><path d="M24 40 13 20M24 40 19 14M24 40 24 12M24 40 29 14M24 40 35 20" stroke-width="1.5"/><circle cx="24" cy="40" r="2.6" fill="currentColor" stroke-width="1.2"/></svg>',
+    hyeonmu: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 30h22v8a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6Z" fill="currentColor" fill-opacity=".22"/><path d="M13 29V18a3.2 3.2 0 0 1 6.4 0v7M19.4 25V15a3.2 3.2 0 0 1 6.4 0v10M25.8 25V17a3.2 3.2 0 0 1 6.4 0v9"/><path d="M32.2 30 38 27" stroke-width="2.4"/></svg>'
+  };
+
+  /* ── V14.3 CSS ──────────────────────────────────────────────────────────── */
+  (function injectCss() {
+    try {
+      if ($id('v143-css')) return;
+      const st = document.createElement('style'); st.id = 'v143-css';
+      st.textContent = [
+        /* ── ① 가로 회전 안내 오버레이 (수묵 + 금박) ── */
+        '#v143rotate{position:fixed;inset:0;z-index:999990;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;',
+        '  padding:26px 22px;overflow:hidden;color:#f6e7c8;background:radial-gradient(ellipse at 50% 20%,#2c2018 0%,#140e0c 52%,#050404 100%);}',
+        '#v143rotate.on{display:flex;}',
+        '@media (orientation:portrait){#v143rotate{display:flex;} body.v143port{overflow:hidden;}}',
+        '#v143rotate::before{content:"";position:absolute;inset:11px;border:1px solid rgba(214,174,96,.6);border-radius:8px;',
+        '  box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),inset 0 0 0 5px rgba(214,174,96,.09);pointer-events:none;}',
+        '#v143rotate::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 112%,rgba(214,174,96,.14),transparent 62%);}',
+        '#v143rotate .v143rt-ink{position:absolute;left:50%;top:48%;width:min(96vw,470px);height:min(96vw,470px);transform:translate(-50%,-50%);opacity:.5;pointer-events:none;}',
+        '#v143rotate>*{position:relative;z-index:1;}',
+        '#v143rotate .v143rt-hanja{font-family:"Noto Serif KR",serif;font-weight:900;font-size:11px;letter-spacing:.54em;text-indent:.54em;color:#d3ad66;margin-bottom:8px;}',
+        '#v143rotate .v143rt-icon{width:clamp(72px,24vw,110px);height:clamp(72px,24vw,110px);color:#e2bd76;filter:drop-shadow(0 0 18px rgba(214,174,96,.55));animation:v143rot 3.4s ease-in-out infinite;}',
+        '@keyframes v143rot{0%,16%{transform:rotate(0)}46%,72%{transform:rotate(-90deg)}100%{transform:rotate(0)}}',
+        '#v143rotate .v143rt-ttl{display:block;font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(21px,6.2vw,30px);letter-spacing:-.02em;color:#fdf0d2;text-shadow:0 2px 0 #1b0e0b,0 5px 20px #000;margin-top:3px;}',
+        '#v143rotate .v143rt-sub{margin-top:7px;font-size:clamp(11px,3.2vw,13px);line-height:1.5;color:#cbb08a;word-break:keep-all;}',
+        '#v143rotate .v143rt-btn{margin-top:17px;cursor:pointer;font:900 14px/1 "Noto Sans KR",sans-serif;color:#1b1204;padding:13px 20px;border-radius:9px;',
+        '  background:linear-gradient(180deg,#ffe9b0,#d4a94d);border:1px solid #8c6b2a;box-shadow:0 5px 16px rgba(0,0,0,.6),0 0 18px rgba(214,174,96,.28);letter-spacing:.01em;}',
+        '#v143rotate .v143rt-btn:active{filter:brightness(.92);}',
+        '#v143rotate .v143rt-msg{margin-top:9px;min-height:15px;font-size:11px;color:#dba76a;max-width:330px;line-height:1.45;word-break:keep-all;}',
+        '#v143rotate .v143rt-foot{position:absolute;left:0;right:0;bottom:18px;font-family:"Noto Serif KR",serif;font-size:9.5px;letter-spacing:.46em;color:#9f8354;opacity:.85;}',
+        '@media (prefers-reduced-motion:reduce){#v143rotate .v143rt-icon{animation:none;transform:rotate(-90deg);}}',
+
+        /* ── ② 타이틀: 수묵+금박 엠블럼 로고 ── */
+        '#v143logo{display:none;}',
+        '#selectscreen.v23splash:not(.v22active) #v143logo{display:flex;flex-direction:column;align-items:center;position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:5;width:min(95vw,880px);pointer-events:none;}',
+        'html body #selectscreen.v23splash:not(.v22active) .screen-inner > h1.title{display:none!important;}',
+        '#v143logo .v143lg-ink{position:absolute;left:50%;top:52%;width:110%;height:142%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7));}',
+        '#v143logo .v143lg-crest{position:relative;display:flex;align-items:center;gap:11px;font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(9px,1.7vh,13px);letter-spacing:.5em;text-indent:.5em;color:#e8c680;text-shadow:0 1px 0 #1a0d06,0 2px 8px #000;}',
+        '#v143logo .v143lg-crest::before,#v143logo .v143lg-crest::after{content:"";width:clamp(28px,6vw,84px);height:1px;background:linear-gradient(90deg,transparent,#d3ab62);}',
+        '#v143logo .v143lg-crest::after{background:linear-gradient(270deg,transparent,#d3ab62);}',
+        '#v143logo .v143lg-title{position:relative;margin:3px 0 0;font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:900;font-size:clamp(22px,3.9vw + 2.6vh,54px);line-height:1.06;letter-spacing:-.035em;white-space:nowrap;',
+        '  background:linear-gradient(180deg,#fffdf2 0%,#fff2c6 34%,#f8d078 56%,#e2ac4c 78%,#f7d58f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;',
+        '  -webkit-text-stroke:1px rgba(46,24,6,.9);filter:drop-shadow(0 2px 0 #1c0e06) drop-shadow(0 4px 4px rgba(0,0,0,.78)) drop-shadow(0 0 18px rgba(255,196,84,.32));}',
+        '#v143logo .v143lg-sub{position:relative;margin-top:5px;padding:2px 16px;font-family:"Noto Serif KR",serif;font-weight:800;font-size:clamp(9px,1.9vh,13px);letter-spacing:.24em;color:#ecd19c;',
+        '  text-shadow:0 1px 0 #1a0d08,0 2px 8px #000;border-top:1px solid rgba(214,174,96,.45);border-bottom:1px solid rgba(214,174,96,.45);background:linear-gradient(90deg,transparent,rgba(12,8,4,.5) 20%,rgba(12,8,4,.5) 80%,transparent);}',
+        '#v143logo .v143lg-jobs{position:relative;margin-top:clamp(5px,1.6vh,11px);display:flex;gap:clamp(4px,.7vw,9px);align-items:stretch;justify-content:center;}',
+        '#v143logo .v143jb{display:flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;border:1px solid rgba(212,170,88,.56);background:linear-gradient(180deg,rgba(28,20,12,.88),rgba(10,8,6,.9));box-shadow:0 2px 9px rgba(0,0,0,.55);}',
+        '#v143logo .v143jb img{width:clamp(19px,4.7vh,30px);height:clamp(19px,4.7vh,30px);border-radius:50%;object-fit:cover;object-position:50% 10%;border:1px solid var(--vc,#d4aa58);}',
+        '#v143logo .v143jb>span{display:flex;flex-direction:column;line-height:1.14;text-align:left;}',
+        '#v143logo .v143jb b{font-family:"Noto Serif KR",serif;font-size:clamp(9px,2vh,13px);color:#fbe7bc;font-weight:900;}',
+        '#v143logo .v143jb i{font-style:normal;font-size:clamp(7px,1.45vh,9.5px);color:#b9a27c;font-weight:700;white-space:nowrap;}',
+        '@media (orientation:landscape) and (max-height:430px){#v143logo{top:2%;} #v143logo .v143lg-jobs{margin-top:5px;} #v143logo .v143lg-sub{margin-top:3px;} }',
+
+        /* ── ③ 스킨 상점: 5직업 탭 + 큰 투명 도트 프리뷰 ── */
+        '.v143shoptabs{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;margin-right:2px;}',
+        '.v143sjob{display:flex;align-items:center;gap:4px;cursor:pointer;padding:2px 8px 2px 2px;border-radius:999px;border:1px solid rgba(200,164,93,.35);background:rgba(20,16,12,.85);color:#cdbb98;font:800 10.5px/1 "Noto Sans KR",sans-serif;white-space:nowrap;}',
+        '.v143sjob img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:1px solid rgba(200,164,93,.4);}',
+        '.v143sjob b{font-weight:800;}',
+        '.v143sjob.on{border-color:var(--tc,#ffe9b0);background:linear-gradient(180deg,rgba(58,46,24,.95),rgba(26,20,10,.95));color:#fff3d2;box-shadow:0 0 0 1px var(--tc,#ffe9b0),0 0 12px rgba(255,214,120,.28);}',
+        '.v143sjob.on img{border-color:var(--tc,#ffe9b0);}',
+        '.v143shophead{flex-wrap:nowrap;min-width:0;}',
+        '.v143shophead .v14ttl{flex:1 1 auto;min-width:0;overflow:hidden;}',
+        '.v143shophead .v14ttl b{flex:none;} .v143shophead .v14ttl i{flex:none;white-space:nowrap;} .v143shophead .v14ttl s{overflow:hidden;text-overflow:ellipsis;min-width:0;}',
+        /* 카드: 큰 프리뷰 = 해당 직업 스킨 투명 도트(대기), 모서리 = 일러스트 썸네일 */
+        '.v14scard .v14sart2.v143dotart{align-items:center;justify-content:center;background:radial-gradient(82% 72% at 50% 42%,color-mix(in srgb,var(--tc,#667) 26%,transparent),rgba(8,9,13,.95) 80%);}',
+        '.v14scard .v14sart2.v143dotart .v143bigdot{position:static!important;inset:auto!important;width:86%!important;height:86%!important;max-height:86%!important;object-fit:contain!important;transform:none!important;image-rendering:auto!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.65))!important;}',
+        '.v14scard .v14sart2.v143dotart:after{display:none!important;}',
+        '.v14scard .v14sart2.v143dotart .v143illo{position:absolute;right:5px;top:5px;width:32%;height:32%;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.22);box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;background:#0b0d13;}',
+        '.v14scard .v14sart2.v143dotart .v143illo img{position:static!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 14%!important;transform:none!important;filter:none!important;}',
+        '.v14scard.locked .v14sart2.v143dotart .v143bigdot{filter:grayscale(.55) brightness(.66) drop-shadow(0 6px 10px rgba(0,0,0,.65))!important;}',
+        '.v14scard.locked .v14sart2.v143dotart .v143illo img{filter:grayscale(.62) brightness(.62)!important;}',
+        '.v14scard .v14sart2.v143dotart .v14stag{top:5px;left:5px;}',
+        '.v14scard .v14sart2.v143dotart .v14seq{top:auto;bottom:5px;right:5px;left:auto;transform:none;}',
+        '.v14scard .v14sline2{white-space:normal!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;min-height:2.4em;}',
+        '.v14scard .v14ssub2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+        '.v143shopfoot{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;} .v143shopfoot span{overflow:hidden;text-overflow:ellipsis;}',
+        '@media (orientation:landscape) and (max-height:430px){',
+        '  .v143sjob{padding:1px 6px 1px 1px;font-size:9px;} .v143sjob img{width:17px;height:17px;}',
+        '  .v143shophead .v14ttl i{font-size:10px;} .v143shophead .v14ttl s{display:none!important;}',
+        '  .v143shophead{gap:6px;} .v143shoptabs{gap:3px;}',
+        '  .v14scard .v14sline2{font-size:8.2px;line-height:1.22;}',
+        '}',
+
+        /* 전직 모달 1차 5장 — 844×390 가로에서 카드 설명 줄바꿈(말줄임 0 · 넘침 0) */
+        '@media (orientation:landscape) and (max-height:430px){',
+        '  .v14jobcard .v14jmeta{min-width:0;overflow:hidden;}',
+        '  .v14jobcard .v14jline{white-space:normal!important;line-height:1.2!important;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}',
+        '}',
+
+        /* ── ④ 컷인: 직업별 전용 무기 배지 ── */
+        '#v55cutin .v143wcut{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:1px;margin-left:6px;padding:4px 7px 3px;border-radius:10px;',
+        '  background:linear-gradient(180deg,rgba(30,22,12,.92),rgba(12,9,6,.92));border:1px solid rgba(226,188,112,.7);box-shadow:0 0 12px rgba(255,205,120,.28);}',
+        '#v55cutin .v143wcut svg{width:clamp(22px,3.6vw,34px);height:clamp(22px,3.6vw,34px);color:#ffe1a0;filter:drop-shadow(0 0 6px var(--accent,#e6c077));}',
+        '#v55cutin .v143wcut em{font-style:normal;font-family:"Noto Serif KR",serif;font-size:clamp(8px,1.4vw,11px);font-weight:900;color:#ffe9b0;letter-spacing:.04em;line-height:1;}',
+        '#v55cutin .v143wcut[data-job="mugmyeong"]{display:none;}',
+
+        /* ── 05 실전 HUD 대청소 ── */
+        '#v112chip{display:none!important;}',
+        '#v112panel{max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;}',
+        '#v112panel.v143qaopen{z-index:99960;top:52px!important;}',
+        '#hud #topcenter #buffline{position:absolute!important;top:0!important;right:calc(100% + 8px)!important;margin:0!important;max-width:44vw;',
+        '  font-size:9px!important;padding:1px 9px!important;border-radius:999px!important;letter-spacing:.02em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.94;',
+        '  background:rgba(16,11,12,.82)!important;color:#ffe9b0!important;border:1px solid rgba(200,164,93,.5)!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important;}',
+        '#hud #topcenter #buffline::before{content:"✦ ";color:#e9c37a;font-size:8px;}',
+        '@media (orientation:landscape) and (max-height:430px){ #hud #topcenter #buffline{font-size:8.5px!important;padding:0 8px!important;right:calc(100% + 6px)!important;max-width:32vw;} }',
+        '@media (max-height:340px){ #hud #topcenter #buffline{display:none!important;} }',
+        '#v143pauseQA{display:none!important;}',
+        '#pausescreen:not(.hidden) #v143pauseQA{display:block!important;}',
+        '#pausescreen .menucol{display:flex;flex-direction:column;}',
+
+        /* ── ⑥ 백업/복원 모달 ── */
+        '#v143backupRoot{z-index:99985;}',
+        '.v143bkpanel{padding:10px 14px;}',
+        '.v143bkbody{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:8px;}',
+        '.v143bkcol{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0;}',
+        '.v143bkcol label{font:800 11px/1.2 "Noto Sans KR",sans-serif;color:#d9bd8b;letter-spacing:.02em;}',
+        '.v143bkcol textarea{flex:1;min-height:0;width:100%;box-sizing:border-box;resize:none;border-radius:8px;border:1px solid rgba(200,164,93,.42);background:rgba(8,9,14,.9);',
+        '  color:#f2e5c8;font:600 10.5px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:7px 8px;word-break:break-all;outline:none;}',
+        '.v143bkcol textarea:focus{border-color:#ffe9b0;}',
+        '.v143bkcol button{align-self:flex-start;cursor:pointer;font:800 11.5px/1 "Noto Sans KR",sans-serif;color:#f1dfb6;background:linear-gradient(180deg,rgba(56,44,22,.95),rgba(26,20,10,.95));border:1px solid rgba(200,164,93,.6);border-radius:7px;padding:8px 12px;}',
+        '.v143bkcol button:hover{border-color:#ffe9b0;color:#fff6dc;}',
+        '#v143BkMsg{flex:none;min-height:18px;padding:5px 2px 0;font:800 11.5px/1.35 "Noto Sans KR",sans-serif;color:#9fb6c8;word-break:keep-all;}',
+        '#v143BkMsg.ok{color:#8ff0c0;} #v143BkMsg.err{color:#ff9d8a;}',
+        '@media (orientation:landscape) and (max-height:430px){ .v143bkpanel{padding:6px 10px;} .v143bkcol label{font-size:9.5px;} .v143bkcol textarea{font-size:9px;padding:5px 6px;} .v143bkcol button{padding:6px 10px;font-size:10.5px;} #v143BkMsg{font-size:10px;min-height:14px;padding-top:3px;} }'
+      ].join('\n');
+      document.head.appendChild(st);
+    } catch (e) {}
+  })();
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ① 가로화면 전용 — 회전 안내 오버레이 + 자동 일시정지 + 전체화면 가로 고정
+     ════════════════════════════════════════════════════════════════════════ */
+  const ROT_HTML = ''
+    + '<svg class="v143rt-ink" viewBox="0 0 400 400" aria-hidden="true">'
+    + '<defs><radialGradient id="v143inkg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#d9b46a" stop-opacity=".42"/><stop offset="58%" stop-color="#8a6a3a" stop-opacity=".16"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient></defs>'
+    + '<circle cx="200" cy="200" r="182" fill="url(#v143inkg)"/>'
+    + '<path d="M200 22c92 0 176 68 178 164 2 100-74 190-178 192C98 380 20 300 22 196 24 94 104 22 200 22Z" fill="none" stroke="#d9b46a" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round"/>'
+    + '<path d="M52 206c18-72 76-124 148-124 66 0 122 40 146 102" fill="none" stroke="#e6c682" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>'
+    + '<path d="M340 212c-8 82-70 142-154 146-74 4-138-38-164-106" fill="none" stroke="#8a6a3a" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>'
+    + '</svg>'
+    + '<div class="v143rt-hanja">轉 生 武 林 · 橫 屛 專 用</div>'
+    + '<svg class="v143rt-icon" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<rect x="40" y="22" width="40" height="76" rx="9"/>'
+    + '<path d="M50 32h20v48H50z" fill="currentColor" fill-opacity=".14"/>'
+    + '<circle cx="60" cy="88" r="2.6" fill="currentColor" stroke="none"/>'
+    + '<path d="M20 66A44 44 0 0 1 34 32"/>'
+    + '<path d="M24 34l10 1-3 10"/>'
+    + '<path d="M100 54A44 44 0 0 1 86 88"/>'
+    + '<path d="M96 86l-10-1 3-10"/>'
+    + '</svg>'
+    + '<b class="v143rt-ttl" id="v143rotTtl">화면을 가로로 돌려주세요</b>'
+    + '<div class="v143rt-sub">가로 화면 전용 — 가로로 돌리면 전장과 HUD가 넓고 시원하게 펼쳐집니다</div>'
+    + '<button type="button" class="v143rt-btn" id="v143rotBtn">⤢ 전체화면으로 가로 고정</button>'
+    + '<div class="v143rt-msg" id="v143rotMsg" role="status"></div>'
+    + '<div class="v143rt-foot">江 湖 · 15세 이용가</div>';
+
+  let autoPausedByPortrait = false;
+  function portraitNow() {
+    try { return window.innerHeight > window.innerWidth; } catch (e) { return false; }
+  }
+  async function lockLandscape() {
+    const msg = $id('v143rotMsg');
+    let fsOk = false, lockOk = false;
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) { try { await req.call(el, { navigationUI: 'hide' }); fsOk = true; } catch (e) { try { req.call(el); fsOk = true; } catch (e2) {} } }
+      } else fsOk = true;
+    } catch (e) {}
+    try {
+      const so = window.screen && window.screen.orientation;
+      if (so && typeof so.lock === 'function') { await so.lock('landscape'); lockOk = true; }
+    } catch (e) {}
+    if (msg) {
+      if (fsOk || lockOk) msg.textContent = '전체화면 가로 고정을 시도했어요 — 화면이 돌아가지 않으면 기기를 가로로 돌려주세요';
+      else msg.textContent = '이 브라우저는 전체화면 가로 고정을 지원하지 않아요 — 기기를 직접 가로로 돌려주세요';
+    }
+    setTimeout(syncOrientation, 120);
+    return { fsOk: fsOk, lockOk: lockOk };
+  }
+  function syncOrientation() {
+    const p = portraitNow();
+    try { document.body.classList.toggle('v143port', p); } catch (e) {}
+    const ov = $id('v143rotate');
+    if (ov) { ov.classList.toggle('on', p); ov.setAttribute('aria-hidden', p ? 'false' : 'true'); }
+    let scr = null; try { scr = (typeof screen !== 'undefined') ? screen : null; } catch (e) {}
+    if (p) {
+      if (scr === 'playing') {
+        try { if (typeof pauseGame === 'function') { pauseGame(); autoPausedByPortrait = true; } } catch (e) {}
+      }
+    } else if (autoPausedByPortrait) {
+      try {
+        const ps = $id('pausescreen');
+        if (scr === 'paused' && typeof resumeGame === 'function' && ps && !ps.classList.contains('hidden')) { resumeGame(); autoPausedByPortrait = false; }
+        else if (scr !== 'paused') autoPausedByPortrait = false;
+      } catch (e) { autoPausedByPortrait = false; }
+    }
+  }
+  function buildRotate() {
+    if ($id('v143rotate')) return;
+    const d = document.createElement('div');
+    d.id = 'v143rotate'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '가로 화면 전용 안내');
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = ROT_HTML;
+    document.body.appendChild(d);
+    const b = $id('v143rotBtn');
+    if (b) b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); lockLandscape(); });
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ② 타이틀 — 수묵+금박 엠블럼 로고 + 5대 직업 미니 배지
+     ════════════════════════════════════════════════════════════════════════ */
+  function buildTitleLogo() {
+    if ($id('v143logo')) return;
+    const ss = $id('selectscreen'); if (!ss) return;
+    const inner = ss.querySelector('.screen-inner'); if (!inner) return;
+    const h1 = inner.querySelector('h1.title'); if (!h1) return;
+    const logo = document.createElement('div');
+    logo.id = 'v143logo';
+    logo.innerHTML = ''
+      + '<svg class="v143lg-ink" viewBox="0 0 900 260" preserveAspectRatio="none" aria-hidden="true">'
+      + '<defs>'
+      + '<linearGradient id="v143lgold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c79a45" stop-opacity="0"/><stop offset="14%" stop-color="#f3d489"/><stop offset="50%" stop-color="#fff0c0"/><stop offset="86%" stop-color="#e3b964"/><stop offset="100%" stop-color="#c79a45" stop-opacity="0"/></linearGradient>'
+      + '<radialGradient id="v143link" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#070605" stop-opacity=".94"/><stop offset="62%" stop-color="#0a0806" stop-opacity=".82"/><stop offset="100%" stop-color="#0a0806" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<ellipse cx="450" cy="126" rx="438" ry="112" fill="url(#v143link)"/>'
+      + '<path d="M24 152C128 92 296 62 470 66c150 3 286 26 406 68-118 8-250 10-390 8-136-2-274-2-462 10Z" fill="#080604" fill-opacity=".55"/>'
+      + '<path d="M60 190c150-26 330-32 512-14 94 9 190 24 268 42" fill="none" stroke="url(#v143lgold)" stroke-width="3.2" stroke-linecap="round"/>'
+      + '<path d="M98 204c138-18 300-22 452-10" fill="none" stroke="#f0d08a" stroke-opacity=".42" stroke-width="1.2" stroke-linecap="round"/>'
+      + '<path d="M52 78 44 92l12 4-12 4 8 14" fill="none" stroke="#d9b46a" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>'
+      + '<path d="M848 78l8 14-12 4 12 4-8 14" fill="none" stroke="#d9b46a" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</svg>'
+      + '<div class="v143lg-crest">轉 生 武 林</div>'
+      + '<div class="v143lg-title" id="v143lgTitle">환생했더니 무림에 떨어졌다</div>'
+      + '<div class="v143lg-sub">轉生武林 · 5대 직업 4차 전직</div>'
+      + '<div class="v143lg-jobs">' + JOBS.map(function (j) {
+          const ji = JOB_INFO[j];
+          return '<span class="v143jb" style="--vc:' + ji.color + '"><img src="' + ji.art + '" alt="' + ji.name + '" loading="eager"><span><b>' + ji.name + '</b><i>' + ji.wep + ' · ' + ji.weapon + '</i></span></span>';
+        }).join('') + '</div>';
+    h1.parentNode.insertBefore(logo, h1);
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ④ 컷인 — 직업별 전용 무기 아이콘
+     ════════════════════════════════════════════════════════════════════════ */
+  function setCutinWeapon(jobId) {
+    try {
+      const o = $id('v55cutin'); if (!o) return;
+      let w = o.querySelector('.v143wcut');
+      if (!w) {
+        w = document.createElement('span'); w.className = 'v143wcut';
+        const img = o.querySelector('img'), dv = o.querySelector('div');
+        if (img && img.nextSibling) o.insertBefore(w, img.nextSibling); else if (dv) dv.parentNode.insertBefore(w, dv); else o.appendChild(w);
+      }
+      const jid = (jobId && WEP_SVG[jobId]) ? jobId : 'mugmyeong';
+      if (w.getAttribute('data-job') !== jid) {
+        w.setAttribute('data-job', jid);
+        w.innerHTML = (jid === 'mugmyeong') ? '' : (WEP_SVG[jid] + '<em>' + JOB_INFO[jid].wep + '</em>');
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('v55ultimate', function (ev) {
+    try { setCutinWeapon(ev && ev.detail ? ev.detail.id : null); } catch (e) {}
+  });
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ⑤ 일시정지 내 QA 패널 진입 · 스킬 체험 버튼 제거
+     ════════════════════════════════════════════════════════════════════════ */
+  function openSkillTest() {
+    const pn = $id('v112panel'); if (!pn) return false;
+    pn.classList.add('on', 'v143qaopen');
+    const chip = $id('v112chip'); if (chip) chip.classList.add('on');
+    return true;
+  }
+  function closeSkillTest() {
+    const pn = $id('v112panel'); if (!pn) return false;
+    pn.classList.remove('on', 'v143qaopen');
+    const chip = $id('v112chip'); if (chip) chip.classList.remove('on');
+    return true;
+  }
+  function openSkillTestFromPause() {
+    try { if (typeof resumeGame === 'function') resumeGame(); } catch (e) {}
+    setTimeout(function () {
+      try { if (window.V121UI && typeof window.V121UI.open === 'function') window.V121UI.open(); } catch (e) {}
+      try { openSkillTest(); } catch (e) {}
+    }, 90);
+    return true;
+  }
+  function ensurePauseQA() {
+    const ps = $id('pausescreen'); if (!ps || $id('v143pauseQA')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'v143pauseQA'; b.className = 'menubtn'; b.textContent = '✦ 스킬 체험 · QA 패널';
+    b.style.cssText = 'margin-top:8px;cursor:pointer;';
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openSkillTestFromPause(); });
+    const skin = $id('v14pauseSkin'); const rs = $id('resumebtn');
+    const anchor = skin || rs;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    else { const col = ps.querySelector('.menucol') || ps.querySelector('.panel') || ps; col.appendChild(b); }
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ⑥ 세이브 백업 / 복원 (3슬롯 로비 상단)
+     ════════════════════════════════════════════════════════════════════════ */
+  const BK_PREFIX = 'GHV143:';
+  function b64enc(str) { try { return btoa(unescape(encodeURIComponent(str))); } catch (e) { return ''; } }
+  function b64dec(b64) { try { return decodeURIComponent(escape(atob(String(b64).replace(/\s+/g, '')))); } catch (e) { return null; } }
+  function exportCode() {
+    try { const api = window.V143Landscape || window.V142Polish || window.V140RPG; const js = api && api.exportSave ? api.exportSave() : null; if (!js) return ''; return BK_PREFIX + b64enc(js); } catch (e) { return ''; }
+  }
+  function parseBackupCode(txt) {
+    let s = String(txt == null ? '' : txt).trim();
+    if (!s) return { ok: false, why: '세이브 코드가 비어 있습니다' };
+    if (s.indexOf(BK_PREFIX) === 0) s = s.slice(BK_PREFIX.length).trim();
+    let json = null;
+    if (s.charAt(0) === '{') json = s;
+    else {
+      if (!/^[A-Za-z0-9+/=\s]+$/.test(s)) return { ok: false, why: '세이브 코드 형식이 아닙니다 (Base64 문자가 아닙니다)' };
+      json = b64dec(s);
+      if (json == null) return { ok: false, why: '세이브 코드를 해독할 수 없습니다 (손상된 코드)' };
+    }
+    let obj; try { obj = JSON.parse(json); } catch (e) { return { ok: false, why: '세이브 데이터가 손상되었습니다 (JSON 형식 오류)' }; }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !Array.isArray(obj.slots)) return { ok: false, why: '세이브 데이터 형식이 아닙니다 (슬롯 정보 없음)' };
+    if (Number(obj.v) < 140) return { ok: false, why: '지원하지 않는 세이브 버전입니다 (v' + String(obj.v) + ')' };
+    const ex = obj.slots.filter(function (s) { return s && s.exists; });
+    if (!ex.length) return { ok: false, why: '복원할 캐릭터가 없는 세이브입니다' };
+    return { ok: true, obj: obj, characters: ex.length, gold: Math.max(0, Math.floor(Number(obj.gold) || 0)), skins: Array.isArray(obj.skins) ? obj.skins.length : 0 };
+  }
+  function setBkMsg(text, cls) {
+    const m = $id('v143BkMsg'); if (!m) return;
+    m.textContent = text || ''; m.className = 'v143bkmsg' + (cls ? ' ' + cls : '');
+  }
+  function ensureBackupUI() {
+    if ($id('v143backupRoot')) return;
+    const root = document.createElement('div');
+    root.id = 'v143backupRoot'; root.className = 'v14root';
+    root.innerHTML = '<div class="v14scrim"></div>'
+      + '<section class="v14panel v143bkpanel" role="dialog" aria-modal="true" aria-label="세이브 백업 · 복원">'
+      + '<header class="v14head"><div class="v14ttl"><b>세이브 백업 / 복원</b><i>계정 공유 세이브 코드</i><s>골드 · 해금 스킨 · 3슬롯 캐릭터를 Base64 코드로 보관하고 복원합니다</s></div>'
+      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v143BkClose">닫기 ✕</button></div></header>'
+      + '<div class="v143bkbody">'
+      + '<div class="v143bkcol"><label for="v143BkOut">내 세이브 코드 (복사해서 보관하세요)</label><textarea id="v143BkOut" readonly spellcheck="false" aria-label="내 세이브 코드"></textarea><button type="button" id="v143BkCopy">📋 코드 복사</button></div>'
+      + '<div class="v143bkcol"><label for="v143BkIn">세이브 코드 붙여넣기 (복원)</label><textarea id="v143BkIn" spellcheck="false" placeholder="GHV143:... 세이브 코드를 여기에 붙여넣으세요" aria-label="복원할 세이브 코드"></textarea><button type="button" id="v143BkRestore">↺ 복원 실행</button></div>'
+      + '</div>'
+      + '<div id="v143BkMsg" class="v143bkmsg" role="status"></div>'
+      + '</section>';
+    document.body.appendChild(root);
+    $id('v143BkClose').addEventListener('click', closeBackup);
+    $id('v143BkCopy').addEventListener('click', function () {
+      const ta = $id('v143BkOut'); if (!ta) return;
+      let done = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(function () {}, function () {}); done = true; } } catch (e) {}
+      try { ta.focus(); ta.select(); if (document.execCommand) done = document.execCommand('copy') || done; } catch (e) {}
+      setBkMsg(done ? '세이브 코드를 복사했습니다 — 다른 기기/브라우저에 붙여넣어 복원하세요' : '복사에 실패했습니다 — 코드 영역을 길게 눌러 직접 복사하세요', done ? 'ok' : 'err');
+    });
+    $id('v143BkRestore').addEventListener('click', function () { restoreCode(($id('v143BkIn') || {}).value); });
+  }
+  function openBackup() {
+    try { ensureStyleV14(); } catch (e) {}
+    ensureBackupUI();
+    const root = $id('v143backupRoot'); if (!root) return false;
+    const ta = $id('v143BkOut'); if (ta) ta.value = exportCode();
+    const tin = $id('v143BkIn'); if (tin) tin.value = '';
+    setBkMsg('현재 세이브를 코드로 보관하거나, 보관해 둔 코드를 붙여넣어 복원할 수 있습니다.', '');
+    root.classList.add('on');
+    return true;
+  }
+  function closeBackup() { const r = $id('v143backupRoot'); if (r) r.classList.remove('on'); }
+  function isBackupOpen() { const r = $id('v143backupRoot'); return !!(r && r.classList.contains('on')); }
+  function restoreCode(txt) {
+    const r = parseBackupCode(txt);
+    if (!r.ok) { setBkMsg('복원 실패 — ' + r.why, 'err'); return { ok: false, why: r.why }; }
+    const api = window.V143Landscape || window.V142Polish || window.V140RPG;
+    let ok = false; try { ok = !!(api && api.importSave && api.importSave(r.obj)); } catch (e) { ok = false; }
+    if (!ok) { setBkMsg('복원 실패 — 세이브 데이터를 적용할 수 없습니다', 'err'); return { ok: false, why: 'import-failed' }; }
+    const msg = '복원 완료 — 캐릭터 ' + r.characters + '명 · 골드 ' + r.gold.toLocaleString() + 'G · 해금 스킨 ' + r.skins + '종';
+    setBkMsg(msg, 'ok');
+    const ta = $id('v143BkOut'); if (ta) ta.value = exportCode();
+    try { if (api.toast) api.toast(msg, 2200); } catch (e) {}
+    try { api.renderSlots && api.renderSlots(); } catch (e) {}
+    return { ok: true, characters: r.characters, gold: r.gold, skins: r.skins };
+  }
+  function ensureStyleV14() {
+    try { const v = window.V143Landscape || window.V142Polish || window.V140RPG; if (v && v.openSlotLobby && !$id('v14-css')) v.openSlotLobby(); } catch (e) {}
+    if ($id('v14slotRoot')) { try { const v = window.V140RPG; } catch (e) {} }
+  }
+  function ensureSlotBackupBtn() {
+    const tools = document.querySelector('#v14slotRoot .v14tools'); if (!tools || $id('v143SlotBackup')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'v14tbtn'; b.id = 'v143SlotBackup'; b.textContent = '⇅ 백업/복원';
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); openBackup(); });
+    const shop = $id('v14SlotShop');
+    if (shop && shop.parentNode === tools) tools.insertBefore(b, shop); else tools.appendChild(b);
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
+     ⑦ 스킨 20종 인게임 공격 모션 (대기 ↔ 공격 2프레임 전환)
+     ════════════════════════════════════════════════════════════════════════ */
+  const atkImgs = {};
+  const atkStats = { atkFrameSwaps: 0, swapsByJob: {}, countedSeq: -1, lastType: null, lastDur: 0, lastSwapGameTime: null, framesSeen: 0, atkReturnSamples: [] };
+  let atkState = { t0: -1, dur: 0, type: null, seq: 0, ready: false };
+  let lastPoseSig = '';
+  (function loadAtkImgs() {
+    try {
+      for (let a = 0; a < JOBS.length; a++) for (let b = 0; b < SKINS.length; b++) {
+        const key = JOBS[a] + '_' + SKINS[b];
+        const im = new Image(); im.src = 'assets/v143/skin_' + key + '_atk.webp';
+        atkImgs[JOBS[a] + ':' + SKINS[b]] = im;
+      }
+    } catch (e) {}
+  })();
+  function atkImgFor(job, sk) {
+    const im = atkImgs[job + ':' + sk];
+    return (im && im.complete && im.naturalWidth > 0) ? im : null;
+  }
+  function atkImgsReadyCount() {
+    let n = 0; for (const k in atkImgs) { const im = atkImgs[k]; if (im && im.complete && im.naturalWidth > 0) n++; } return n;
+  }
+  function currentSkinOf(id) {
+    try {
+      const api = window.V143Landscape || window.V142Polish || window.V140RPG;
+      if (!api) return null;
+      if (api.skin() === 'default') return null;
+      if (api.skinOwned && !api.skinOwned(api.skin())) return null;
+      if (JOBS.indexOf(id) < 0) return null;
+      return api.skin();
+    } catch (e) { return null; }
+  }
+  function scanPose() {
+    try {
+      if (typeof G === 'undefined' || !G || !G.v70) return;
+      const f = G.v70.pose; if (!f) return;
+      const sig = f.time + '|' + f.type + '|' + (f.seed || 0) + '|' + (f.id || '');
+      if (sig !== lastPoseSig) {
+        lastPoseSig = sig;
+        const dur = f.type === 'basic' ? 0.22 : (f.type === 'skill' ? 0.26 : 0.28);
+        atkState = { t0: f.time, dur: dur, type: f.type, seq: atkState.seq + 1, ready: true };
+        atkStats.lastType = f.type; atkStats.lastDur = dur;
+      }
+    } catch (e) {}
+  }
+  function atkActiveFor(id) {
+    try {
+      if (!atkState.ready) return false;
+      if (JOBS.indexOf(id) < 0) return false;
+      if (!currentSkinOf(id)) return false;
+      if (typeof G === 'undefined' || !G || !G.hero || G.hero.id !== id) return false;
+      const age = (G.time || 0) - atkState.t0;
+      return age >= 0 && age <= atkState.dur;
+    } catch (e) { return false; }
+  }
+  /* 가산 실루엣(림라이트·잔상)용 틴트 캔버스 — v140 tintCanvas 와 별도 캐시 */
+  const tint143 = {};
+  function tintAtk(im, color, key) {
+    if (tint143[key]) return tint143[key];
+    try {
+      if (!im || !im.complete || !im.naturalWidth) return null;
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+      tint143[key] = c; return c;
+    } catch (e) { return null; }
+  }
+  function zNow143() { try { return (typeof ZOOM === 'number' && ZOOM > 0) ? ZOOM : 0.47; } catch (e) { return 0.47; } }
+
+  /* ── 메인 루프 훅: 포즈 스캔 + 세로 감지 ─────────────────────────────────── */
+  function hookUpdate() {
+    const baseUpdate = window.update;
+    if (typeof baseUpdate === 'function' && !baseUpdate.__v143) {
+      const w = function () {
+        const r = baseUpdate.apply(this, arguments);
+        try { scanPose(); } catch (e) {}
+        try { if (portraitNow()) syncOrientation(); } catch (e) {}
+        return r;
+      };
+      w.__v143 = true;
+      window.update = w;
+    }
+  }
+
+  /* ── 시간 틱: 회전/오버레이 · 컷인 아이콘 · 일시정지 QA 버튼 · 슬롯 백업 버튼 ── */
+  function tick143() {
+    try { syncOrientation(); } catch (e) {}
+    try { ensurePauseQA(); } catch (e) {}
+    try { ensureSlotBackupBtn(); } catch (e) {}
+    try {
+      const cut = $id('v55cutin');
+      if (cut && cut.classList.contains('show')) {
+        const hid = (typeof G !== 'undefined' && G && G.hero) ? G.hero.id : null;
+        if (hid) setCutinWeapon(hid);
+      }
+    } catch (e) {}
+  }
+
+  /* 세로 전환 중 pauseGame() 이 호출되면 '자동 일시정지'로 기록 (v32 리스너가 먼저 pauseGame 을 부르는 경우 포함) */
+  function hookPause() {
+    try {
+      const orig = window.pauseGame;
+      if (typeof orig !== 'function' || orig.__v143) return;
+      const w = function () {
+        let wasPlaying = false;
+        try { wasPlaying = (typeof screen !== 'undefined' && screen === 'playing'); } catch (e) {}
+        const r = orig.apply(this, arguments);
+        try { if (wasPlaying && portraitNow() && !autoPausedByPortrait) autoPausedByPortrait = true; } catch (e) {}
+        return r;
+      };
+      w.__v143 = true;
+      window.pauseGame = w;
+    } catch (e) {}
+  }
+  /* v32 리스너(먼저 등록됨)가 세로 전환 시 pauseGame() 을 하는 경우를 자동 일시정지로 기록 */
+  function hookV32Sync() {
+    try {
+      const orig = window.v32SyncOrientation;
+      if (typeof orig !== 'function' || orig.__v143) return;
+      const w = function () {
+        let before = null, p0 = false;
+        try { before = (typeof screen !== 'undefined') ? screen : null; p0 = portraitNow(); } catch (e) {}
+        const r = orig.apply(this, arguments);
+        try {
+          const after = (typeof screen !== 'undefined') ? screen : null;
+          if (p0 && before === 'playing' && after === 'paused' && !autoPausedByPortrait) autoPausedByPortrait = true;
+        } catch (e) {}
+        return r;
+      };
+      w.__v143 = true;
+      window.v32SyncOrientation = w;
+    } catch (e) {}
+  }
+
+  /* ── 초기화 ─────────────────────────────────────────────────────────────── */
+  function init() {
+    try { buildRotate(); } catch (e) {}
+    try { hookPause(); } catch (e) {}
+    try { hookV32Sync(); } catch (e) {}
+    try { buildTitleLogo(); } catch (e) {}
+    try { hookUpdate(); } catch (e) {}
+    try { ensurePauseQA(); } catch (e) {}
+    try { syncOrientation(); } catch (e) {}
+    try {
+      window.addEventListener('resize', syncOrientation);
+      window.addEventListener('orientationchange', function () { setTimeout(syncOrientation, 150); });
+      document.addEventListener('fullscreenchange', function () { setTimeout(syncOrientation, 80); });
+      document.addEventListener('visibilitychange', function () { setTimeout(syncOrientation, 80); });
+    } catch (e) {}
+    setInterval(tick143, 260);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  /* ════════════════════════════════════════════════════════════════════════
+     공개 API — window.V143Landscape (+ 기존 별칭 V142Polish ~ V14RPG 유지)
+     ════════════════════════════════════════════════════════════════════════ */
+  const prev = window.V142Polish || {};
+  const API = Object.assign({}, prev, {
+    version: VERSION,
+    /* 가로화면 전용 */
+    isPortrait: portraitNow,
+    syncOrientation: syncOrientation,
+    lockLandscape: lockLandscape,
+    orientationState: function () {
+      const ov = $id('v143rotate');
+      return {
+        portrait: portraitNow(), innerW: window.innerWidth, innerH: window.innerHeight,
+        overlayShown: !!(ov && ov.classList.contains('on')),
+        overlayDisplay: ov ? getComputedStyle(ov).display : null,
+        autoPausedByPortrait: autoPausedByPortrait,
+        manifest: (function () { const l = document.querySelector('link[rel="manifest"]'); return l ? l.getAttribute('href') : null; })()
+      };
+    },
+    /* 컷인 무기 아이콘 */
+    cutinWeaponIcon: function () {
+      const o = $id('v55cutin'); const w = o && o.querySelector('.v143wcut');
+      return { job: w ? w.getAttribute('data-job') : null, shown: !!(w && w.offsetParent !== null), hasSvg: !!(w && w.querySelector('svg')), label: w ? (w.querySelector('em') || {}).textContent : null };
+    },
+    /* 스킬 체험 (일시정지 내 진입 · QA API) */
+    openSkillTest: openSkillTest, closeSkillTest: closeSkillTest,
+    openQaPanel: openSkillTest, openSkillTestFromPause: openSkillTestFromPause,
+    /* 백업 / 복원 */
+    openBackup: openBackup, closeBackup: closeBackup, isBackupOpen: isBackupOpen,
+    exportCode: exportCode, restoreCode: restoreCode, parseBackupCode: parseBackupCode,
+    /* 스킨 공격 모션 */
+    atkStats: function () {
+      return {
+        atkFrameSwaps: atkStats.atkFrameSwaps, swapsByJob: Object.assign({}, atkStats.swapsByJob),
+        lastType: atkStats.lastType, lastDur: atkStats.lastDur, lastSwapGameTime: atkStats.lastSwapGameTime,
+        framesSeen: atkStats.framesSeen, imgsReady: atkImgsReadyCount(), imgsTotal: JOBS.length * SKINS.length,
+        atkEnabled: JOBS.reduce(function (n, j) { return n + SKINS.filter(function (s) { return !!atkImgFor(j, s); }).length; }, 0),
+        state: Object.assign({}, atkState)
+      };
+    },
+    resetAtkStats: function () { atkStats.atkFrameSwaps = 0; atkStats.swapsByJob = {}; atkStats.countedSeq = -1; return true; },
+    atkMeta: ATK_META,
+    /* 무기 SVG 원본 */
+    weaponSvg: WEP_SVG
+  });
+  /* 렌더 훅 래핑 — 대기 도트 ↔ 공격 포즈(_atk) 2프레임 전환 */
+  const prevSpriteFor = prev.spriteFor, prevMetaFor = prev.metaFor, prevSkinMotion = prev.skinMotion, prevSkinRim = prev.skinRimInfo, prevSkinGhost = prev.skinGhostInfo;
+  API.spriteFor = function (id, index) {
+    const base = prevSpriteFor ? prevSpriteFor.apply(this, arguments) : null;
+    try {
+      if (index >= 4 && atkActiveFor(id)) {
+        const sk = currentSkinOf(id);
+        const im = sk ? atkImgFor(id, sk) : null;
+        if (im) {
+          atkStats.framesSeen++;
+          if (atkStats.countedSeq !== atkState.seq) {
+            atkStats.countedSeq = atkState.seq;
+            atkStats.atkFrameSwaps++;
+            atkStats.swapsByJob[id] = (atkStats.swapsByJob[id] || 0) + 1;
+            atkStats.lastSwapGameTime = Math.round((G.time || 0) * 1000) / 1000;
+          }
+          return im;
+        }
+      }
+    } catch (e) {}
+    return base;
+  };
+  API.metaFor = function (id) {
+    try {
+      if (atkActiveFor(id)) {
+        const sk = currentSkinOf(id);
+        const m = sk ? ATK_META[id + '_' + sk] : null;
+        const im = sk ? atkImgFor(id, sk) : null;
+        if (m && im) {
+          /* 짧은 팝 스쿼시 (앞 0.10s) */
+          const age = (G.time || 0) - atkState.t0;
+          const sw = Math.max(0, Math.sin(Math.PI * Math.min(1, age / 0.10)));
+          const k = atkState.type === 'ultimate' ? 1.18 : atkState.type === 'skill' ? 1.10 : 1.0;
+          return { drawScale: m.drawScale * (1 + 0.05 * sw * k), bottomFrac: m.bottomFrac, W: m.W, H: m.H, v143atk: true };
+        }
+      }
+    } catch (e) {}
+    return prevMetaFor ? prevMetaFor.apply(this, arguments) : null;
+  };
+  API.skinMotion = function (id) {
+    const base = prevSkinMotion ? prevSkinMotion.apply(this, arguments) : null;
+    try {
+      if (!atkActiveFor(id)) return base;
+      const age = (G.time || 0) - atkState.t0;
+      const q = Math.max(0, Math.min(1, age / Math.max(0.05, atkState.dur)));
+      const lunge = Math.sin(Math.PI * Math.min(1, q * 1.32));      /* 0 → 1 → 0 */
+      const k = atkState.type === 'ultimate' ? 1.25 : atkState.type === 'skill' ? 1.10 : 1.0;
+      const out = base ? { sx: base.sx, sy: base.sy, tilt: base.tilt, fwd: base.fwd } : { sx: 1, sy: 1, tilt: 0, fwd: 0 };
+      out.sx += 0.055 * lunge * k;
+      out.sy -= 0.035 * lunge * k;
+      out.tilt += (atkState.type === 'basic' ? -0.10 : 0.12) * lunge * k;
+      out.fwd += 0.10 * lunge * k;
+      return out;
+    } catch (e) { return base; }
+  };
+  API.skinGhostInfo = function (id, fr) {
+    try {
+      if (atkActiveFor(id) && fr >= 4) {
+        const sk = currentSkinOf(id); const im = sk ? atkImgFor(id, sk) : null; const m = sk ? ATK_META[id + '_' + sk] : null;
+        if (im && m) {
+          const col = JOB_INFO[id].color;
+          const cv = tintAtk(im, col, 'atk|' + id + '|' + sk + '|' + col);
+          if (cv) { const z = zNow143(), base = 190 * z, h = base * m.drawScale; return { canvas: cv, h: h, dy: m.bottomFrac * h - (5 / 144) * base + z }; }
+        }
+      }
+    } catch (e) {}
+    return prevSkinGhost ? prevSkinGhost.apply(this, arguments) : null;
+  };
+  API.skinRimInfo = function (id, kind) {
+    try {
+      if (kind === 'attack' && atkActiveFor(id)) {
+        const sk = currentSkinOf(id); const im = sk ? atkImgFor(id, sk) : null; const m = sk ? ATK_META[id + '_' + sk] : null;
+        if (im && m) {
+          const col = JOB_INFO[id].color;
+          const cv = tintAtk(im, col, 'atk|' + id + '|' + sk + '|' + col);
+          if (cv) { const z = zNow143(), base = 190 * z, h = base * m.drawScale; return { canvas: cv, h: h, dy: m.bottomFrac * h - (5 / 144) * base + z }; }
+        }
+      }
+    } catch (e) {}
+    return prevSkinRim ? prevSkinRim.apply(this, arguments) : null;
+  };
+  /* state/diagnostics — version 14.3 반영 */
+  const baseState = prev.state, baseDiag = prev.diagnostics;
+  API.state = function () {
+    let r = {}; try { r = baseState ? baseState.apply(this, arguments) : {}; } catch (e) {}
+    r.version = VERSION;
+    r.v143 = { portrait: portraitNow(), overlayShown: (function () { const o = $id('v143rotate'); return !!(o && o.classList.contains('on')); })(), atkFrameSwaps: atkStats.atkFrameSwaps };
+    return r;
+  };
+  API.diagnostics = function () {
+    let r = {}; try { r = baseDiag ? baseDiag.apply(this, arguments) : {}; } catch (e) {}
+    r.version = VERSION;
+    r.v143 = { atkFrameSwaps: atkStats.atkFrameSwaps, atkImgsReady: atkImgsReadyCount(), portrait: portraitNow(), backupOpen: isBackupOpen() };
+    return r;
+  };
+  API.v143Diagnostics = function () {
+    const g = (typeof G !== 'undefined') ? G : null;
+    return {
+      version: VERSION,
+      portrait: portraitNow(),
+      overlayShown: (function () { const o = $id('v143rotate'); return !!(o && o.classList.contains('on')); })(),
+      autoPausedByPortrait: autoPausedByPortrait,
+      atk: {
+        atkFrameSwaps: atkStats.atkFrameSwaps, swapsByJob: Object.assign({}, atkStats.swapsByJob),
+        imgsReady: atkImgsReadyCount(), imgsTotal: JOBS.length * SKINS.length,
+        lastType: atkStats.lastType, lastDur: atkStats.lastDur, lastSwapGameTime: atkStats.lastSwapGameTime,
+        framesSeen: atkStats.framesSeen, active: atkActiveFor(g && g.hero ? g.hero.id : null)
+      },
+      skillTestChipVisible: (function () { const c = $id('v112chip'); if (!c) return null; const cs = getComputedStyle(c); return cs.display !== 'none' && cs.visibility !== 'hidden' && c.offsetParent !== null; })(),
+      pauseQaBtn: !!$id('v143pauseQA'),
+      backupBtn: !!$id('v143SlotBackup'),
+      titleLogo: !!$id('v143logo'),
+      shopJob: (window.V140RPG && window.V140RPG.shopJob) ? window.V140RPG.shopJob() : null
+    };
+  };
+  window.V143Landscape = API;
   window.V142Polish = API;
   window.V141Jobs = API;
   window.V140RPG = API;
