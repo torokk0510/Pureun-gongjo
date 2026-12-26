@@ -1,4 +1,0 @@
-// 다음 생에는 나를 죽여라 V0.1 — GitHub Pages용 최소 서비스 워커 (캐시 없음 · 네트워크 그대로)
-self.addEventListener('install', function (e) { self.skipWaiting(); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', function (e) { /* 네트워크 기본 동작 유지 */ });

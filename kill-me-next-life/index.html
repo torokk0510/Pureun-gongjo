@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#12161c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="《다음 생에는 나를 죽여라》 V0.1 — 황혼의 목령 마을. 죽인 자의 종족으로 다시 태어나는 도트 RPG.">
-<title>다음 생에는 나를 죽여라 — V0.1 황혼의 목령 마을</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="assets/ui/icon-192.png">
-<link rel="apple-touch-icon" href="assets/ui/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="《다음 생에는 나를 죽여라》 V0.2 — 황혼의 목령 마을. 죽인 자의 종족으로 다시 태어나는 16비트 도트 RPG.">
+<title>다음 생에는 나를 죽여라 — V0.2 황혼의 목령 마을</title>
+<link rel="manifest" href="manifest.json?v=0.2">
+<link rel="icon" href="assets/ui/icon-192.png?v=0.2">
+<link rel="apple-touch-icon" href="assets/ui/icon-192.png?v=0.2">
+<link rel="stylesheet" href="style.css?v=0.2">
 </head>
 <body>
 <div id="viewport">
@@ -29,9 +29,9 @@
         <div class="hud-col">
           <div class="hud-row">
             <span class="hud-name" id="hudName">목령 소년</span>
-            <span class="pill" title="엽전"><i class="ico ico-coin"></i><b id="hudCoins">0</b></span>
           </div>
           <div class="hud-row">
+            <span class="pill"><i class="ico ico-coin"></i><b id="hudCoins">0</b></span>
             <span class="pill seal"><i class="ico ico-seal"></i>인장 <b id="hudSeal">0/4</b></span>
             <span class="pill dex"><i class="ico ico-book"></i>도감 <b id="hudDex">0/32</b></span>
           </div>
@@ -41,7 +41,7 @@
       <!-- 상단 우측 -->
       <div id="topright" class="hidden">
         <div id="locChip">황혼의 목령 마을</div>
-        <button id="btnSound" class="round-mini" aria-label="소리 켜기/끄기">♪</button>
+        <button id="btnSound" class="round-mini" aria-label="음악 켜기/끄기">♪</button>
       </div>
 
       <!-- 배너 · 토스트 -->
@@ -51,11 +51,19 @@
       <!-- 대화창 -->
       <div id="dialog" class="hidden"></div>
 
-      <!-- 탐험 하단 (HP/MP + 핫바) -->
+      <!-- 탐험 하단: 체력(위) · 기력(아래) + 최소 버튼 3개 -->
       <div id="exploreBottom" class="hidden">
-        <div id="bars">
-          <div class="bar hp"><i id="hpFill"></i><span id="hpText">96/96</span></div>
-          <div class="bar mp"><i id="mpFill"></i><span id="mpText">24/24</span></div>
+        <div id="expBars">
+          <div class="xbar">
+            <span class="xlab hp">체력</span>
+            <div class="bar hp"><i id="hpFill"></i></div>
+            <span class="xnum" id="hpText">96/96</span>
+          </div>
+          <div class="xbar">
+            <span class="xlab mp">기력</span>
+            <div class="bar mp"><i id="mpFill"></i></div>
+            <span class="xnum" id="mpText">24/24</span>
+          </div>
         </div>
         <div id="hotbar"></div>
       </div>
@@ -71,23 +79,28 @@
         <button id="btnOk" class="round">확인<small>대화</small></button>
       </div>
 
-      <!-- 전투 UI -->
+      <!-- 전투 UI — 포켓몬식 턴제 레이아웃 -->
       <div id="battleUI" class="hidden">
-        <div id="battleTop" class="panel">
-          <div class="ename"><span id="enemyTitle">목령 전사</span> · <b id="enemyName">연화</b></div>
-          <div class="bar hp"><i id="enemyHpFill"></i><span id="enemyHpText">80 / 80</span></div>
-          <div id="enemyState"></div>
+        <div id="enemyBox" class="statbox">
+          <div class="srow">
+            <span class="sname" id="enemyName">연화</span>
+            <span class="stitle" id="enemyTitle">목령 전사</span>
+            <span class="slv" id="enemyLv">레벨 12</span>
+          </div>
+          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i id="enemyHpFill"></i></div></div>
+          <div class="sfoot"><span id="enemyHpText">80 / 80</span><span id="enemyState"></span></div>
+        </div>
+        <div id="allyBox" class="statbox">
+          <div class="srow">
+            <span class="sname" id="bAllyName">목령 소년</span>
+            <span class="slv" id="bAllyLv">레벨 1</span>
+          </div>
+          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i id="bHpFill"></i></div><span class="bnum" id="bHpText">96/96</span></div>
+          <div class="sbar"><span class="blab mp">기력</span><div class="bar mp"><i id="bMpFill"></i></div><span class="bnum" id="bMpText">24/24</span></div>
+          <div class="scomp" id="bCompName"></div>
         </div>
         <div id="battleMsg"></div>
-        <div id="battleBottom">
-          <div id="battleBars">
-            <span class="bname" id="bAllyName">인간 대장군</span>
-            <div class="bar hp"><i id="bHpFill"></i><span id="bHpText">120/120</span></div>
-            <div class="bar mp"><i id="bMpFill"></i><span id="bMpText">30/30</span></div>
-            <span class="bcomp" id="bCompName"></span>
-          </div>
-          <div id="battleCmds"></div>
-        </div>
+        <div id="battleCmds"></div>
       </div>
 
       <!-- 이름 묻기 패널 -->
@@ -116,18 +129,23 @@
   </div>
 </div>
 
-<!-- 세로 접속 시 회전 안내 오버레이 (자동 일시정지) -->
-<div id="v01rotate">
-  <div class="rot-phone"></div>
-  <div class="rot-title">가로로 돌려 주세요</div>
-  <div class="rot-deco"></div>
-  <div class="rot-sub"><b>《다음 생에는 나를 죽여라》</b>는<br>가로 화면 전용 게임입니다.</div>
-  <button class="rot-btn" id="rotBtn">가로로 열기</button>
-</div>
+<!-- 세로로 열어도 막지 않는다: 화면 전체를 90° 돌려 가로 그대로 보여 주고, 짧은 안내만 띄운다 -->
+<div id="rotateHint" class="hidden">↻ 가로로 돌리면 더 편해요</div>
 
-<script src="js/data.js"></script>
-<script src="js/maps.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/game.js"></script>
+<script>
+/* 이전 서비스 워커가 이 경로에 남아 있으면 스스로 해제 (캐시 충돌 방지) */
+if ('serviceWorker' in navigator) {
+  try {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { if (r.scope && r.scope.indexOf('/kill-me-next-life/') >= 0) r.unregister(); });
+    }).catch(function () {});
+  } catch (e) {}
+}
+</script>
+<script src="js/data.js?v=0.2"></script>
+<script src="js/maps.js?v=0.2"></script>
+<script src="js/sprites.js?v=0.2"></script>
+<script src="js/bgm.js?v=0.2"></script>
+<script src="js/game.js?v=0.2"></script>
 </body>
 </html>
