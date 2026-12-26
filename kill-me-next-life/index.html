@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="《다음 생에는 나를 죽여라》 V0.2 — 황혼의 목령 마을. 죽인 자의 종족으로 다시 태어나는 16비트 도트 RPG.">
-<title>다음 생에는 나를 죽여라 — V0.2 황혼의 목령 마을</title>
-<link rel="manifest" href="manifest.json?v=0.2">
-<link rel="icon" href="assets/ui/icon-192.png?v=0.2">
-<link rel="apple-touch-icon" href="assets/ui/icon-192.png?v=0.2">
-<link rel="stylesheet" href="style.css?v=0.2">
+<meta name="description" content="《다음 생에는 나를 죽여라》 V0.3 — 부서진 수로 유적. 죽인 자의 종족으로 다시 태어나는 16비트 도트 RPG.">
+<title>다음 생에는 나를 죽여라 — V0.3 부서진 수로 유적</title>
+<link rel="manifest" href="manifest.json?v=0.3">
+<link rel="icon" href="assets/ui/icon-192.png?v=0.3">
+<link rel="apple-touch-icon" href="assets/ui/icon-192.png?v=0.3">
+<link rel="stylesheet" href="style.css?v=0.3">
 </head>
 <body>
 <div id="viewport">
@@ -37,6 +37,9 @@
           </div>
         </div>
       </div>
+
+      <!-- 상단 초슬림 목표 1줄 -->
+      <div id="objective" class="hidden"><i class="ob-dot"></i><span id="objectiveText"></span></div>
 
       <!-- 상단 우측 -->
       <div id="topright" class="hidden">
@@ -87,7 +90,7 @@
             <span class="stitle" id="enemyTitle">목령 전사</span>
             <span class="slv" id="enemyLv">레벨 12</span>
           </div>
-          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i id="enemyHpFill"></i></div></div>
+          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i class="trail" id="enemyHpTrail"></i><i id="enemyHpFill"></i></div></div>
           <div class="sfoot"><span id="enemyHpText">80 / 80</span><span id="enemyState"></span></div>
         </div>
         <div id="allyBox" class="statbox">
@@ -95,13 +98,16 @@
             <span class="sname" id="bAllyName">목령 소년</span>
             <span class="slv" id="bAllyLv">레벨 1</span>
           </div>
-          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i id="bHpFill"></i></div><span class="bnum" id="bHpText">96/96</span></div>
+          <div class="sbar"><span class="blab hp">체력</span><div class="bar hp"><i class="trail" id="bHpTrail"></i><i id="bHpFill"></i></div><span class="bnum" id="bHpText">96/96</span></div>
           <div class="sbar"><span class="blab mp">기력</span><div class="bar mp"><i id="bMpFill"></i></div><span class="bnum" id="bMpText">24/24</span></div>
           <div class="scomp" id="bCompName"></div>
         </div>
         <div id="battleMsg"></div>
         <div id="battleCmds"></div>
       </div>
+
+      <!-- 전투 승리 · 레벨업 정산 미니 카드 -->
+      <div id="settleCard" class="hidden"></div>
 
       <!-- 이름 묻기 패널 -->
       <div id="nameAsk" class="hidden"></div>
@@ -115,7 +121,7 @@
       <!-- 동료 · 도감 모달 -->
       <div id="codexModal" class="modal hidden"></div>
 
-      <!-- 저장 모달 -->
+      <!-- 저장 · 설정 모달 -->
       <div id="saveModal" class="modal hidden"></div>
 
       <!-- 타이틀 -->
@@ -142,10 +148,10 @@ if ('serviceWorker' in navigator) {
   } catch (e) {}
 }
 </script>
-<script src="js/data.js?v=0.2"></script>
-<script src="js/maps.js?v=0.2"></script>
-<script src="js/sprites.js?v=0.2"></script>
-<script src="js/bgm.js?v=0.2"></script>
-<script src="js/game.js?v=0.2"></script>
+<script src="js/data.js?v=0.3"></script>
+<script src="js/maps.js?v=0.3"></script>
+<script src="js/sprites.js?v=0.3"></script>
+<script src="js/bgm.js?v=0.3"></script>
+<script src="js/game.js?v=0.3"></script>
 </body>
 </html>

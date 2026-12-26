@@ -197,5 +197,11 @@ window.SPRITE_META = {
   "idle": "assets/sprites/comp-myo-back_idle.webp",
   "atk": null,
   "portrait": null
- }
+ },
+ "enemy-wolf": {"w": 77, "h": 49, "ax": 40, "ay": 47, "two": false, "idle": "assets/sprites/enemy-wolf_idle.webp", "atk": null, "portrait": "assets/portraits/enemy-wolf.png"},
+ "enemy-crab": {"w": 74, "h": 53, "ax": 39, "ay": 51, "two": false, "idle": "assets/sprites/enemy-crab_idle.webp", "atk": null, "portrait": "assets/portraits/enemy-crab.png"},
+ "enemy-guardian": {"w": 90, "h": 119, "ax": 44, "ay": 117, "two": false, "idle": "assets/sprites/enemy-guardian_idle.webp", "atk": null, "portrait": "assets/portraits/enemy-guardian.png"},
+ "prop-chest": {"w": 26, "h": 22, "ax": 12, "ay": 20, "two": false, "idle": "assets/sprites/prop-chest_idle.webp", "atk": null, "portrait": null},
+ "prop-herb": {"w": 28, "h": 18, "ax": 13, "ay": 16, "two": false, "idle": "assets/sprites/prop-herb_idle.webp", "atk": null, "portrait": null},
+ "prop-stele": {"w": 26, "h": 39, "ax": 12, "ay": 37, "two": false, "idle": "assets/sprites/prop-stele_idle.webp", "atk": null, "portrait": null}
 };

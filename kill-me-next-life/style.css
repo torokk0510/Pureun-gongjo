@@ -1,4 +1,4 @@
-/* 《다음 생에는 나를 죽여라》 V0.2 — 슬레이트 미니멀(금색 0) · 모바일 가로 844×390 터치 UI */
+/* 《다음 생에는 나를 죽여라》 V0.3 — 슬레이트 미니멀(금색 0) · 모바일 가로 844×390 터치 UI · 수로 유적 · VFX · 정산 카드 */
 @font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Galmuri14'; src: url('fonts/Galmuri14.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -395,3 +395,69 @@ em { font-style: normal; }
   opacity: 0; transition: opacity .4s;
 }
 #rotateHint.show { opacity: 1; }
+
+
+/* ═══════════════════ V0.3 추가: 목표 1줄 · HP 잔상 트레일 · 정산 카드 · 도감 필터 탭 · 저장/설정 ═══════════════════ */
+#objective {
+  position: absolute; left: 50%; top: 7px; transform: translateX(-50%); height: 21px;
+  display: flex; align-items: center; gap: 6px; padding: 0 11px; max-width: 420px;
+  font-size: 9px; color: var(--text); white-space: nowrap; pointer-events: none;
+  background: rgba(16, 21, 27, .88); border: 1px solid var(--line-dim); border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+#objective .ob-dot { width: 6px; height: 6px; background: var(--mint); transform: rotate(45deg); flex: none; }
+#objective #objectiveText { font-weight: 700; color: var(--line-hi); letter-spacing: .1px; overflow: hidden; text-overflow: ellipsis; }
+
+/* 체력 바 지연 잔상 트레일 (Damage Trail) — 실제 감소분 뒤에 옅게 남아 천천히 줄어든다 */
+.bar i.trail { background: linear-gradient(180deg, #f4e9e5, #d9bcb7); opacity: .92; z-index: 0; }
+.bar i:not(.trail) { z-index: 1; }
+
+/* 승리 · 레벨업 정산 미니 카드 */
+#settleCard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 29; pointer-events: auto; }
+.st-card { width: 356px; padding: 9px 11px 10px; background: linear-gradient(180deg, #232c37 0%, #151b23 100%); border: 2px solid var(--line-hi); border-radius: 4px; box-shadow: 0 0 0 2px #0c1015, 0 10px 26px rgba(0, 0, 0, .6); }
+.st-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+.st-kicker { font-size: 9px; color: var(--mint); letter-spacing: 1px; }
+.st-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.st-card.boss .st-kicker { color: var(--ice); }
+.st-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 5px; }
+.st-row { display: flex; justify-content: space-between; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--line-dim); background: rgba(15, 20, 26, .72); font-size: 9px; white-space: nowrap; overflow: hidden; }
+.st-row i { color: var(--muted); font-style: normal; }
+.st-row b { color: var(--line-hi); font-weight: 700; margin-left: 5px; }
+.st-row.up b { color: var(--mint); }
+.st-row.wide { grid-column: 1 / -1; }
+.st-btn { width: 100%; height: 26px; margin-top: 7px; font-size: 10px; font-weight: 700; color: #0e1319; border-radius: 3px; background: linear-gradient(180deg, #dfe6ee, #a9b6c4); border: 2px solid #f4f7fa; box-shadow: 0 0 0 2px #0c1015; }
+
+/* 도감 종족 필터 탭 (슬림 슬레이트) */
+.cx-tabs { display: flex; gap: 3px; height: 20px; flex: none; }
+.cx-tab { flex: 1; height: 20px; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 9px; font-weight: 700; color: var(--muted); background: #161c24; border: 1px solid var(--line-dim); border-radius: 2px; }
+.cx-tab .n { font-size: 8px; font-weight: 400; color: var(--dim); }
+.cx-tab.on { color: #0e1319; background: linear-gradient(180deg, #dfe6ee, #a9b6c4); border-color: #f4f7fa; }
+.cx-tab.on .n { color: #2a3644; }
+.cell .lvtag { position: absolute; right: 2px; top: 0; font-size: 6px; color: var(--mint); z-index: 1; }
+.cell .bondtag { position: absolute; right: 2px; bottom: 1px; font-size: 6px; color: var(--ice); z-index: 1; }
+
+/* 도감 상세 — 레벨 · 인연 Lv */
+.dt-meta { display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+.dt-lvchip { font-size: 8px; padding: 1px 5px; border: 1px solid var(--line-dim); border-radius: 2px; color: var(--line-hi); background: #141a22; white-space: nowrap; }
+.dt-lvchip.bond { color: var(--mint); border-color: var(--mint-dk); }
+.dt-lvchip.nextform { color: var(--ice); border-color: #5f8fb8; }
+.dt-bondpips { display: inline-flex; gap: 2px; vertical-align: middle; }
+.dt-bondpips b { width: 7px; height: 7px; display: inline-block; background: #26303c; border: 1px solid var(--line-dim); }
+.dt-bondpips b.on { background: var(--mint); border-color: var(--mint); }
+.dt-bondrow { margin-top: 4px; padding: 3px 6px; border-left: 2px solid var(--mint-dk); background: #141a22; font-size: 9px; line-height: 1.45; color: var(--text); }
+.dt-bondrow i { font-style: normal; color: var(--muted); margin-right: 4px; }
+.dt-bondrow .nx { color: var(--dim); margin-top: 1px; }
+
+/* 저장 · 설정 모달 */
+.sv-card { width: 540px; padding: 10px 13px 12px; }
+.sv-sec { display: flex; align-items: center; gap: 7px; margin-top: 6px; padding: 5px 8px; border: 1px solid var(--line-dim); border-radius: 3px; background: #141a22; }
+.sv-lab { width: 78px; flex: none; font-size: 10px; font-weight: 700; color: var(--line-hi); }
+.sv-vol { -webkit-appearance: none; appearance: none; flex: 1; height: 8px; background: #0f141a; border: 1px solid #3b4654; border-radius: 2px; outline: none; }
+.sv-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 18px; background: linear-gradient(180deg, #dfe6ee, #a9b6c4); border: 1px solid #0e1319; border-radius: 2px; cursor: pointer; }
+.sv-vol::-moz-range-thumb { width: 14px; height: 18px; background: #cfd8e2; border: 1px solid #0e1319; border-radius: 2px; }
+.sv-volnum { width: 40px; flex: none; text-align: right; font-size: 10px; font-weight: 700; color: var(--line-hi); }
+.sv-toggle { height: 24px; padding: 0 10px; font-size: 9px; font-weight: 700; border: 1px solid var(--line); border-radius: 2px; background: #222a34; color: var(--text); flex: none; }
+.sv-toggle.on { border-color: var(--mint-dk); color: var(--mint); }
+.sv-note { flex: 1; font-size: 8px; color: var(--muted); line-height: 1.45; }
+.sv-code { height: 58px; margin-top: 6px; }
+.sv-btns .dt-btn { height: 26px; }

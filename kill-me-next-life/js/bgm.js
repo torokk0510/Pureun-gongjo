@@ -1,12 +1,13 @@
-/* 《다음 생에는 나를 죽여라》 V0.2 — WebAudio 챕터별 BGM 신시사이저 (4트랙 · 크로스페이드 · 외부 파일 0) */
+/* 《다음 생에는 나를 죽여라》 V0.3 — WebAudio 챕터별 BGM 신시사이저 (5트랙 · 부드러운 크로스페이드 · 음량 슬라이더 · 외부 파일 0) */
 window.BGM = (function () {
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master = null, comp = null;
   var enabled = true, unlocked = false;
   var curTrack = null, curGain = null, curNext = 0, curStep = 0, timer = null;
-  var noteCount = 0, history = [];
+  var noteCount = 0, history = [], xfades = 0;
   var VOL = 0.62;
+  var FADE = 0.85;
 
   function nf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -53,7 +54,7 @@ window.BGM = (function () {
     noteCount++;
   }
 
-  /* ── 4개 챕터 트랙 (8분음 = 1스텝, 4마디 = 32스텝 루프) ── */
+  /* ── 5개 챕터 트랙 (8분음 = 1스텝, 4마디 = 32스텝 루프) ── */
   var TRACKS = {
     /* 1. 타이틀 — 잔잔하고 서늘한 도리안 오르골 아르페지오 */
     title: {
@@ -84,18 +85,14 @@ window.BGM = (function () {
             70, 69, 67, 65, 64, 65, 67, 0, 69, 0, 72, 69, 65, 0, 69, 0],
       step: function (s, t, spb) {
         var bar = Math.floor(s / 8), inBar = s % 8;
-        // 낮은 펄스 드럼 (매 2스텝)
         if (inBar % 2 === 0) tone(t, 58, spb * 1.1, 'sine', 0.16, { to: 36, atk: 0.004 });
         if (inBar === 4) noise(t, 0.09, 0.045, 1700, false);
         if (inBar % 2 === 1) noise(t, 0.03, 0.018, 5200, true);
-        // 베이스 오스티나토
         tone(t, nf(this.bass[s]), spb * 0.92, 'sawtooth', 0.05, { atk: 0.006, lp: 420 });
-        // 마디 시작 패드
         if (inBar === 0) {
           var ch = this.chords[bar];
           for (var i = 0; i < ch.length; i++) tone(t, nf(ch[i]), spb * 8.2, 'sawtooth', 0.016, { atk: 0.3, hold: spb * 6.5, lp: 760 });
         }
-        // 현악풍 리드
         var m = this.mel[s];
         if (m) tone(t, nf(m), spb * 1.75, 'sawtooth', 0.052, { atk: 0.03, hold: spb * 1.0, lp: 1900 });
       }
@@ -129,21 +126,50 @@ window.BGM = (function () {
             76, 0, 79, 81, 83, 86, 83, 81, 79, 81, 83, 79, 76, 74, 71, 74],
       step: function (s, t, spb) {
         var bar = Math.floor(s / 8), inBar = s % 8;
-        // 드럼
         if (inBar === 0 || inBar === 4) tone(t, 62, spb * 0.9, 'sine', 0.15, { to: 38, atk: 0.003 });
         if (inBar === 2 || inBar === 6) noise(t, 0.08, 0.06, 1900, false);
         noise(t, 0.028, inBar % 2 ? 0.022 : 0.014, 6000, true);
-        // 베이스 (짧게 튀는 8분)
         tone(t, nf(this.bass[s]), spb * 0.82, 'triangle', 0.105, { atk: 0.004, hold: spb * 0.4 });
-        // 백킹 코드 스타브
         if (inBar % 2 === 0) {
           var ch = this.chords[bar];
           tone(t, nf(ch[0] + 12), spb * 0.5, 'square', 0.016, { atk: 0.004, lp: 2400 });
           tone(t, nf(ch[1] + 12), spb * 0.5, 'square', 0.016, { atk: 0.004, lp: 2400 });
         }
-        // 리드
         var m = this.mel[s];
         if (m) tone(t, nf(m), spb * 1.7, 'square', 0.044, { atk: 0.004, hold: spb * 0.8, lp: 3000 });
+      }
+    },
+    /* 5. 부서진 수로 유적 — 맑은 청록 하프 아르페지오 + 물방울 */
+    ruins: {
+      bpm: 92, steps: 32, name: '부서진 수로 유적 — 청록 하프와 물방울',
+      chords: [[50, 57, 62, 66], [47, 54, 59, 62], [45, 52, 57, 61], [43, 50, 55, 59]],
+      bass: [38, 35, 33, 31],
+      /* 하프 아르페지오 (스텝별) */
+      arp: [62, 66, 69, 74, 69, 66, 62, 66,
+            59, 62, 66, 71, 66, 62, 59, 62,
+            57, 61, 64, 69, 64, 61, 57, 61,
+            55, 59, 62, 67, 62, 59, 55, 59],
+      /* 물방울 멜로디 (가끔 떨어지는 높은 종소리) */
+      drop: [0, 0, 0, 86, 0, 0, 0, 0,
+             0, 0, 81, 0, 0, 0, 83, 0,
+             0, 0, 0, 84, 0, 0, 0, 0,
+             0, 0, 79, 0, 0, 0, 81, 0],
+      step: function (s, t, spb) {
+        var bar = Math.floor(s / 8), inBar = s % 8;
+        if (inBar === 0) {
+          var ch = this.chords[bar];
+          for (var i = 0; i < ch.length; i++) tone(t, nf(ch[i]), spb * 8.4, 'sine', 0.026, { atk: 0.6, hold: spb * 6.0 });
+          tone(t, nf(this.bass[bar]), spb * 8.0, 'triangle', 0.062, { atk: 0.14, hold: spb * 5.6 });
+        }
+        /* 하프 아르페지오 — 물결처럼 살짝 흔들리는 음 */
+        var a = this.arp[s];
+        if (a) tone(t, nf(a), spb * 2.6, 'triangle', 0.062, { atk: 0.012, hold: spb * 1.2, lp: 3400 });
+        if (inBar % 4 === 2) tone(t, nf(a + 12), spb * 1.8, 'sine', 0.020, { atk: 0.01 });
+        /* 물방울 — 떨어지는 종소리 (pitch drop) */
+        var dr = this.drop[s];
+        if (dr) tone(t, nf(dr), spb * 2.2, 'sine', 0.050, { atk: 0.004, to: nf(dr) * 0.86 });
+        /* 잔잔한 물결 패드 */
+        if (inBar % 2 === 1) noise(t, 0.18, 0.008, 4200, true);
       }
     }
   };
@@ -157,23 +183,24 @@ window.BGM = (function () {
       var now = ctx.currentTime;
       g.gain.cancelScheduledValues(now);
       g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + (fade || 0.55));
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (fade || FADE));
     } catch (e) { /* ignore */ }
-    setTimeout(function () { try { g.disconnect(); } catch (e) {} }, (fade || 0.55) * 1000 + 900);
+    setTimeout(function () { try { g.disconnect(); } catch (e) {} }, (fade || FADE) * 1000 + 1100);
     curGain = null;
   }
 
   function startTrack(id) {
     if (!ctx) return;
     if (!TRACKS[id]) return;
-    var tr = TRACKS[id];
-    stopCurrent(0.6);
+    /* 크로스페이드: 이전 트랙은 FADE 동안 빠지고 새 트랙은 겹쳐 올라온다 */
+    stopCurrent(FADE);
     curTrack = id;
     curGain = makeGain(0.0001);
     curGain.connect(comp);
     var now = ctx.currentTime;
     curGain.gain.setValueAtTime(0.0001, now);
-    curGain.gain.exponentialRampToValueAtTime(1, now + 0.65);
+    curGain.gain.exponentialRampToValueAtTime(1, now + FADE);
+    xfades++;
     curStep = 0; curNext = now + 0.08;
     history.push({ track: id, at: Date.now() });
     if (history.length > 40) history.shift();
@@ -229,12 +256,24 @@ window.BGM = (function () {
     } catch (e) {}
   }
 
+  /* 배경음악 음량 (0~1) — 슬라이더 연동 */
+  function setVolume(v) {
+    VOL = Math.max(0, Math.min(1, Number(v)));
+    if (!ctx || !master) return;
+    try {
+      var now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.0001, enabled ? VOL : 0.0001), now + 0.06);
+    } catch (e) {}
+  }
+
   function state() {
     return {
       track: curTrack, enabled: enabled, unlocked: unlocked, ctxState: ctx ? ctx.state : null,
-      noteCount: noteCount, history: history.slice(), tracks: Object.keys(TRACKS)
+      noteCount: noteCount, history: history.slice(), tracks: Object.keys(TRACKS), volume: VOL, crossfades: xfades
     };
   }
 
-  return { unlock: unlock, play: play, setEnabled: setEnabled, getState: state, stop: function () { stopCurrent(0.3); curTrack = null; } };
+  return { unlock: unlock, play: play, setEnabled: setEnabled, setVolume: setVolume, getState: state, stop: function () { stopCurrent(0.3); curTrack = null; } };
 })();
