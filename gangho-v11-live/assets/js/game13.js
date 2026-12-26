@@ -14796,23 +14796,75 @@ function v100HwayeongBladeField(c, g, f, age) {
   'use strict';
   if (window.V140RPG) return;
 
-  const VERSION = '14.1';
+  const VERSION = '14.2';
   const LS_KEY = 'gangho-v14-account-v1';
   const SKIN_ORDER = ['santa', 'bunny', 'office', 'swimsuit'];
+  const SKIN_JOBS = ['mukya', 'cheonma', 'hwaryeong', 'cheongun', 'hyeonmu'];
+  const SKIN_PRICE = { santa: 300, bunny: 500, office: 500, swimsuit: 700 };
   const TARGET_BODY = 123 / 144, TARGET_BOTTOM = 5 / 144;
+  /* V14.2 — 5대 직업 × 4스킨 = 20종 스킨 도트 메타 (신장 76.26px 기준 정규화 · border α 0) */
   const SKIN_META = {
-    santa:    { drawScale: 1.0793, bottomFrac: 0.03422, W: 846, H: 935 },
-    bunny:    { drawScale: 1.1298, bottomFrac: 0.03485, W: 840, H: 1033 },
-    office:   { drawScale: 1.0003, bottomFrac: 0.0351,  W: 788, H: 1054 },
-    swimsuit: { drawScale: 1.0199, bottomFrac: 0.035,   W: 792, H: 800 }
+    mukya: {
+      santa:    { drawScale: 1.0793, bottomFrac: 0.03422, W: 846, H: 935 },
+      bunny:    { drawScale: 1.1298, bottomFrac: 0.03485, W: 840, H: 1033 },
+      office:   { drawScale: 1.0003, bottomFrac: 0.0351,  W: 788, H: 1054 },
+      swimsuit: { drawScale: 1.0199, bottomFrac: 0.035,   W: 792, H: 800 }
+    },
+    cheonma: {
+      santa:    { drawScale: 1.0590, bottomFrac: 0.08852, W: 222, H: 305 },
+      bunny:    { drawScale: 1.0000, bottomFrac: 0.07292, W: 228, H: 288 },
+      office:   { drawScale: 1.0215, bottomFrac: 0.11604, W: 182, H: 293 },
+      swimsuit: { drawScale: 1.0355, bottomFrac: 0.12458, W: 214, H: 297 }
+    },
+    hwaryeong: {
+      santa:    { drawScale: 1.0459, bottomFrac: 0.13667, W: 218, H: 300 },
+      bunny:    { drawScale: 0.9896, bottomFrac: 0.07018, W: 190, H: 285 },
+      office:   { drawScale: 1.0041, bottomFrac: 0.10417, W: 120, H: 288 },
+      swimsuit: { drawScale: 1.0424, bottomFrac: 0.13712, W: 250, H: 299 }
+    },
+    cheongun: {
+      santa:    { drawScale: 1.0312, bottomFrac: 0.12795, W: 204, H: 297 },
+      bunny:    { drawScale: 0.9971, bottomFrac: 0.07343, W: 224, H: 286 },
+      office:   { drawScale: 1.0000, bottomFrac: 0.09722, W: 138, H: 288 },
+      swimsuit: { drawScale: 1.0250, bottomFrac: 0.11905, W: 240, H: 294 }
+    },
+    hyeonmu: {
+      santa:    { drawScale: 1.0006, bottomFrac: 0.09756, W: 174, H: 287 },
+      bunny:    { drawScale: 1.0347, bottomFrac: 0.07047, W: 208, H: 298 },
+      office:   { drawScale: 0.9832, bottomFrac: 0.08156, W: 138, H: 282 },
+      swimsuit: { drawScale: 0.9965, bottomFrac: 0.09408, W: 156, H: 287 }
+    }
   };
+  function skinFileOf(job, k) { return job === 'mukya' ? ('assets/v134/skin_' + k + '.webp') : ('assets/v142/skin_' + job + '_' + k + '.webp'); }
   const SKIN_INFO = {
-    default:  { name: '기본 묵야', sub: '흑린창 · 기본 외형', tag: 'DEFAULT', tc: '#9fd8e6', line: 'V13.3 기본 묵야 도트 · 전투 모션 100% 보존' },
-    santa:    { name: '산타걸', sub: '크리스마스 · 장창', tag: 'SANTA', tc: '#ff6b7a', line: '붉은 산타 원피스 · 흰 털 장식 · 리본 장창' },
-    bunny:    { name: '올블랙 바니걸', sub: '바니걸 · 장창', tag: 'BUNNY', tc: '#c9a7ff', line: '블랙 바니 수트 · 토끼귀 · 흑장창' },
-    office:   { name: '오피스룩', sub: '장우산', tag: 'OFFICE', tc: '#a9c0e6', line: '검정 정장 · 안경 · 장우산' },
-    swimsuit: { name: '레드 비키니', sub: '비치 · 노(패들)', tag: 'SWIM', tc: '#ffa06b', line: '레드 비키니 · 고글 · 물빛 노' }
+    default:  { name: '기본 스킨', sub: '직업 기본 외형', tag: 'DEFAULT', tc: '#9fd8e6', line: '직업 고유 도트 · 전투 모션 100% 보존' },
+    santa:    { name: '산타걸', sub: '크리스마스', tag: 'SANTA', tc: '#ff6b7a', line: '붉은 산타 원피스 · 흰 털 장식 · 직업별 홀리데이 무기' },
+    bunny:    { name: '올블랙 바니걸', sub: '올블랙', tag: 'BUNNY', tc: '#c9a7ff', line: '블랙 바니 수트 · 토끼귀 · 직업별 올블랙 무기' },
+    office:   { name: '오피스룩', sub: '오피스', tag: 'OFFICE', tc: '#a9c0e6', line: '검정 정장 · 안경 · 직업별 오피스 무기' },
+    swimsuit: { name: '레드 비키니', sub: '비치', tag: 'SWIM', tc: '#ffa06b', line: '레드 비치웨어 · 고글 · 직업별 아쿠아 무기' }
   };
+  /* 스킨 × 직업별 무기 테마(고유 무기 고정 룰) */
+  const SKIN_WEAPON = {
+    santa:    { mukya: '리본 장창', cheonma: '캔디 케인 대검', hwaryeong: '크리스마스 레이피어', cheongun: '홀리데이 부채', hyeonmu: '겨울 퍼 권갑' },
+    bunny:    { mukya: '흑장창', cheonma: '리본 블랙 대검', hwaryeong: '블랙 실버 레이피어', cheongun: '블랙 레이스 부채', hyeonmu: '블랙 가죽 너클' },
+    office:   { mukya: '장우산', cheonma: '우산형 장검', hwaryeong: '슬림 우산검', cheongun: '모던 폴딩 부채', hyeonmu: '시계+슈트 건틀릿' },
+    swimsuit: { mukya: '물빛 노', cheonma: '아쿠아 서프보드 대검', hwaryeong: '아쿠아 핀 검', cheongun: '비치 파라솔 부채', hyeonmu: '비치볼·서핑 아쿠아 권갑' }
+  };
+  /* 차수별 궁극기(Q) 명칭 — 0차 입문 ~ 4차 ★진·초월 */
+  const TIER_ULT_NAMES = {
+    mugmyeong: ['기력 폭발', '기력 폭발', '기력 폭발', '기력 폭발', '기력 폭발'],
+    mukya:     ['기력 폭발', '흑린 일격', '쌍룡 회오리', '흑룡강림', '진·흑룡천존강림'],
+    cheonma:   ['기력 폭발', '혈마 단참', '적뢰 난무', '멸천마역', '진·멸천마제역'],
+    hwaryeong: ['기력 폭발', '매화 잔향', '낙화 선풍', '매화만개', '진·만개검선무'],
+    cheongun:  ['기력 폭발', '청풍 가르기', '뇌풍 진격', '구천청풍진', '진·태청구천진'],
+    hyeonmu:   ['기력 폭발', '철권 충격', '금강 연타', '현무파천격', '진·진무파천격']
+  };
+  const TIER_ULT_BADGE = ['입문', '1차', '2차', '3차', '★진'];
+  const TIER_ULT_MUL = [1.00, 0.65, 0.90, 1.00, 1.35];
+  function tierUltName(heroId, tier) {
+    const a = TIER_ULT_NAMES[heroId] || TIER_ULT_NAMES.mugmyeong;
+    return a[Math.max(0, Math.min(4, Math.floor(Number(tier) || 0)))];
+  }
   const JOBS = {
     none:      { id: 'none', hero: 'mugmyeong', name: '무명 협객', sub: '초보자', weapon: '낡은 검', skill: '기공 평타', ult: '기력 폭발', color: '#a9c7d6',
                  art: 'assets/fullbody/mugmyeong.webp', portrait: 'assets/portraits/mugmyeong.webp',
@@ -14875,7 +14927,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function mkAccount() {
     const slots = [mkSlot(0, true), mkSlot(1, false), mkSlot(2, false)];
-    return { v: 14, gold: 0, skins: SKIN_ORDER.slice(), equippedSkin: 'default', codex: { enemies: {}, weapons: {}, jobs: {} }, slots: slots, activeSlot: -1 };
+    return { v: 142, gold: 0, skins: [], equippedSkin: 'default', codex: { enemies: {}, weapons: {}, jobs: {} }, slots: slots, activeSlot: -1 };
   }
   let ACC = mkAccount();
   let saveT = 0;
@@ -14883,9 +14935,13 @@ function v100HwayeongBladeField(c, g, f, age) {
     const base = mkAccount();
     if (!o || typeof o !== 'object') return base;
     base.gold = Math.max(0, Math.floor(Number(o.gold) || 0));
+    const legacy = !(Number(o.v) >= 142);   /* V14.1 이하 저장본: 스킨 4종이 전부 해금 상태였음 → 호환 유지 */
+    let own = [];
+    if (legacy) own = SKIN_ORDER.slice();
+    else if (Array.isArray(o.skins)) own = o.skins.filter((k, i, a) => SKIN_META.mukya[k] && a.indexOf(k) === i);
+    base.skins = own;
     const eq = String(o.equippedSkin || 'default');
-    base.equippedSkin = (eq === 'default' || SKIN_META[eq]) ? eq : 'default';
-    base.skins = SKIN_ORDER.slice();   /* 확정 4종은 전 슬롯 공통 해금(계정 공유) */
+    base.equippedSkin = (eq === 'default' || (SKIN_META.mukya[eq] && own.indexOf(eq) >= 0)) ? eq : 'default';
     if (o.codex && typeof o.codex === 'object') {
       for (const k of ['enemies', 'weapons', 'jobs']) if (o.codex[k] && typeof o.codex[k] === 'object') base.codex[k] = Object.assign({}, o.codex[k]);
     }
@@ -14903,7 +14959,7 @@ function v100HwayeongBladeField(c, g, f, age) {
         d.level = Math.max(1, Math.floor(Number(s.level) || 1));
         d.bestStage = Math.max(0, Math.floor(Number(s.bestStage) || 0));
         d.bestKills = Math.max(0, Math.floor(Number(s.bestKills) || 0));
-        d.skin = (s.skin === 'default' || SKIN_META[s.skin]) ? s.skin : 'default';
+        d.skin = (s.skin === 'default' || (SKIN_META.mukya[s.skin] && own.indexOf(s.skin) >= 0)) ? s.skin : 'default';
         d.created = Number(s.created) || 0;
         d.plays = Math.max(0, Math.floor(Number(s.plays) || 0));
         base.slots[i] = d;
@@ -14960,9 +15016,9 @@ function v100HwayeongBladeField(c, g, f, age) {
     return n(c.enemies) + n(c.weapons) + n(c.jobs);
   }
 
-  /* ── 이미지 로딩 (무명 협객 도트 12프레임 · 스킨 4종 · 스킨 일러스트 4종) ── */
+  /* ── 이미지 로딩 (무명 협객 도트 12프레임 · 5직업×4스킨 20종 · 스킨 일러스트 4종 · 4차 오라 5종) ── */
   const mug = { frames: [], ok: false };
-  const skinImg = {}, skinArt = {};
+  const skinImg = {}, skinArt = {}, auraImg = {}, bgFxImg = {};
   (function loadImages() {
     try {
       for (let i = 0; i < 12; i++) {
@@ -14973,15 +15029,30 @@ function v100HwayeongBladeField(c, g, f, age) {
       }
       const fb = ['idle', 'walk', 'attack'];
       for (const k of fb) { const im = new Image(); im.src = 'assets/sprites/mugmyeong-' + k + '.png'; mug[k] = im; }
+      for (const j of SKIN_JOBS) {
+        for (const k of SKIN_ORDER) {
+          const s = new Image(); s.src = skinFileOf(j, k); skinImg[j + ':' + k] = s;
+        }
+      }
       for (const k of SKIN_ORDER) {
-        const s = new Image(); s.src = 'assets/v134/skin_' + k + '.webp'; skinImg[k] = s;
         const a = new Image(); a.src = 'assets/v134/art_' + k + '.webp'; skinArt[k] = a;
+      }
+      for (const h of SKIN_JOBS) {
+        const im = new Image(); im.src = 'assets/v142/vfx/aura_' + h + '.webp'; auraImg[h] = im;
+      }
+      for (const n of ['mg_slash', 'mg_qiburst']) {
+        const im = new Image(); im.src = 'assets/v142/vfx/' + n + '.webp'; bgFxImg[n] = im;
       }
     } catch (e) {}
   })();
 
   /* ── 스킨/도트 렌더 훅 (build.py 패치가 v70 image()/actor() 에서 호출) ───── */
   function equipSkin() { return ACC.equippedSkin || 'default'; }
+  function skinOwned(k) { return k === 'default' || ACC.skins.indexOf(k) >= 0; }
+  function skinImgFor(id, k) {
+    const im = skinImg[id + ':' + k];
+    return (im && im.complete && im.naturalWidth > 0) ? im : null;
+  }
   function spriteFor(id, index) {
     try {
       if (id === 'mugmyeong') {
@@ -14989,27 +15060,29 @@ function v100HwayeongBladeField(c, g, f, age) {
         if (im && im.complete && im.naturalWidth > 0) return im;
         return mug[index < 2 ? 'idle' : index < 4 ? 'walk' : 'attack'] || null;
       }
-      if (id === 'mukya') {
+      if (SKIN_JOBS.indexOf(id) >= 0) {
         const sk = equipSkin();
-        if (sk !== 'default' && skinImg[sk] && skinImg[sk].complete && skinImg[sk].naturalWidth > 0) return skinImg[sk];
+        if (sk !== 'default' && skinOwned(sk)) {
+          const im = skinImgFor(id, sk);
+          if (im) return im;
+        }
       }
     } catch (e) {}
     return null;
   }
   function metaFor(id) {
-    if (id !== 'mukya') return null;
+    if (SKIN_JOBS.indexOf(id) < 0) return null;
     const sk = equipSkin();
-    if (sk === 'default') return null;
-    const im = skinImg[sk];
-    if (!im || !im.complete || !im.naturalWidth) return null;
-    return SKIN_META[sk];
+    if (sk === 'default' || !skinOwned(sk)) return null;
+    if (!skinImgFor(id, sk)) return null;
+    return (SKIN_META[id] && SKIN_META[id][sk]) || null;
   }
-  /* 이동: 걷기 바운스 · 미세 스쿼시/스트레치 · 기울기 (호흡 포함) / 공격: 탄력 런지 보강 + 스윙 틸트 */
+  /* 이동: 걷기 바운스 · 미세 스쿼시/스트레치 · 기울기 (호흡 포함) / 공격: 탄력 런지 보강 + 스윙 틸트 — 5대 직업 공통 */
   function skinMotion(id) {
     try {
-      if (id !== 'mukya' || equipSkin() === 'default') return null;
+      if (SKIN_JOBS.indexOf(id) < 0 || equipSkin() === 'default' || !skinOwned(equipSkin())) return null;
       if (typeof G === 'undefined' || !G || !G.player) return null;
-      if (G.hero && G.hero.id !== 'mukya') return null;
+      if (G.hero && G.hero.id !== id) return null;
       const t = G.time || 0, p = G.player, s = G.v70, f = s && s.pose;
       const age = f ? (t - f.time) : 99;
       let sx = 1, sy = 1, tilt = 0, fwd = 0;
@@ -15035,7 +15108,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
   function shadowK(id) {
     try {
-      if (id === 'mukya' && equipSkin() !== 'default' && G && G.player) {
+      if (SKIN_JOBS.indexOf(id) >= 0 && equipSkin() !== 'default' && skinOwned(equipSkin()) && G && G.player) {
         const t = G.time || 0;
         return G.player.moving ? (1 + 0.07 * Math.sin(t * 9.2)) : (1 + 0.025 * Math.sin(t * 2.4));
       }
@@ -15044,31 +15117,51 @@ function v100HwayeongBladeField(c, g, f, age) {
     return 1;
   }
   const tintCache = {};
-  function tintedSkin(color) {
-    const sk = equipSkin();
-    if (sk === 'default') return null;
-    const key = sk + '|' + color;
-    if (tintCache[key]) return tintCache[key];
-    const im = skinImg[sk];
-    if (!im || !im.complete || !im.naturalWidth) return null;
+  function tintCanvas(im, color, key) {
+    const k = key || color;
+    if (tintCache[k]) return tintCache[k];
     try {
+      if (!im || !im.complete || !im.naturalWidth) return null;
       const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
       const g = c.getContext('2d'); g.drawImage(im, 0, 0);
       g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
-      tintCache[key] = c; return c;
+      tintCache[k] = c; return c;
     } catch (e) { return null; }
   }
+  function tintedSkin(id, color) {
+    const sk = equipSkin();
+    if (sk === 'default' || !skinOwned(sk)) return null;
+    const im = skinImgFor(id, sk); if (!im) return null;
+    return tintCanvas(im, color, 'sk|' + id + '|' + sk + '|' + color);
+  }
+  function emberFor(color) {
+    const key = 'ember|' + color;
+    if (emberCache[key]) return emberCache[key];
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 32;
+      const g = c.getContext('2d');
+      const rg = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      rg.addColorStop(0, 'rgba(255,252,240,0.95)'); rg.addColorStop(0.35, hexA(color, 0.8)); rg.addColorStop(1, hexA(color, 0));
+      g.fillStyle = rg; g.fillRect(0, 0, 32, 32);
+      emberCache[key] = c; return c;
+    } catch (e) { return null; }
+  }
+  const emberCache = {};
   function zNow() { try { return (typeof ZOOM === 'number' && ZOOM > 0) ? ZOOM : 0.47; } catch (e) { return 0.47; } }
   function skinRimInfo(id, kind) {
-    if (id !== 'mukya' || equipSkin() === 'default') return null;
-    const cv = tintedSkin('#b86bff'); if (!cv) return null;
-    const z = zNow(), m = SKIN_META[equipSkin()], base = 190 * z, h = base * m.drawScale;
+    if (SKIN_JOBS.indexOf(id) < 0) return null;
+    const m = metaFor(id); if (!m) return null;
+    const col = (JOBS[id] && JOBS[id].color) || '#b86bff';
+    const cv = tintedSkin(id, col); if (!cv) return null;
+    const z = zNow(), base = 190 * z, h = base * m.drawScale;
     return { canvas: cv, h: h, dy: m.bottomFrac * h - TARGET_BOTTOM * base + z };
   }
   function skinGhostInfo(id, fr) {
-    if (id !== 'mukya' || equipSkin() === 'default') return null;
-    const cv = tintedSkin('#b366ff'); if (!cv) return null;
-    const z = zNow(), m = SKIN_META[equipSkin()], base = 190 * z, h = base * m.drawScale;
+    if (SKIN_JOBS.indexOf(id) < 0) return null;
+    const m = metaFor(id); if (!m) return null;
+    const col = (JOBS[id] && JOBS[id].color) || '#b366ff';
+    const cv = tintedSkin(id, col); if (!cv) return null;
+    const z = zNow(), base = 190 * z, h = base * m.drawScale;
     return { canvas: cv, h: h, dy: m.bottomFrac * h - TARGET_BOTTOM * base };
   }
 
@@ -15091,13 +15184,14 @@ function v100HwayeongBladeField(c, g, f, age) {
       return slotTier(s);
     } catch (e) { return 4; }
   }
-  /* 궁극기 이름: 1·2차는 아직 전용 궁극기 미해금 → 「기력 폭발」, 3차부터 정식 명칭 */
+  /* V14.2 — 차수별 궁극기(Q) 이름: 0차 기력 폭발 → 1·2차 차수별 오의 → 3차 정식 궁극기 → 4차 ★진·초월 */
   function applyTierNames(heroId, tier) {
     try {
       const hid = heroId || (typeof G !== 'undefined' && G && G.hero ? G.hero.id : null);
       const v2 = (typeof V2ULTS !== 'undefined') ? V2ULTS : (window.V2ULTS || null);
-      if (!hid || !ORIG_ULT_NAME[hid] || !v2 || !v2[hid]) return;
-      v2[hid][0] = (tier != null ? tier : runTier()) >= 3 ? ORIG_ULT_NAME[hid] : '기력 폭발';
+      if (!hid || !v2 || !v2[hid]) return;
+      const t = (tier != null) ? Math.max(0, Math.min(4, Math.floor(Number(tier) || 0))) : runTier();
+      v2[hid][0] = tierUltName(hid, t);
     } catch (e) {}
   }
 
@@ -15126,7 +15220,7 @@ function v100HwayeongBladeField(c, g, f, age) {
      · 2차: 전용 무공 에코(연타) 1회 ⇢ 4차: 최대 2회 / 2차 미만: 에코 0
      · 1·2차: Q = 간이 「기력 폭발」, 3차부터 전용 궁극기(흑룡강림/멸천마역/매화만개) */
   /* 4차 최종 전직 궁극기 배수 — hitWave 내부에서 V14RPG.ultK(f) 를 곱한다 (V80 로컬 호출 경로 포함) */
-  function ultK(f) { try { return (slotRun() && f && f.id !== 'mugmyeong' && runTier() >= 4) ? 1.25 : 1; } catch (e) { return 1; } }
+  function ultK(f) { try { return (slotRun() && f && f.id !== 'mugmyeong' && runTier() >= 4) ? 1.35 : 1; } catch (e) { return 1; } }
   try {
     if (window.V132Uniq && typeof V132Uniq.onCast === 'function' && !V132Uniq.onCast.__v14) {
       const _oc = V132Uniq.onCast;
@@ -15149,19 +15243,7 @@ function v100HwayeongBladeField(c, g, f, age) {
       w.__v14 = true; V132Uniq.onCast = w;
     }
   } catch (e) {}
-  const _v2Cast = window.v2Cast;
-  window.v2Cast = function () {
-    try {
-      const t = runTier();
-      if (t >= 1 && t < 3 && typeof screen !== 'undefined' && screen === 'playing' && typeof G !== 'undefined' && G && G.hero && G.hero.id !== 'mugmyeong') {
-        if (!G.v2 || G.v2.charge < 100 || G.winT > 0) return;   /* 원본과 동일한 게이트 */
-        const cur = G.hero, fake = Object.assign({}, cur, { id: 'mugmyeong' });
-        G.hero = fake;
-        try { return _v2Cast.apply(this, arguments); } finally { G.hero = cur; }
-      }
-    } catch (e) {}
-    return _v2Cast.apply(this, arguments);
-  };
+  /* V14.2 — 1·2차 차수별 궁극기는 _v142_tierults.src.js 가 전담 (기존 mugmyeong 치환 랩퍼 제거) */
 
   /* ── 골드 · 도감 · 슬롯 기록 추적 ──────────────────────────────────────── */
   function addGold(n) { ACC.gold = Math.max(0, ACC.gold + Math.max(0, Math.floor(n))); saveSoon(); }
@@ -15511,7 +15593,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     slotRoot.id = 'v14slotRoot'; slotRoot.className = 'v14root';
     slotRoot.innerHTML = '<div class="v14scrim"></div>'
       + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="3슬롯 캐릭터 선택">'
-      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.1 · 3 SLOTS · 5대 직업</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
+      + '<header class="v14head"><div class="v14ttl"><b>캐릭터 선택</b><i>V14.2 · 3 SLOTS · 5대 직업</i><s>골드 · 도감 · 해금 스킨은 3개 슬롯 공유 · 4차 최종 전직자는 유니온 2배</s></div>'
       + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SlotShop">✦ 스킨 상점</button><button type="button" class="v14tbtn" id="v14SlotClose">닫기 ✕</button></div></header>'
       + '<div class="v14acct" id="v14SlotAcct"></div>'
       + '<div class="v14slots" id="v14SlotGrid"></div>'
@@ -15711,16 +15793,20 @@ function v100HwayeongBladeField(c, g, f, age) {
     return '<div class="v14jobcard" data-v14job="' + jid + '" style="--tc:' + j.color + '" role="button" tabindex="0" aria-label="' + esc(j.name) + ' 계열 1차 전직">'
       + '<div class="v14jart"><span class="v14jtag">1차 · ' + esc(TIER_NAMES[jid][1]) + '</span><img src="' + j.portrait + '" alt="' + esc(j.name) + '"></div>'
       + '<div class="v14jmeta"><div class="v14jnm">' + esc(j.name) + '<em>' + esc(j.sub) + '</em></div>'
-      + '<div class="v14jline">1차 ' + esc(TIER_NAMES[jid][1]) + ' · ' + esc(j.skill) + '</div>'
+      + '<div class="v14jline">1차 ' + esc(TIER_NAMES[jid][1]) + ' · ' + esc(j.skill) + ' · Q ' + esc(tierUltName(jid, 1)) + '</div>'
       + '<div class="v14jdesc">' + esc(j.desc) + ' → ' + esc(TIER_NAMES[jid][2]) + ' → ' + esc(TIER_NAMES[jid][3]) + ' → ' + esc(TIER_NAMES[jid][4]) + '</div></div>'
       + '<button type="button" class="v14jgo" data-v14job="' + jid + '">' + esc(TIER_NAMES[jid][1]) + ' 1차 전직</button></div>';
   }
   function cmpBoxHTML(jobId, tier, isNext) {
     const j = JOBS[jobId]; const col = tier >= 4 ? TIER4_AURA[jobId] : j.color;
     const title = TIER_NAMES[jobId][tier];
-    let items = [];
-    for (let t = 1; t <= tier; t++) items = items.concat(TIER_UNLOCK[t]);
-    let li = items.map(x => '<li>' + esc(x) + '</li>').join('');
+    let li = '';
+    for (let t = 1; t <= tier; t++) {
+      const qnm = tierUltName(jobId, t);
+      const qtag = t === 4 ? '초월 진·궁극기' : t === 3 ? '전장 광역 정식 궁극기' : t === 2 ? '중규모 다단 비기' : '전방 콤팩트 오의';
+      li += '<li class="v142q' + (isNext && t === tier ? ' new' : '') + '">✦ Q 궁극기 — 「' + esc(qnm) + '」 <em>' + TIER_ULT_BADGE[t] + ' · ' + qtag + ' · 위력 ×' + TIER_ULT_MUL[t].toFixed(2) + '</em></li>';
+      li += TIER_UNLOCK[t].map(x => '<li>' + esc(x) + '</li>').join('');
+    }
     return '<div class="v14cmpbox' + (isNext ? ' next' : '') + '" style="--tc:' + col + '">'
       + '<h4>' + (isNext ? '다음 차수' : '현재') + ' · ' + tier + '차 <em>' + esc(title) + '</em></h4>'
       + '<ul>' + li + '</ul>'
@@ -15903,34 +15989,78 @@ function v100HwayeongBladeField(c, g, f, age) {
     return advanceTierTo(Math.min(4, cur + 1), s, inRun);
   }
 
-  /* ── 스킨 상점 ─────────────────────────────────────────────────────────── */
+  /* ── 스킨 상점 (V14.2 — 전 직업 5명 공용 · 계정 골드 구매 · 영구 해금) ────── */
   let shopRoot = null, shopFrom = 'lobby';
+  function shopJob() {
+    try {
+      const s = activeSlot();
+      if (s && s.job !== 'none' && JOBS[s.job] && SKIN_JOBS.indexOf(s.job) >= 0) return s.job;
+      if (typeof G !== 'undefined' && G && G.hero && SKIN_JOBS.indexOf(G.hero.id) >= 0) return G.hero.id;
+    } catch (e) {}
+    return 'mukya';
+  }
+  function buySkin(id) {
+    if (id === 'default' || !SKIN_PRICE[id]) return false;
+    if (skinOwned(id)) return true;
+    const price = SKIN_PRICE[id];
+    if (ACC.gold < price) return false;
+    ACC.gold -= price;
+    ACC.skins.push(id);
+    save();
+    return true;
+  }
+  function qaUnlockAllSkins() {
+    for (const k of SKIN_ORDER) if (!skinOwned(k)) ACC.skins.push(k);
+    save();
+    if (isSkinShopOpen()) refreshSkinShop();
+    updateLobbyBar();
+    try { if (isSlotLobbyOpen()) renderSlots(); } catch (e) {}
+    return ACC.skins.slice();
+  }
   function ensureShopUI() {
     if (shopRoot) return;
     shopRoot = document.createElement('div'); shopRoot.id = 'v14skinRoot'; shopRoot.className = 'v14root';
     shopRoot.innerHTML = '<div class="v14scrim"></div>'
-      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="스킨 상점 · 묵야 현대 테마 4종">'
-      + '<header class="v14head"><div class="v14ttl"><b>스킨 상점</b><i>묵야 · 현대 테마 4종</i><s>장착 즉시 인게임 묵야 도트·림라이트·잔상에 반영 · 계정 공유</s></div>'
-      + '<div class="v14tools"><button type="button" class="v14tbtn" id="v14SkinClose">닫기 ✕</button></div></header>'
-      + '<div class="v14skingrid" id="v14SkinGrid" role="listbox" aria-label="묵야 스킨 5종"></div>'
-      + '<footer class="v14foot"><span>장착 상태: <b id="v14SkinCur">기본 묵야</b></span><span id="v14SkinFoot">스킨은 3개 슬롯 계정 공유 · 묵야로 전직한 캐릭터 또는 묵야 스킨 장착 시 전투에 즉시 반영</span></footer>'
+      + '<section class="v14panel" role="dialog" aria-modal="true" aria-label="스킨 상점 · 전 직업 공용 4종">'
+      + '<header class="v14head"><div class="v14ttl"><b>스킨 상점</b><i>전 직업(묵야·천마·화영·청운·현무) 공용 4종</i><s>계정 골드로 1회 구매 시 5대 직업·3슬롯 영구 해금 · 장착 즉시 인게임 도트·림라이트·잔상 반영</s></div>'
+      + '<div class="v14tools"><span class="v14gold" id="v14SkinGold">💰 0 G</span><button type="button" class="v14tbtn" id="v14SkinClose">닫기 ✕</button></div></header>'
+      + '<div class="v14skingrid" id="v14SkinGrid" role="listbox" aria-label="전 직업 공용 스킨 5종"></div>'
+      + '<footer class="v14foot"><span>장착 상태: <b id="v14SkinCur">기본 스킨</b></span><span id="v14SkinFoot">스킨 가격 — 산타걸 300G · 바니걸 500G · 오피스룩 500G · 레드 비키니 700G (구매 시 전 직업 영구 해금)</span></footer>'
       + '</section>';
     document.body.appendChild(shopRoot);
     shopRoot.addEventListener('click', (ev) => {
       const c = ev.target && ev.target.closest ? ev.target.closest('[data-v14skin]') : null; if (!c) return;
       ev.preventDefault(); ev.stopPropagation();
-      setSkin(c.getAttribute('data-v14skin'));
+      onShopCardClick(c.getAttribute('data-v14skin'));
     });
     $id('v14SkinClose').addEventListener('click', closeSkinShop);
   }
+  function onShopCardClick(k) {
+    if (k !== 'default' && !skinOwned(k)) {
+      const price = SKIN_PRICE[k] || 0;
+      if (ACC.gold < price) { toast('골드 부족 — ' + SKIN_INFO[k].name + ' ' + price + 'G (보유 ' + ACC.gold + 'G)', 1900); return; }
+      if (buySkin(k)) {
+        setSkin(k);
+        toast('구매 완료 · ' + SKIN_INFO[k].name + ' (' + price + 'G) — 전 직업 5명 영구 해금 · 즉시 장착', 2100);
+      }
+      return;
+    }
+    setSkin(k);
+  }
   function skinCardHTML(k) {
     const s = SKIN_INFO[k];
+    const job = shopJob();
+    const jn = (JOBS[job] && JOBS[job].name) || '묵야';
+    const owned = k === 'default' || skinOwned(k);
+    const price = SKIN_PRICE[k] || 0;
+    const dot = k === 'default' ? ('assets/v70/' + job + '-00.png') : skinFileOf(job, k);
+    const sub = k === 'default' ? (jn + ' · ' + ((JOBS[job] && JOBS[job].weapon) || '기본 무기')) : (jn + ' · ' + ((SKIN_WEAPON[k] && SKIN_WEAPON[k][job]) || s.sub));
     const art = k === 'default'
-      ? '<span class="v14sart2 base"><img src="assets/v70/mukya-00.png" alt="기본 묵야 도트"></span>'
-      : '<span class="v14sart2"><img src="assets/v134/art_' + k + '.webp" alt="' + esc(s.name) + ' 스킨 일러스트" decoding="async"><span class="v14stag">' + s.tag + '</span></span><span class="v14seq">✦ 장착 중</span>';
-    return '<div class="v14scard" data-v14skin="' + k + '" role="option" style="--tc:' + s.tc + '" tabindex="0" aria-label="' + esc(s.name) + ' 스킨 — ' + esc(s.sub) + '">'
-      + art + '<span class="v14smeta2"><span class="v14snm2">' + esc(s.name) + '</span><span class="v14ssub2">' + esc(s.sub) + '</span><span class="v14sline2">' + esc(s.line) + '</span></span>'
-      + '<span class="v14sequip" data-v14equip="' + k + '">장착</span></div>';
+      ? '<span class="v14sart2 base"><img src="' + dot + '" alt="기본 스킨 도트"></span>'
+      : '<span class="v14sart2"><img src="assets/v134/art_' + k + '.webp" alt="' + esc(s.name) + ' 스킨 일러스트" decoding="async"><span class="v14stag">' + (owned ? s.tag : 'LOCKED') + '</span><span class="v14seq">✦ 장착 중</span><span class="v14sdot"><img src="' + dot + '" alt="' + esc(jn) + ' 적용 도트"></span></span>';
+    return '<div class="v14scard' + (owned ? '' : ' locked') + '" data-v14skin="' + k + '" role="option" style="--tc:' + s.tc + '" tabindex="0" aria-label="' + esc(s.name) + ' 스킨 — ' + esc(sub) + '">'
+      + art + '<span class="v14smeta2"><span class="v14snm2">' + esc(s.name) + '</span><span class="v14ssub2">' + esc(sub) + '</span><span class="v14sline2">' + esc(s.line) + '</span></span>'
+      + '<span class="v14sequip" data-v14equip="' + k + '">' + (owned ? '장착' : ('🔒 ' + price + 'G 구매')) + '</span></div>';
   }
   function openSkinShop(from) {
     ensureStyle(); ensureShopUI();
@@ -15946,15 +16076,21 @@ function v100HwayeongBladeField(c, g, f, age) {
     if (!shopRoot) return;
     const cur = equipSkin();
     shopRoot.querySelectorAll('.v14scard').forEach((c) => {
-      const k = c.getAttribute('data-v14skin'); const on = k === cur;
-      c.classList.toggle('on', on); c.setAttribute('aria-selected', on ? 'true' : 'false');
-      const b = c.querySelector('.v14sequip'); if (b) b.textContent = on ? '✓ 장착 중' : '장착';
+      const k = c.getAttribute('data-v14skin'); const on = k === cur; const owned = k === 'default' || skinOwned(k);
+      c.classList.toggle('on', on); c.classList.toggle('locked', !owned);
+      c.setAttribute('aria-selected', on ? 'true' : 'false');
+      const bt = c.querySelector('.v14sequip');
+      if (bt) bt.textContent = on ? '✓ 장착 중' : owned ? '장착' : ('🔒 ' + (SKIN_PRICE[k] || 0) + 'G 구매');
+      const tg = c.querySelector('.v14stag');
+      if (tg && k !== 'default') tg.textContent = owned ? SKIN_INFO[k].tag : 'LOCKED';
     });
     const el = $id('v14SkinCur');
-    if (el) el.textContent = cur === 'default' ? '기본 묵야' : (SKIN_INFO[cur].name + ' (' + cur + ')');
+    if (el) el.textContent = cur === 'default' ? ('기본 스킨 (' + ((JOBS[shopJob()] && JOBS[shopJob()].name) || '묵야') + ')') : (SKIN_INFO[cur].name + ' (' + cur + ')');
+    const gd = $id('v14SkinGold');
+    if (gd) gd.textContent = '💰 ' + ACC.gold.toLocaleString() + ' G';
   }
   function setSkin(id) {
-    if (id !== 'default' && !SKIN_META[id]) id = 'default';
+    if (id !== 'default' && (!SKIN_META.mukya[id] || !skinOwned(id))) id = 'default';
     ACC.equippedSkin = id;
     const s = activeSlot(); if (s) s.skin = id;
     save();
@@ -15964,70 +16100,50 @@ function v100HwayeongBladeField(c, g, f, age) {
     return id;
   }
 
-  /* ── 무명 협객 전용 연출 (기공 평타 · 기력 폭발) ───────────────────────── */
+  /* ── 무명 협객 전용 연출 (기공 평타 · 기력 폭발) — V14.2 원화 WebP 스프라이트 교체(도형 0) ── */
   function drawBeginnerFX(c) {
     try {
       if (typeof screen === 'undefined' || screen !== 'playing' && screen !== 'levelup') return;
       if (typeof G === 'undefined' || !G || !G.v70 || !G.hero || G.hero.id !== 'mugmyeong') return;
       const evs = G.v70.events, now = G.time;
+      const ms = bgFxImg.mg_slash, mq = bgFxImg.mg_qiburst;
+      const msOk = ms && ms.complete && ms.naturalWidth > 0;
+      const mqOk = mq && mq.complete && mq.naturalWidth > 0;
       c.save();
       c.setTransform((typeof DPR === 'number' ? DPR : 1), 0, 0, (typeof DPR === 'number' ? DPR : 1), 0, 0);
+      c.globalCompositeOperation = 'screen';
       for (let i = 0; i < evs.length; i++) {
         const f = evs[i]; if (!f) continue;
         const age = now - f.time; if (age < 0 || age > f.life + 0.05) continue;
-        const x = SX(f.x), y = SY(f.y - 8);
+        const x = SX(f.x), y = SY(f.y - 8), K = ZOOM, A = f.aim || 0;
         if (f.type === 'basic') {
           const t = Math.min(1, age / f.life);
           const grow = 1 - Math.pow(1 - Math.min(1, t * 1.5), 3);
           const fade = t < 0.45 ? 1 : Math.max(0, 1 - (t - 0.45) / 0.55);
-          const A = f.aim || 0, R = 88 * ZOOM * (f.scale || 1), ca = Math.cos(A), sa = Math.sin(A);
-          /* 깔끔한 수묵 검 궤적 — 얇은 잉크 호 + 청회 기공 림 */
-          c.globalCompositeOperation = 'screen';
-          for (let k = 0; k < 2; k++) {
-            c.beginPath();
-            const a0 = A - 0.72 * (0.55 + 0.45 * grow), a1 = A + 0.72 * (0.55 + 0.45 * grow);
-            c.arc(x + ca * R * 0.30, y + sa * R * 0.22, R * (0.82 - k * 0.16), a0, a1);
-            c.strokeStyle = k === 0 ? 'rgba(190,222,238,' + (0.55 * fade).toFixed(3) + ')' : 'rgba(246,251,255,' + (0.85 * fade).toFixed(3) + ')';
-            c.lineWidth = (k === 0 ? 7 : 2.6) * ZOOM * (1.3 - 0.3 * grow);
-            c.lineCap = 'round';
-            c.stroke();
+          if (msOk) {
+            const ww = 108 * K * (f.scale || 1) * (0.72 + 0.42 * grow), hh = ww * (ms.naturalHeight / ms.naturalWidth);
+            c.save(); c.translate(x + Math.cos(A) * 44 * K, y + Math.sin(A) * 44 * K * 0.78); c.rotate(A - 0.18 + 0.36 * t);
+            c.globalAlpha = 0.86 * fade; c.drawImage(ms, -ww * 0.34, -hh / 2, ww, hh); c.restore();
           }
-          const tipx = x + ca * R * 1.05, tipy = y + sa * R * 0.95;
-          c.beginPath(); c.arc(tipx, tipy, 14 * ZOOM * (1.2 - t * 0.6), 0, Math.PI * 2);
-          c.fillStyle = 'rgba(214,238,250,' + (0.34 * fade).toFixed(3) + ')'; c.fill();
-          c.globalCompositeOperation = 'source-over';
         } else if (f.type === 'ultimate') {
-          /* 기력 폭발 — 3연 확산 충격파 */
+          /* 0차 기력 폭발 — 3연 확산 충격파 (mg_qiburst 스프라이트) */
           const t = Math.min(1, age / f.life);
           const px = SX(f.x), py = SY(f.y - 6);
-          c.globalCompositeOperation = 'screen';
-          for (let k = 0; k < 3; k++) {
-            const tt = Math.min(1, Math.max(0, (age - k * 0.16) / 0.62)); if (tt <= 0) continue;
-            const rr = (40 + 250 * (1 - Math.pow(1 - tt, 3))) * ZOOM * (f.scale || 1);
-            const al = Math.max(0, 1 - tt) * (k === 0 ? 0.75 : 0.5);
-            c.beginPath(); c.ellipse(px, py, rr, rr * 0.56, 0, 0, Math.PI * 2);
-            c.strokeStyle = 'rgba(205,232,246,' + al.toFixed(3) + ')'; c.lineWidth = Math.max(1.2, (3.4 - k * 0.7) * ZOOM * 2); c.stroke();
-            c.beginPath(); c.ellipse(px, py, rr * 0.78, rr * 0.44, 0, 0, Math.PI * 2);
-            c.strokeStyle = 'rgba(246,251,255,' + (al * 0.8).toFixed(3) + ')'; c.lineWidth = Math.max(1, 1.3 * ZOOM * 2); c.stroke();
-          }
-          /* 기력 응축 → 폭발 섬광 */
-          if (t < 0.34) {
-            const q = t / 0.34;
-            c.beginPath(); c.arc(px, py, (26 + 16 * Math.sin(q * Math.PI)) * ZOOM * 2, 0, Math.PI * 2);
-            c.fillStyle = 'rgba(214,240,252,' + (0.30 * (1 - q * 0.5)).toFixed(3) + ')'; c.fill();
-          } else {
-            const q = (t - 0.34) / 0.3; if (q < 1) {
-              c.beginPath(); c.arc(px, py, (34 + 90 * q) * ZOOM * 2, 0, Math.PI * 2);
-              c.fillStyle = 'rgba(236,248,255,' + (0.42 * (1 - q)).toFixed(3) + ')'; c.fill();
+          if (mqOk) {
+            for (let k = 0; k < 3; k++) {
+              const tt = Math.min(1, Math.max(0, (age - k * 0.16) / 0.62)); if (tt <= 0) continue;
+              const R = (46 + 250 * (1 - Math.pow(1 - tt, 3))) * K * (f.scale || 1) * 1.55;
+              c.save(); c.translate(px, py); c.scale(1, 0.62); c.rotate(k * 0.9 + tt * 0.7 + (f.seed || 1) * 0.2);
+              c.globalAlpha = Math.max(0, 1 - tt) * (k === 0 ? 0.9 : k === 1 ? 0.68 : 0.48);
+              c.drawImage(mq, -R, -R, R * 2, R * 2); c.restore();
             }
+            /* 응축 → 폭발 섬광 */
+            const q = t < 0.34 ? t / 0.34 : Math.max(0, 1 - (t - 0.34) / 0.3);
+            const Rs = (t < 0.34 ? (26 + 16 * Math.sin(q * Math.PI)) : (44 + 110 * (1 - q))) * K * 2.0;
+            c.save(); c.translate(px, py); c.rotate(t * 1.2);
+            c.globalAlpha = (t < 0.34 ? 0.55 + 0.35 * q : 0.5 * q);
+            c.drawImage(mq, -Rs, -Rs, Rs * 2, Rs * 2); c.restore();
           }
-          /* 방사형 기공 검선 8줄기 */
-          c.strokeStyle = 'rgba(206,232,246,' + (0.5 * (1 - t)).toFixed(3) + ')'; c.lineWidth = 1.4 * ZOOM * 2;
-          for (let k = 0; k < 8; k++) {
-            const a = k * Math.PI / 4 + 0.39, r0 = (30 + 210 * t) * ZOOM, r1 = r0 + 46 * ZOOM * (1 - t);
-            c.beginPath(); c.moveTo(px + Math.cos(a) * r0, py + Math.sin(a) * r0 * 0.6); c.lineTo(px + Math.cos(a) * r1, py + Math.sin(a) * r1 * 0.6); c.stroke();
-          }
-          c.globalCompositeOperation = 'source-over';
         }
       }
       c.restore();
@@ -16086,7 +16202,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   }
-  /* 차수별 오라: 2·3차 = 계열색 2차 오라(발밑 링 + 무기 글로우) · 4차 = 최종 오라(금·자·적 3겹 + 불티) */
+  /* 차수별 오라 — V14.2: 원화 투명 WebP 수묵 마법진·오라 텍스처(회전·호흡·상승 불티) · 코드 arc/ellipse/setLineDash 0 */
   function drawTierAura(c) {
     try {
       if (typeof screen === 'undefined' || (screen !== 'playing' && screen !== 'levelup')) return;
@@ -16097,81 +16213,60 @@ function v100HwayeongBladeField(c, g, f, age) {
       const col = isFinal ? TIER4_AURA[hid] : TIER2_AURA[hid];
       const px = SX(G.player.x), py = SY(G.player.y) + 26 * ZOOM;
       const now = G.time || 0;
+      const im = auraImg[hid];
+      const ready = im && im.complete && im.naturalWidth > 0;
       c.save();
       c.setTransform((typeof DPR === 'number' ? DPR : 1), 0, 0, (typeof DPR === 'number' ? DPR : 1), 0, 0);
       c.globalCompositeOperation = 'screen';
-      const baseR = (isFinal ? 48 : 34) * ZOOM;
       const pulse = 0.5 + 0.5 * Math.sin(now * (isFinal ? 3.2 : 2.4));
-      for (let k = 0; k < (isFinal ? 3 : 2); k++) {
-        const rr = baseR * (1 + k * (isFinal ? 0.26 : 0.2)) + pulse * 3 * ZOOM;
-        c.beginPath(); c.ellipse(px, py, rr, rr * 0.42, 0, 0, Math.PI * 2);
-        c.strokeStyle = hexA(col, (isFinal ? 0.58 : 0.36) * (1 - k * 0.24) * (0.72 + 0.28 * pulse));
-        c.lineWidth = Math.max(1, (isFinal ? 2.4 : 1.5) * ZOOM * 2); c.stroke();
+      if (ready) {
+        c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+        if (!isFinal) {
+          /* 2·3차 — 은은한 계열색 수묵 원형진 (천천히 회전) */
+          const R = 64 * ZOOM * (1 + 0.03 * pulse);
+          c.save(); c.translate(px, py); c.scale(1, 0.42); c.rotate(now * 0.45);
+          c.globalAlpha = 0.52 + 0.14 * pulse;
+          c.drawImage(im, -R, -R, R * 2, R * 2);
+          c.restore();
+        } else {
+          /* 4차 최종 오라 — 지면 수묵 마법진(회전·호흡) + 역회전 내진 + 세로 후광 + 상승 불티 */
+          const R1 = 150 * ZOOM * (1 + 0.045 * pulse);
+          c.save(); c.translate(px, py); c.scale(1, 0.42); c.rotate(now * 0.32);
+          c.globalAlpha = 0.86 + 0.14 * pulse;
+          c.drawImage(im, -R1, -R1, R1 * 2, R1 * 2);
+          c.restore();
+          const R2 = 94 * ZOOM * (1 + 0.05 * Math.sin(now * 2.1 + 1));
+          c.save(); c.translate(px, py); c.scale(1, 0.42); c.rotate(-now * 0.64);
+          c.globalAlpha = 0.58 + 0.16 * pulse;
+          c.drawImage(im, -R2, -R2, R2 * 2, R2 * 2);
+          c.restore();
+          /* 세로 후광 — 몸을 감싸며 호흡하는 계열색 오라 */
+          const gy = py - 30 * ZOOM;
+          c.save(); c.translate(px, gy);
+          c.globalAlpha = 0.30 + 0.10 * pulse;
+          c.drawImage(im, -72 * ZOOM, -122 * ZOOM, 144 * ZOOM, 238 * ZOOM);
+          c.restore();
+          /* 상승 불티 14 — 미리 그린 불티 스프라이트(도형 호출 0) */
+          const em = emberFor(col);
+          if (em) for (let k = 0; k < 14; k++) {
+            const ph = (now * (0.40 + (k % 5) * 0.075) + k * 0.137) % 1;
+            const a = k * 2.399 + now * 0.5;
+            const rr = 46 * ZOOM * (0.50 + 0.52 * ((k % 3) / 2));
+            const mx = px + Math.cos(a) * rr + Math.sin(now * 3 + k) * 2.2 * ZOOM;
+            const my = py + Math.sin(a) * rr * 0.42 - ph * 66 * ZOOM;
+            const sz = (4.6 + (k % 3) * 1.6) * ZOOM * 2 * (0.65 + 0.35 * Math.abs(Math.sin(Math.PI * ph)));
+            c.globalAlpha = Math.abs(Math.sin(Math.PI * ph)) * (0.58 + 0.34 * Math.sin(now * 5 + k));
+            c.drawImage(em, mx - sz / 2, my - sz / 2, sz, sz);
+          }
+        }
       }
+      /* 무기 글로우 — 라디얼 그라디언트 사각 채움(원형 호 없음) */
       const aim = isFinite(G.player.aim) ? G.player.aim : 0;
       const wx = px + Math.cos(aim) * 42 * ZOOM, wy = py - 36 * ZOOM + Math.sin(aim) * 22 * ZOOM;
       const gr = (isFinal ? 24 : 14) * ZOOM * 2;
       const g = c.createRadialGradient(wx, wy, 0, wx, wy, gr);
       g.addColorStop(0, hexA(col, isFinal ? 0.55 : 0.34)); g.addColorStop(1, hexA(col, 0));
-      c.fillStyle = g; c.beginPath(); c.arc(wx, wy, gr, 0, Math.PI * 2); c.fill();
-      if (isFinal) {
-        /* V14.1 — 4차 최종 오라: 계열색 회전 문양 + 룬 눈금 + 상승 광선 + 상승 불티 (0~3차와 한눈에 급 차이) */
-        const LT = lightMix(col, 0.46);                 /* 틴티드 하이라이트(순백 X) */
-        const TAU2 = Math.PI * 2, R0 = baseR * 1.32;
-        c.lineCap = 'round';
-        /* ① 지면 회전 마법진 — 점선 호 3겹(교대 회전) */
-        for (let layer = 0; layer < 3; layer++) {
-          const rr = R0 * (1 + layer * 0.33);
-          const rot = now * (layer % 2 ? -0.95 : 1.15) + layer * 0.7;
-          const segs = 18 + layer * 6;
-          c.beginPath();
-          for (let sg = 0; sg < segs; sg++) {
-            if (sg % 3 === 2) continue;
-            const a0 = rot + sg * (TAU2 / segs), a1 = a0 + (TAU2 / segs) * 0.60;
-            c.ellipse(px, py, rr, rr * 0.42, 0, a0, a1);
-          }
-          c.strokeStyle = hexA(layer === 1 ? LT : col, (0.70 - layer * 0.15) * (0.68 + 0.32 * pulse));
-          c.lineWidth = Math.max(1.2, (layer === 1 ? 2.1 : 1.6) * ZOOM * 2);
-          c.stroke();
-        }
-        /* ② 룬 눈금 12개 — 회전하는 바깥 링 */
-        for (let k = 0; k < 12; k++) {
-          const a = -now * 0.6 + k * (TAU2 / 12), rx = R0 * 1.98, ry = rx * 0.42;
-          const x0 = px + Math.cos(a) * rx, y0 = py + Math.sin(a) * ry;
-          const x1 = px + Math.cos(a) * rx * 1.16, y1 = py + Math.sin(a) * ry * 1.16;
-          c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1);
-          c.strokeStyle = hexA(LT, 0.62 * (0.55 + 0.45 * pulse)); c.lineWidth = Math.max(1, 1.5 * ZOOM * 2); c.stroke();
-          c.beginPath(); c.arc(x1, y1, Math.max(1.1, 1.6 * ZOOM * 2), 0, TAU2);
-          c.fillStyle = hexA(col, 0.62 * (0.5 + 0.5 * pulse)); c.fill();
-        }
-        /* ③ 상승 광선 8줄기 — 링 위로 피어오르는 미세한 빛줄기 */
-        for (let k = 0; k < 8; k++) {
-          const a = now * 0.45 + k * (TAU2 / 8);
-          const bx = px + Math.cos(a) * R0 * 1.05, by = py + Math.sin(a) * R0 * 0.42 * 1.05;
-          const len = (50 + 18 * Math.sin(now * 2.3 + k * 1.7) + 12 * Math.sin(now * 1.1 + k)) * ZOOM;
-          const lg = c.createLinearGradient(bx, by, bx, by - len);
-          lg.addColorStop(0, hexA(k % 2 ? LT : col, 0.34)); lg.addColorStop(1, hexA(col, 0));
-          c.strokeStyle = lg; c.lineWidth = Math.max(1, 1.7 * ZOOM * 2);
-          c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + Math.sin(now * 1.6 + k) * 3 * ZOOM, by - len); c.stroke();
-        }
-        /* ④ 은은한 상승 후광(세로 타원) */
-        const gy = py - 30 * ZOOM;
-        const g3 = c.createRadialGradient(px, gy, 0, px, gy, 56 * ZOOM);
-        g3.addColorStop(0, hexA(col, 0.22 + 0.10 * pulse)); g3.addColorStop(1, hexA(col, 0));
-        c.save(); c.translate(px, gy); c.scale(0.70, 1.28); c.translate(-px, -gy);
-        c.fillStyle = g3; c.beginPath(); c.arc(px, gy, 56 * ZOOM, 0, TAU2); c.fill(); c.restore();
-        /* ⑤ 상승 불티 14개 — 위로 떠오르며 사그라든다 */
-        for (let k = 0; k < 14; k++) {
-          const ph = (now * (0.40 + (k % 5) * 0.075) + k * 0.137) % 1;
-          const a = k * 2.399 + now * 0.5;
-          const rr = R0 * (0.50 + 0.52 * ((k % 3) / 2));
-          const mx = px + Math.cos(a) * rr + Math.sin(now * 3 + k) * 2.2 * ZOOM;
-          const my = py + Math.sin(a) * rr * 0.42 - ph * 66 * ZOOM;
-          const al = Math.abs(Math.sin(Math.PI * ph)) * (0.58 + 0.34 * Math.sin(now * 5 + k));
-          c.fillStyle = hexA(k % 3 === 0 ? LT : col, al);
-          c.beginPath(); c.arc(mx, my, (1.25 + (k % 3) * 0.45) * ZOOM * 2, 0, TAU2); c.fill();
-        }
-      }
+      c.fillStyle = g; c.fillRect(wx - gr, wy - gr, gr * 2, gr * 2);
       c.restore();
     } catch (e) {}
   }
@@ -16303,7 +16398,7 @@ function v100HwayeongBladeField(c, g, f, age) {
   function ensurePauseSkinBtn() {
     const ps = document.getElementById('pausescreen'); if (!ps || document.getElementById('v14pauseSkin')) return;
     const b = document.createElement('button');
-    b.type = 'button'; b.id = 'v14pauseSkin'; b.className = 'menubtn'; b.textContent = '✦ 스킨 상점 (묵야 현대 테마 4종)';
+    b.type = 'button'; b.id = 'v14pauseSkin'; b.className = 'menubtn'; b.textContent = '✦ 스킨 상점 (전 직업 공용 4종)';
     b.style.cssText = 'margin-top:8px;cursor:pointer;';
     b.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openSkinShop('pause'); });
     const anchor = document.getElementById('resumebtn');
@@ -16341,6 +16436,11 @@ function v100HwayeongBladeField(c, g, f, age) {
     tierNames: TIER_NAMES, tierLevels: TIER_LEVELS, tierHead: TIER_HEAD, tierUnlock: TIER_UNLOCK,
     /* 스킨 */
     openSkinShop: openSkinShop, closeSkinShop: closeSkinShop, isSkinShopOpen: isSkinShopOpen, setSkin: setSkin,
+    /* V14.2 — 스킨 상점 구매·해금·차수별 궁극기 */
+    skinOwned: skinOwned, skinPrice: SKIN_PRICE, buySkin: buySkin, qaUnlockAllSkins: qaUnlockAllSkins,
+    addGold: (n) => { addGold(n); if (isSkinShopOpen()) refreshSkinShop(); return ACC.gold; },
+    tierUltNames: TIER_ULT_NAMES, tierUltBadge: TIER_ULT_BADGE, tierUltMul: TIER_ULT_MUL, tierUltName: tierUltName,
+    skinMeta: SKIN_META, skinFileOf: skinFileOf,
     skin: () => equipSkin(),
     /* V14.1 — 토스트 safe 위치/QA */
     toast: toast,
@@ -16372,7 +16472,8 @@ function v100HwayeongBladeField(c, g, f, age) {
         gold: ACC.gold, codex: codexCount(), equippedSkin: equipSkin(), union: { n: u.n, final: u.final, units: u.units, atk: u.atk, hp: u.hp },
         slotLobbyOpen: isSlotLobbyOpen(), jobModalOpen: isJobModalOpen(), skinShopOpen: isSkinShopOpen(),
         mugReady: !!(mug.frames[0] && mug.frames[0].complete && mug.frames[0].naturalWidth > 0),
-        skinReady: SKIN_ORDER.filter(k => skinImg[k] && skinImg[k].complete && skinImg[k].naturalWidth > 0).length
+        skinReady: SKIN_JOBS.reduce((n, j) => n + SKIN_ORDER.filter(k => { const im = skinImg[j + ':' + k]; return im && im.complete && im.naturalWidth > 0; }).length, 0),
+        skinOwned: ACC.skins.slice(), skinEquipped: equipSkin(), auraReady: SKIN_JOBS.filter(h => auraImg[h] && auraImg[h].complete && auraImg[h].naturalWidth > 0).length
       };
     },
     diagnostics: () => {
@@ -16480,7 +16581,7 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   };
 
-  const stats = { echo: 0, skillHits: 0, ultHits: 0, casts: 0, ultCasts: 0, qaSwitches: 0, frames: 0 };
+  const stats = { echo: 0, skillHits: 0, ultHits: 0, casts: 0, ultCasts: 0, qaSwitches: 0, frames: 0, fxBlits: 0 };
 
   function echoCountOf(f) {
     const lv = (f && f.uniqLv) || 5;
@@ -16616,46 +16717,66 @@ function v100HwayeongBladeField(c, g, f, age) {
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⑥ FX 상태 · 드로잉 헬퍼 (스크린 px · DPR 변환은 엔진이 유지)
+     ⑥ V14.2 FX — 원화 투명 WebP VFX 스프라이트 전용 (코드 arc/lineTo/ellipse/setLineDash 0)
+        · 청운: cg_wind_slash · cg_thunder_vortex · cg_bolt_arc · cg_wind_burst · cg_wind_scar
+        · 현무: hm_quake_fist · hm_earth_crack · hm_rock_pillar · hm_debris_burst
      ══════════════════════════════════════════════════════════════════════ */
   const SCARS = [];          // { kind:'wind'|'quake', x,y (world), aim, t, seed, big }
-  const SEEN = {};           // 이벤트별 스트라이크 잔흔 1회 기록
-  const JAG = (a, b, seed, spread, N) => {
-    const pts = [a], dx = b[0] - a[0], dy = b[1] - a[1], dist = Math.hypot(dx, dy) || 1;
-    for (let k = 1; k < N; k++) {
-      const f = k / N, o = (h01(seed + k * 3.1) - 0.5) * dist * spread * Math.sin(PI * f);
-      pts.push([a[0] + dx * f - dy / dist * o, a[1] + dy * f + dx / dist * o]);
-    }
-    pts.push(b); return pts;
-  };
-  function strokePath(c, pts, col, w, a, comp) {
-    if (a <= 0.008 || w <= 0 || pts.length < 2) return;
-    c.save(); c.globalCompositeOperation = comp || 'screen'; c.globalAlpha = clamp01(a); c.strokeStyle = col;
-    c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
-    for (let k = 1; k < pts.length; k++) c.lineTo(pts[k][0], pts[k][1]);
-    c.stroke(); c.restore();
+  const VFX_NAMES = ['cg_wind_slash', 'cg_thunder_vortex', 'cg_bolt_arc', 'cg_wind_burst', 'cg_wind_scar',
+                     'hm_quake_fist', 'hm_earth_crack', 'hm_rock_pillar', 'hm_debris_burst'];
+  const VFX = {};
+  (function loadVfx() {
+    try { for (const n of VFX_NAMES) { const im = new Image(); im.src = 'assets/v142/vfx/' + n + '.webp'; VFX[n] = im; } } catch (e) {}
+  })();
+  function vfx(n) { const im = VFX[n]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
+  let _glowBase = null;
+  function glowBase() {
+    if (_glowBase) return _glowBase;
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      const g = cv.getContext('2d');
+      const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(255,255,255,0.95)'); rg.addColorStop(0.4, 'rgba(255,255,255,0.42)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+      _glowBase = cv;
+    } catch (e) {}
+    return _glowBase;
   }
-  function glowDot(c, x, y, r, col, a) {
+  const _tintCache = {};
+  function tintOf(im, color) {
+    const key = color + '|' + (im && im.width);
+    if (_tintCache[key]) return _tintCache[key];
+    try {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+      _tintCache[key] = c; return c;
+    } catch (e) { return im; }
+  }
+  function drawGlow(c, x, y, r, color, a) {
     if (a <= 0.01 || r <= 0.4) return;
-    const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, rgba(col, a)); g.addColorStop(0.55, rgba(col, a * 0.4)); g.addColorStop(1, rgba(col, 0));
-    c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = g;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore();
+    const g0 = glowBase(); if (!g0) return;
+    const cv = tintOf(g0, color);
+    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp01(a);
+    c.drawImage(cv, x - r, y - r, r * 2, r * 2); c.restore();
   }
-  function leaf(c, x, y, len, rot, col, a) {
-    if (a <= 0.015 || len < 0.8) return;
-    c.save(); c.translate(x, y); c.rotate(rot); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp01(a);
-    c.fillStyle = col; c.beginPath();
-    c.moveTo(-len, 0); c.quadraticCurveTo(0, -len * 0.52, len, 0); c.quadraticCurveTo(0, len * 0.52, -len, 0); c.fill();
+  /* 원화 VFX 스프라이트 1장을 회전·확대·페이드로 blit (리빙 모션) */
+  function blit(c, name, x, y, w, h, rot, alpha, sy) {
+    const im = vfx(name); if (!im || alpha <= 0.004 || w <= 0.5) return;
+    c.save(); c.translate(x, y);
+    if (sy && sy !== 1) c.scale(1, sy);
+    if (rot) c.rotate(rot);
+    c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp01(alpha);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(im, -w / 2, -h / 2, w, h);
     c.restore();
+    stats.fxBlits++;
   }
 
-  /* ── ⑥-A 청운 질풍선무 — 청록 회오리 바람 참격 (전면) ─────────────────── */
+  /* ── ⑥-A 청운 질풍선무 — 청록 신풍 회오리 참격 (전면 · 원화 스프라이트) ─── */
   function drawCheongunSkillFront(c, g, f, now) {
-    const P = PAL.cheongun, H = UNIQ.cheongun;
-    const sc = f.scale || 1, K = ZOOM;
-    const A = f.aim || 0;
+    const H = UNIQ.cheongun;
+    const sc = f.scale || 1, K = ZOOM, A = f.aim || 0;
     for (let i = 0; i < H.strikes.length; i++) {
       const st = H.strikes[i]; if (!strikeActive(f, st)) continue;
       const age = now - f.time - st.t;
@@ -16665,46 +16786,19 @@ function v100HwayeongBladeField(c, g, f, age) {
       const sx = SX(pt.x), sy = SY(pt.y);
       const grow = out3(clamp01(t / 0.55));
       const fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
-      const R = (st.hr * 0.92 + (st.anim === 'vortexFin' ? 10 : 0)) * K * sc * (0.56 + 0.50 * grow);
-      const spin = (f.seed || 1) * 0.7 + i * 1.3 + t * 3.4;
       const fin = st.anim === 'vortexFin';
-      c.save(); c.lineCap = 'round';
-      /* 바람 회오리 — 3겹 나선 아크 (깊은 청록 → 아쿠아 → 밝은 청록 코어) */
-      for (let layer = 0; layer < 3; layer++) {
-        const rr = R * (1 - layer * 0.20), ry = rr * 0.74;
-        const arms = fin ? 4 : 3;
-        for (let a = 0; a < arms; a++) {
-          const a0 = spin * (layer % 2 ? -1 : 1) + a * (TAU / arms);
-          const a1 = a0 + (fin ? 2.5 : 2.0) * (0.5 + 0.5 * grow);
-          c.beginPath(); c.ellipse(sx, sy, rr, ry, (i - 1) * 0.10, a0, a1);
-          c.strokeStyle = rgba(layer === 0 ? P.deep : (layer === 1 ? P.mid : P.hot), (layer === 0 ? 0.52 : layer === 1 ? 0.70 : 0.62) * fade);
-          c.lineWidth = Math.max(1, (layer === 0 ? 5.0 : layer === 1 ? 2.8 : 1.3) * K * 1.9);
-          c.globalCompositeOperation = layer === 0 ? 'source-over' : 'screen';
-          c.stroke();
-        }
+      const Wd = (st.hr * 3.05 + (fin ? 34 : 0)) * K * sc * (0.58 + 0.52 * grow);
+      const Hh = Wd * 0.5625;                    /* cg_wind_slash 512×288 */
+      const rot = A + 0.62 + (i % 2 ? -0.42 : 0.28) + (t - 0.5) * 0.9 + (f.seed || 1) * 0.05;
+      blit(c, 'cg_wind_slash', sx, sy, Wd, Hh, rot, 0.50 * fade, 0);
+      if (fin) blit(c, 'cg_wind_slash', sx - Math.cos(A) * Wd * 0.10, sy - Math.sin(A) * Wd * 0.06, Wd * 1.16, Hh * 1.16, rot + 1.25 - t * 0.8, 0.25 * fade, 0);
+      /* 풍압 임팩트 섬광 */
+      if (age >= -0.02 && age < 0.17) {
+        const q = clamp01((age + 0.02) / 0.19);
+        const Bw = Wd * (0.52 + 0.55 * q);
+        blit(c, 'cg_wind_burst', sx, sy, Bw, Bw, A, 0.16 * (1 - q), 0);
       }
-      /* 가로지르는 바람 칼날 (aim 방향 원호) */
-      c.globalCompositeOperation = 'screen';
-      for (let k = 0; k < 2; k++) {
-        const rk = R * (0.86 + k * 0.22), sa0 = A - 0.86 * (0.5 + 0.5 * grow), sa1 = A + 0.86 * (0.5 + 0.5 * grow);
-        c.beginPath(); c.ellipse(sx - Math.cos(A) * R * 0.18, sy - Math.sin(A) * R * 0.10, rk, rk * 0.66, 0, sa0, sa1);
-        c.strokeStyle = rgba(k === 0 ? P.core : P.hot, (k === 0 ? 0.52 : 0.46) * fade);
-        c.lineWidth = Math.max(1, (k === 0 ? 1.35 : 2.8) * K * 1.9); c.stroke();
-      }
-      /* 잔바람 불꽃·잎사귀 모트 */
-      glowDot(c, sx, sy, R * 0.85, P.mid, 0.14 * fade);
-      for (let m = 0; m < 10; m++) {
-        const ma = spin * 0.8 + m * 0.9, md = R * (0.5 + 0.62 * h01((f.seed || 1) + i * 7 + m)) * (0.55 + 0.45 * grow);
-        const mx = sx + Math.cos(ma) * md, my = sy + Math.sin(ma) * md * 0.68 - (age > 0 ? age * 26 * K : 0);
-        leaf(c, mx, my, (2.5 + h01(m + i) * 2.6) * K * 1.9, ma + t * 6, m % 2 ? rgba(P.hot, 0.66 * fade) : rgba(P.mid, 0.72 * fade), 1);
-      }
-      /* 착탄 순간 링 플래시 */
-      if (age >= -0.01 && age < 0.14) {
-        const q = clamp01(age / 0.14);
-        c.beginPath(); c.ellipse(sx, sy, R * (0.45 + 0.55 * q), R * 0.30 * (0.45 + 0.55 * q), 0, 0, TAU);
-        c.strokeStyle = rgba(P.hot, 0.36 * (1 - q)); c.lineWidth = Math.max(1, 1.4 * K * 1.9); c.stroke();
-      }
-      c.restore();
+      drawGlow(c, sx, sy, Wd * 0.45, '#4fe0c8', 0.07 * fade);
       /* 바닥 회오리 잔흔 1회 등록 */
       const sk = '_v141s' + i;
       if (!f[sk] && age >= -0.02) {
@@ -16715,9 +16809,9 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   }
 
-  /* ── ⑥-B 현무 파산붕권 — 황금 충격파 강타 + 돌파편 (전면) ──────────────── */
+  /* ── ⑥-B 현무 파산붕권 — 황금 파쇄 충격파 주먹 + 파편 (전면 · 원화 스프라이트) ── */
   function drawHyeonmuSkillFront(c, g, f, now) {
-    const P = PAL.hyeonmu, H = UNIQ.hyeonmu;
+    const H = UNIQ.hyeonmu;
     const sc = f.scale || 1, K = ZOOM, A = f.aim || 0, ca = Math.cos(A), sa = Math.sin(A);
     for (let i = 0; i < H.strikes.length; i++) {
       const st = H.strikes[i]; if (!strikeActive(f, st)) continue;
@@ -16728,47 +16822,28 @@ function v100HwayeongBladeField(c, g, f, age) {
       const sx = SX(pt.x), sy = SY(pt.y) + 6 * K;
       const grow = out3(clamp01(t / 0.5));
       const fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
-      const R = (st.hr * 0.94 + (st.anim === 'quakeFin' ? 11 : 0)) * K * sc * (0.5 + 0.55 * grow);
       const fin = st.anim === 'quakeFin';
-      c.save(); c.lineCap = 'round';
-      /* 황금 충격파 — 전방으로 퍼지는 3겹 타격파 아크 */
-      c.globalCompositeOperation = 'screen';
-      for (let k = 0; k < 3; k++) {
-        const rk = R * (0.72 + k * 0.24), sp = 0.92 - k * 0.10;
-        c.beginPath(); c.ellipse(sx - ca * R * 0.35, sy, rk, rk * 0.62, A, A - sp, A + sp);
-        c.strokeStyle = rgba(k === 2 ? P.hot : (k === 1 ? P.mid : P.deep), (k === 2 ? 0.68 : k === 1 ? 0.66 : 0.5) * fade);
-        c.lineWidth = Math.max(1, (k === 2 ? 1.4 : k === 1 ? 2.8 : 5.4) * K * 1.9);
-        c.stroke();
-      }
+      const Wd = (st.hr * 3.25 + (fin ? 36 : 0)) * K * sc * (0.56 + 0.52 * grow);
+      const Hh = Wd * 0.5625;                    /* hm_quake_fist 512×288 */
+      blit(c, 'hm_quake_fist', sx - ca * Wd * 0.10, sy, Wd, Hh, A - 0.10 + (i % 2 ? 0.10 : -0.06), 0.96 * fade, 0);
+      if (fin) blit(c, 'hm_debris_burst', sx, sy - 6 * K, Wd * 0.82, Wd * 0.82 * 0.5625, A + 0.18 + t * 0.3, 0.84 * fade, 0);
       /* 중심 충격 섬광 */
       if (age >= -0.01 && age < 0.16) {
-        glowDot(c, sx, sy, R * (0.66 + 0.28 * grow), P.hot, 0.28 * (1 - age / 0.16));
-        c.beginPath(); c.arc(sx, sy, R * 0.14, 0, TAU); c.fillStyle = rgba(P.hot, 0.42 * (1 - age / 0.16)); c.fill();
+        const q = clamp01((age + 0.01) / 0.17);
+        drawGlow(c, sx, sy, Wd * 0.36, '#ffc94d', 0.44 * (1 - q));
+        const Bw = Wd * (0.40 + 0.36 * q);
+        blit(c, 'hm_quake_fist', sx, sy, Bw, Bw * 0.5625, A, 0.55 * (1 - q), 0);
       }
-      /* 방사형 충격 스파이크 8줄기 */
-      c.globalCompositeOperation = 'screen';
-      for (let s = 0; s < 8; s++) {
-        const a = A + (s - 3.5) * 0.34, d0 = R * (0.42 + 0.10 * h01(s + i)), d1 = d0 + R * (0.42 + 0.2 * h01(s * 3 + i));
-        c.beginPath(); c.moveTo(sx + Math.cos(a) * d0, sy + Math.sin(a) * d0 * 0.62);
-        c.lineTo(sx + Math.cos(a) * d1, sy + Math.sin(a) * d1 * 0.62);
-        c.strokeStyle = rgba(s % 2 ? P.mid : P.hot, 0.52 * fade); c.lineWidth = Math.max(1, 1.5 * K * 1.9); c.stroke();
-      }
-      /* 돌파편 — 7개가 튀어 올랐다 떨어진다 (황금 각진 암편) */
-      for (let r = 0; r < 7; r++) {
-        const ra = A + (h01(r * 13.7 + i * 5 + (f.seed || 1)) - 0.5) * 2.0;
-        const spd = R * (0.65 + 0.8 * h01(r * 7.1 + i * 2.3));
+      /* 잔돌파편 — 튀어올랐다 떨어지는 파편 스프라이트 2개 */
+      for (let r = 0; r < 2; r++) {
+        const ra = A + (h01(r * 13.7 + i * 5 + (f.seed || 1)) - 0.5) * 1.6;
+        const spd = Wd * (0.26 + 0.24 * h01(r * 7.1 + i * 2.3));
         const dt = Math.max(0, age);
         const rx = sx + Math.cos(ra) * spd * out3(clamp01(dt / 0.35));
-        const ry = sy + Math.sin(ra) * spd * 0.55 * out3(clamp01(dt / 0.35)) - Math.sin(PI * clamp01(dt / 0.45)) * R * 0.72;
-        const sz = (3.2 + h01(r + i * 3) * 3.6) * K * 1.9;
-        const rot = (h01(r * 3 + i) - 0.5) * 7 + dt * 8 * (r % 2 ? 1 : -1);
-        c.save(); c.translate(rx, ry); c.rotate(rot); c.globalAlpha = Math.min(1, fade * 1.4);
-        c.fillStyle = r % 3 ? '#c98a2a' : '#f1c25a'; c.globalCompositeOperation = 'source-over';
-        c.beginPath(); c.moveTo(-sz, -sz * 0.5); c.lineTo(sz * 0.8, -sz * 0.7); c.lineTo(sz, sz * 0.6); c.lineTo(-sz * 0.6, sz * 0.9); c.closePath(); c.fill();
-        c.strokeStyle = rgba(P.hot, 0.9); c.lineWidth = Math.max(0.8, sz * 0.22); c.stroke();
-        c.restore();
+        const ry = sy + Math.sin(ra) * spd * 0.55 * out3(clamp01(dt / 0.35)) - Math.sin(PI * clamp01(dt / 0.45)) * Wd * 0.32;
+        const sz = Wd * (0.20 + 0.08 * h01(r + i * 3));
+        blit(c, 'hm_debris_burst', rx, ry, sz, sz * 0.5625, ra + dt * 5 * (r % 2 ? 1 : -1), Math.min(1, fade * 1.2) * 0.9, 0);
       }
-      c.restore();
       /* 지면 균열 데칼 등록 + 묵직한 반동 */
       const sk = '_v141s' + i;
       if (!f[sk] && age >= -0.02) {
@@ -16781,40 +16856,29 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   }
 
-  /* ── ⑥-C 기본 평타 플러시 (청운 부채 / 현무 권갑) ───────────────────────── */
+  /* ── ⑥-C 기본 평타 플러시 (청운 부채 / 현무 권갑) — 원화 스프라이트 ───── */
   function drawBasicFx(c, g, f, now) {
     const age = now - f.time;
     const life = f.life || 0.38;
     if (age < 0 || age > life) return;
     const t = clamp01(age / life);
     const fade = t < 0.4 ? 1 : Math.max(0, 1 - (t - 0.4) / 0.6);
-    const P = PAL[f.id], A = f.aim || 0, K = ZOOM, sc = f.scale || 1;
+    const A = f.aim || 0, K = ZOOM, sc = f.scale || 1;
     const px = SX(f.x), py = SY(f.y - 8) + 6 * K;
     const tipD = 70 * K * sc * (0.72 + 0.28 * out3(t * 2));
     const tx = px + Math.cos(A) * tipD, ty = py + Math.sin(A) * tipD * 0.72;
-    c.save(); c.globalCompositeOperation = 'screen'; c.lineCap = 'round';
     if (f.id === 'cheongun') {
-      for (let k = 0; k < 2; k++) {
-        c.beginPath(); c.arc(tx, ty, (11 + k * 6) * K * 2 * (0.7 + 0.5 * out3(t)), A - 0.75, A + 0.75);
-        c.strokeStyle = rgba(k === 0 ? P.hot : P.core, (k === 0 ? 0.75 : 0.85) * fade);
-        c.lineWidth = Math.max(1, (k === 0 ? 2.0 : 1.1) * K * 1.9); c.stroke();
-      }
-      for (let m = 0; m < 3; m++) {
-        const ma = A + (m - 1) * 0.45 + t * 1.4, md = (12 + 10 * t) * K * 2;
-        leaf(c, tx + Math.cos(ma) * md, ty + Math.sin(ma) * md * 0.7, 2.6 * K * 1.9, ma + t * 5, rgba(P.hot, 0.8 * fade), 1);
-      }
+      const Wd = 76 * K * sc * (0.72 + 0.42 * out3(t));
+      blit(c, 'cg_wind_slash', tx, ty, Wd, Wd * 0.5625, A + 0.5 + t * 0.6, 0.52 * fade, 0);
     } else {
-      c.beginPath(); c.arc(tx, ty, 15 * K * 2 * (0.65 + 0.5 * out3(t)), A - 0.8, A + 0.8);
-      c.strokeStyle = rgba(P.hot, 0.85 * fade); c.lineWidth = Math.max(1, 2.2 * K * 1.9); c.stroke();
-      c.beginPath(); c.arc(tx, ty, 8 * K * 2 * (0.6 + 0.55 * out3(t)), A - 0.6, A + 0.6);
-      c.strokeStyle = rgba(P.core, 0.85 * fade); c.lineWidth = Math.max(1, 1.2 * K * 1.9); c.stroke();
-      glowDot(c, tx, ty, 10 * K * 2, P.hot, 0.4 * fade);
+      const Wd = 62 * K * sc * (0.7 + 0.46 * out3(t));
+      blit(c, 'hm_quake_fist', tx, ty, Wd, Wd * 0.5625, A, 0.9 * fade, 0);
+      drawGlow(c, tx, ty, Wd * 0.35, '#ffc94d', 0.36 * fade);
     }
-    c.restore();
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⑥-D 궁극기 — 구천청풍진 (청운) · 현무파천격 (현무)
+     ⑥-D 궁극기 — 구천청풍진 (청운) · 현무파천격 (현무) — 원화 스프라이트 전면 교체
      ══════════════════════════════════════════════════════════════════════ */
   function activeNewUlt() {
     try {
@@ -16827,52 +16891,33 @@ function v100HwayeongBladeField(c, g, f, age) {
     return null;
   }
 
-  /* 청운 — 구천청풍진 : 전장 전체 청록 뇌풍 소용돌이 (전면) */
+  /* 청운 — 구천청풍진 : 전장 전체 청록 뇌풍 소용돌이 (전면 · 원화 스프라이트) */
   function drawCheongunUltFront(c, g, f, age) {
-    const P = PAL.cheongun, U = ULT.cheongun, K = ZOOM, sc = f.scale || 1;
+    const U = ULT.cheongun, K = ZOOM;
     const dur = U.dur;
     if (age < 0 || age > dur + 0.1) return;
     const px = SX(f.x), py = SY(f.y) + 18 * K;
     const cx = W / 2 + (px - W / 2) * 0.35, cy = H / 2 - 10;
-    const envIn = pulse(age, -0.01, 0.36, 0.9, 1.5);      // 起 응축
+    const envIn = pulse(age, -0.01, 0.36, 0.9, 1.5);
     const envMain = pulse(age, 0.30, 0.62, dur - 0.75, dur - 0.06);
     const envEnd = pulse(age, U.hits[6], U.hits[7], dur - 0.25, dur + 0.06);
-    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    const span = Math.max(W, H);
     /* ① 起 — 부채 끝으로 청풍 응축 */
     if (age < 0.5) {
       const q = clamp01(age / 0.42);
-      for (let k = 0; k < 3; k++) {
-        const rr = (70 - k * 16) * K * 2 * (1.25 - 0.6 * out3(q));
-        c.beginPath(); c.ellipse(px, py - 26 * K, rr, rr * 0.72, 0, 0, TAU);
-        c.strokeStyle = rgba(k === 1 ? P.hot : P.mid, (0.55 + 0.35 * q) * (k === 0 ? 0.7 : 0.9));
-        c.globalCompositeOperation = 'screen'; c.lineWidth = Math.max(1, (1.2 + k * 0.5) * K * 2); c.stroke();
-      }
-      glowDot(c, px, py - 26 * K, 46 * K * 2 * out3(q), P.hot, 0.5 * q);
+      const Wb = (150 - 55 * out3(q)) * K * 2;
+      blit(c, 'cg_wind_burst', px, py - 26 * K, Wb, Wb, age * 1.4, (0.5 + 0.4 * q) * 0.55, 0);
+      blit(c, 'cg_wind_slash', px, py - 26 * K, Wb * 1.25, Wb * 0.7, age * 2.2, 0.40 * q, 0);
+      drawGlow(c, px, py - 26 * K, 60 * K * 2 * out3(q), '#4fe0c8', 0.22 * q);
     }
-    /* ② 轉 — 화면을 뒤덮는 청록 뇌풍 소용돌이 (6팔 나선) */
+    /* ② 轉 — 화면을 뒤덮는 청록 뇌풍 소용돌이 (2겹 역회전 리빙 모션) */
     if (envMain > 0.02) {
-      c.globalCompositeOperation = 'screen';
-      const span = Math.max(W, H) * 0.62;
-      for (let layer = 0; layer < 3; layer++) {
-        const arms = 6;
-        for (let a = 0; a < arms; a++) {
-          const dir = layer % 2 ? -1 : 1;
-          const base = age * (2.5 + layer * 0.6) * dir + a * (TAU / arms) + layer * 0.5;
-          const pts = [];
-          for (let k = 0; k <= 24; k++) {
-            const u = k / 24;
-            const rr = (18 + span * (0.20 + 0.80 * u)) * (0.86 + 0.14 * Math.sin(u * 7 + age * 3 + a));
-            const th = base + u * 3.6 * dir;
-            pts.push([cx + Math.cos(th) * rr, cy + Math.sin(th) * rr * 0.62 + (u - 0.5) * 30 * Math.sin(age * 2 + a)]);
-          }
-          strokePath(c, pts, rgba(layer === 0 ? P.deep : layer === 1 ? P.mid : P.hot, envMain * (layer === 0 ? 0.5 : layer === 1 ? 0.62 : 0.72)), Math.max(1, (layer === 0 ? 8.5 : layer === 1 ? 4.2 : 1.8) * K * 1.9), 1, 'screen');
-        }
-      }
-      /* 소용돌이 눈(中心) — 은은한 청록 소용돌이 후광 */
-      glowDot(c, cx, cy, span * 0.42, P.mid, 0.24 * envMain);
-      glowDot(c, cx, cy, span * 0.20, P.hot, 0.26 * envMain);
+      const R = span * 0.66 * (0.92 + 0.06 * Math.sin(age * 3.1));
+      blit(c, 'cg_thunder_vortex', cx, cy, R * 2, R * 2, age * 0.55, envMain * 0.38, 0);
+      blit(c, 'cg_thunder_vortex', cx, cy, R * 1.45, R * 1.45, -age * 0.9 + 0.7, envMain * 0.18, 0);
+      drawGlow(c, cx, cy, span * 0.42, '#2fbdb0', 0.10 * envMain);
     }
-    /* ③ 히트마다 — 하늘에서 떨어지는 청록 뇌전 + 회오리 기둥 */
+    /* ③ 히트마다 — 하늘에서 떨어지는 청록 번개 아크 + 착탄 풍압 버스트 + 회오리 기둥 */
     for (let i = 0; i < U.hits.length; i++) {
       const ht = U.hits[i], dt = age - ht;
       if (dt < -0.02 || dt > 0.36) continue;
@@ -16880,138 +16925,86 @@ function v100HwayeongBladeField(c, g, f, age) {
       const seed = (f.seed || 1) * 3.1 + i * 17.3;
       const n = big ? 6 : 3;
       for (let b = 0; b < n; b++) {
-        const ea = h01(seed + b * 7.7) * TAU, ed = (big ? 0.5 : 0.36) * Math.max(W, H) * (0.25 + 0.6 * h01(seed + b * 3.3));
+        const ea = h01(seed + b * 7.7) * TAU, ed = (big ? 0.5 : 0.36) * span * (0.25 + 0.6 * h01(seed + b * 3.3));
         const ex = cx + Math.cos(ea) * ed, ey = cy + Math.sin(ea) * ed * 0.62 + 20;
-        const top = [ex + (h01(seed + b) - 0.5) * 120, -10];
-        const pts = JAG(top, [ex, ey], seed + b * 11, 0.16, 9);
-        strokePath(c, pts, rgba(P.mid, 0.55 * fade), Math.max(1.2, 4.6 * K * 2), 1, 'screen');
-        strokePath(c, pts, rgba(P.hot, 0.85 * fade), Math.max(1, 2.2 * K * 2), 1, 'screen');
-        strokePath(c, pts, rgba(P.core, 0.9 * fade), Math.max(0.8, 0.9 * K * 2), 1, 'screen');
-        /* 갈라지는 곁번개 */
-        const mid = pts[4];
-        const br = JAG(mid, [mid[0] + (h01(seed + b * 2.1) - 0.5) * 130 * K * 2, mid[1] + 40 * K * 2], seed + b * 5.5, 0.28, 5);
-        strokePath(c, br, rgba(P.hot, 0.66 * fade), Math.max(0.9, 1.3 * K * 2), 1, 'screen');
-        /* 착탄 링 + 회오리 기둥 */
-        c.beginPath(); c.ellipse(ex, ey + 16 * K, (24 + 70 * out3(t)) * K * 2, (10 + 26 * out3(t)) * K * 2, 0, 0, TAU);
-        c.strokeStyle = rgba(P.hot, 0.75 * fade); c.lineWidth = Math.max(1, 1.8 * K * 2); c.stroke();
-        const cyTop = ey - (70 + 60 * out3(t)) * K * 2;
-        const col = c.createLinearGradient(ex, ey + 14 * K, ex, cyTop);
-        col.addColorStop(0, rgba(P.hot, 0.4 * fade)); col.addColorStop(1, rgba(P.hot, 0));
-        c.strokeStyle = col; c.lineWidth = Math.max(1.4, 5 * K * 2); c.beginPath(); c.moveTo(ex, ey + 14 * K); c.lineTo(ex + Math.sin(age * 9 + b) * 6, cyTop); c.stroke();
+        const shift = (h01(seed + b) - 0.5) * 80;
+        const bw = (64 + 22 * h01(seed + b * 2.7)) * K * 2;
+        const bh = Math.max(120, ey + 30);
+        blit(c, 'cg_bolt_arc', ex + shift * 0.5, ey - bh / 2 + 12, bw, bh, (h01(seed + b * 1.9) - 0.5) * 0.28, 0.55 * fade, 0);
+        const Bw = (44 + 70 * out3(t)) * K * 2;
+        blit(c, 'cg_wind_burst', ex, ey + 16 * K, Bw, Bw, ea + t * 1.4, 0.28 * fade, 0);
+        const colH = (70 + 60 * out3(t)) * K * 2, colW = (34 + 20 * out3(t)) * K * 2;
+        blit(c, 'cg_thunder_vortex', ex, ey + 14 * K - colH / 2, colW, colH, age * 3 + b, 0.24 * fade, 0);
+        drawGlow(c, ex, ey + 12 * K, 26 * K * 2 * out3(t), '#4fe0c8', 0.12 * fade);
       }
     }
     /* ④ 結 — 전장을 쓸어버리는 최종 폭풍 버스트 */
     if (envEnd > 0.02) {
       const q = clamp01((age - U.hits[6]) / (dur - U.hits[6]));
-      const R = Math.max(W, H) * (0.24 + 0.86 * out3(q));
-      c.globalCompositeOperation = 'screen';
-      for (let k = 0; k < 3; k++) {
-        c.beginPath(); c.ellipse(cx, cy + 14, R * (1 - k * 0.16), R * 0.62 * (1 - k * 0.16), 0, 0, TAU);
-        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, envEnd * (k === 0 ? 0.46 : k === 1 ? 0.66 : 0.88));
-        c.lineWidth = Math.max(1.2, (k === 0 ? 7 : k === 1 ? 3.4 : 1.4) * K * 1.9); c.stroke();
-      }
-      for (let s = 0; s < 20; s++) {
-        const a = s * (TAU / 20) + age * 1.1, r0 = R * (0.22 + 0.12 * h01(s * 3.3)), r1 = R * (0.8 + 0.2 * h01(s));
-        c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + 14 + Math.sin(a) * r0 * 0.62);
-        c.lineTo(cx + Math.cos(a) * r1, cy + 14 + Math.sin(a) * r1 * 0.62);
-        c.strokeStyle = rgba(s % 2 ? P.hot : P.line, 0.55 * envEnd); c.lineWidth = Math.max(1, 1.6 * K * 1.9); c.stroke();
-      }
+      const R = span * (0.22 + 0.8 * out3(q));
+      blit(c, 'cg_wind_burst', cx, cy + 14, R * 1.7, R * 1.7, age * 0.8, envEnd * 0.40, 0);
+      blit(c, 'cg_thunder_vortex', cx, cy + 14, R * 1.5, R * 1.5, -age * 1.1, envEnd * 0.22, 0);
     }
-    c.restore();
   }
 
-  /* 현무 — 현무파천격 : 전장 전체 황금 대지 파쇄 충격파 (전면) */
+  /* 현무 — 현무파천격 : 전장 전체 황금 대지 파쇄 충격파 (전면 · 원화 스프라이트) */
   function drawHyeonmuUltFront(c, g, f, age) {
-    const P = PAL.hyeonmu, U = ULT.hyeonmu, K = ZOOM, sc = f.scale || 1;
+    const U = ULT.hyeonmu, K = ZOOM;
     const dur = U.dur;
     if (age < 0 || age > dur + 0.1) return;
     const px = SX(f.x), py = SY(f.y) + 24 * K;
     const cx = W / 2 + (px - W / 2) * 0.35, cy = H / 2 + 22;
     const envMain = pulse(age, 0.30, 0.62, dur - 0.8, dur - 0.06);
     const envEnd = pulse(age, U.hits[6], U.hits[7], dur - 0.25, dur + 0.06);
-    const span = Math.max(W, H) * sc;
-    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+    const span = Math.max(W, H) * (f.scale || 1);
     /* ① 起 — 권갑에 황금 기공 응축 */
     if (age < 0.56) {
       const q = clamp01(age / 0.48);
-      for (let k = 0; k < 3; k++) {
-        const rr = (66 - k * 15) * K * 2 * (1.3 - 0.62 * out3(q));
-        c.beginPath(); c.ellipse(px, py - 24 * K, rr, rr * 0.72, 0, 0, TAU);
-        c.strokeStyle = rgba(k === 1 ? P.hot : P.mid, (0.5 + 0.4 * q) * (k === 0 ? 0.65 : 0.9));
-        c.globalCompositeOperation = 'screen'; c.lineWidth = Math.max(1, (1.2 + k * 0.55) * K * 2); c.stroke();
-      }
-      glowDot(c, px, py - 24 * K, 46 * K * 2 * out3(q), P.hot, 0.5 * q);
+      const Wb = (150 - 52 * out3(q)) * K * 2;
+      blit(c, 'hm_quake_fist', px, py - 24 * K, Wb, Wb * 0.5625, 0, (0.55 + 0.4 * q) * 0.9, 0);
+      drawGlow(c, px, py - 24 * K, 52 * K * 2 * out3(q), '#ffc94d', 0.5 * q);
     }
-    /* ② 轉 — 대지를 가로지르는 황금 충격파 (히트마다 전장 확장) */
+    /* ② 轉 — 히트마다 황금 대지 파쇄 (균열·파쇄 주먹·바위 기둥·파편) */
     for (let i = 0; i < U.hits.length; i++) {
       const ht = U.hits[i], dt = age - ht;
       if (dt < -0.02 || dt > 0.56) continue;
       const t = clamp01(dt / 0.56), grow = out3(t), fade = Math.pow(1 - t, 1.35), big = i === 7;
       const R = span * (big ? 0.86 : 0.42) * (0.30 + 0.72 * grow);
       const seed = (f.seed || 1) * 2.3 + i * 13.7;
-      c.globalCompositeOperation = 'screen';
-      /* 3겹 지면 충격파 타원 */
-      for (let k = 0; k < 3; k++) {
-        const rr = R * (1 - k * 0.18);
-        c.beginPath(); c.ellipse(cx, cy, rr, rr * 0.40, 0, 0, TAU);
-        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, fade * (k === 0 ? 0.5 : k === 1 ? 0.72 : 0.88));
-        c.lineWidth = Math.max(1.2, (k === 0 ? 7.5 : k === 1 ? 3.6 : 1.5) * K * 1.9); c.stroke();
-      }
-      /* 대지 균열 — 중심에서 뻗는 10갈래 파쇄선 */
-      const nCr = big ? 14 : 8;
-      for (let s = 0; s < nCr; s++) {
-        const a = (s / nCr) * TAU + seed * 0.37;
-        const len = R * (0.66 + 0.42 * h01(seed + s * 5.1)) * (0.55 + 0.45 * grow);
-        const a0 = [cx, cy], a1 = [cx + Math.cos(a) * len, cy + Math.sin(a) * len * 0.40];
-        const pts = JAG(a0, a1, seed + s * 9.3, 0.20, 6);
-        strokePath(c, pts, rgba(P.deep, 0.72 * fade), Math.max(2, 6.5 * K * 1.9), 1, 'source-over');
-        strokePath(c, pts, rgba(P.mid, 0.8 * fade), Math.max(1.2, 3.2 * K * 1.9), 1, 'screen');
-        strokePath(c, pts, rgba(P.hot, 0.9 * fade), Math.max(0.9, 1.2 * K * 1.9), 1, 'screen');
-      }
-      /* 솟아오르는 돌기둥(6~12개) */
+      blit(c, 'hm_earth_crack', cx, cy, R * 2.5, R * 2.5 * 0.5625, seed % 6.28, 0.92 * fade, 0.5);
+      blit(c, 'hm_debris_burst', cx, cy - 12 * K, R * 1.5, R * 1.5 * 0.5625, i * 0.8 + t, 0.82 * fade, 0);
       const nPil = big ? 12 : 6;
       for (let p = 0; p < nPil; p++) {
         const ea = h01(seed + p * 3.7) * TAU, ed = span * (0.10 + 0.34 * h01(seed + p * 8.1));
         const ex = cx + Math.cos(ea) * ed, ey = cy + Math.sin(ea) * ed * 0.40;
         const ph = clamp01(dt / 0.5), up = Math.sin(PI * ph);
-        const hgt = (26 + 34 * h01(seed + p * 2.9)) * K * 2 * up;
-        const wid = (8 + 8 * h01(seed + p * 1.7)) * K * 2;
-        c.globalCompositeOperation = 'source-over';
-        c.beginPath(); c.moveTo(ex - wid, ey); c.lineTo(ex - wid * 0.5, ey - hgt * 0.82); c.lineTo(ex + wid * 0.2, ey - hgt); c.lineTo(ex + wid, ey - hgt * 0.35); c.lineTo(ex + wid * 0.9, ey);
-        c.closePath(); c.fillStyle = 'rgba(120,82,26,' + (0.92 * (0.4 + 0.6 * up)).toFixed(3) + ')'; c.fill();
-        c.strokeStyle = rgba(P.hot, 0.86 * up); c.lineWidth = Math.max(1, 1.5 * K * 2); c.stroke();
-        c.globalCompositeOperation = 'screen';
-        glowDot(c, ex, ey - hgt * 0.5, wid * 1.6, P.hot, 0.30 * up);
+        const hgt = (58 + 66 * h01(seed + p * 2.9)) * K * 2 * up;
+        const wid = hgt * 0.5625;
+        if (hgt > 6) blit(c, 'hm_rock_pillar', ex, ey - hgt * 0.44, wid, hgt, 0, 0.95 * (0.45 + 0.55 * up), 0);
+        drawGlow(c, ex, ey - hgt * 0.4, wid * 0.9, '#ffc94d', 0.28 * up);
       }
-      /* 돌파편 비산 */
-      c.globalCompositeOperation = 'screen';
-      for (let r = 0; r < (big ? 12 : 6); r++) {
+      for (let r = 0; r < (big ? 5 : 3); r++) {
         const ra = h01(seed + r * 6.1) * TAU, spd = span * (0.10 + 0.36 * h01(seed + r * 2.7));
         const rx = cx + Math.cos(ra) * spd * out3(clamp01(dt / 0.4));
         const ry = cy - Math.sin(PI * clamp01(dt / 0.5)) * (34 + 30 * h01(seed + r)) * K * 2 + Math.sin(ra) * spd * 0.20;
-        leaf(c, rx, ry, (3.4 + 3.2 * h01(r + i)) * K * 1.9, ra + dt * 6, rgba(P.hot, 0.9 * fade), 1);
+        const sz = (46 + 30 * h01(r + i)) * K * 2;
+        blit(c, 'hm_debris_burst', rx, ry, sz, sz * 0.5625, ra + dt * 4, 0.9 * fade, 0);
       }
     }
     /* ③ 結 — 대지 전체를 부수는 최종 파쇄 */
     if (envEnd > 0.02) {
       const q = clamp01((age - U.hits[6]) / (dur - U.hits[6]));
       const R = span * (0.30 + 0.80 * out3(q));
-      c.globalCompositeOperation = 'screen';
-      for (let k = 0; k < 3; k++) {
-        c.beginPath(); c.ellipse(cx, cy, R * (1 - k * 0.15), R * 0.42 * (1 - k * 0.15), 0, 0, TAU);
-        c.strokeStyle = rgba(k === 0 ? P.mid : k === 1 ? P.hot : P.core, envEnd * (k === 0 ? 0.5 : k === 1 ? 0.7 : 0.9));
-        c.lineWidth = Math.max(1.2, (k === 0 ? 8 : k === 1 ? 3.8 : 1.5) * K * 1.9); c.stroke();
-      }
-      glowDot(c, cx, cy - 10, span * 0.5, P.hot, 0.22 * envEnd);
+      blit(c, 'hm_earth_crack', cx, cy, R * 2.7, R * 2.7 * 0.5625, 0.4 + age * 0.2, envEnd * 0.95, 0.5);
+      blit(c, 'hm_debris_burst', cx, cy - 12, R * 1.7, R * 1.7 * 0.5625, age, envEnd * 0.8, 0);
+      drawGlow(c, cx, cy - 10, span * 0.5, '#ffc94d', 0.2 * envEnd);
     }
-    c.restore();
   }
 
-  /* ── ⑥-E 지면 레이어 — 잔흔(회오리/균열) + 궁극기 지면 마법진 ───────────── */
+  /* ── ⑥-E 지면 레이어 — 잔흔(회오리/균열) + 궁극기 지면 마법진 (원화 스프라이트) ── */
   function drawGroundLayer(c, g) {
     if (!g || !g.v70) return;
     const now = g.time || 0;
-    /* 스킬 잔흔 */
     for (let si = SCARS.length - 1; si >= 0; si--) {
       const s = SCARS[si]; const age = now - s.t;
       const life = s.kind === 'wind' ? 1.25 : 1.45;
@@ -17019,89 +17012,42 @@ function v100HwayeongBladeField(c, g, f, age) {
       if (age > life) { SCARS.splice(si, 1); continue; }
       const t = clamp01(age / life), fade = Math.pow(1 - t, 1.3);
       const x = SX(s.x), y = SY(s.y), K = ZOOM;
-      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       if (s.kind === 'wind') {
-        const P = PAL.cheongun, R = (s.big ? 46 : 38) * K * 2 * (0.8 + 0.2 * out3(t));
-        c.globalCompositeOperation = 'screen';
-        for (let k = 0; k < 3; k++) {
-          const rr = R * (1 - k * 0.24), rot = age * (k % 2 ? -2.6 : 3.2) + s.seed;
-          c.beginPath(); c.ellipse(x, y, rr, rr * 0.44, 0, rot, rot + 1.9);
-          c.strokeStyle = rgba(k === 0 ? P.deep : k === 1 ? P.mid : P.hot, fade * (k === 0 ? 0.6 : k === 1 ? 0.8 : 0.86));
-          c.lineWidth = Math.max(1, (2.6 - k * 0.8) * K * 2); c.stroke();
-          c.beginPath(); c.ellipse(x, y, rr * 0.92, rr * 0.40, 0, rot + PI, rot + PI + 1.5);
-          c.strokeStyle = rgba(k === 0 ? P.mid : P.hot, fade * 0.66); c.lineWidth = Math.max(1, (1.8 - k * 0.5) * K * 2); c.stroke();
-        }
-        glowDot(c, x, y, R * 0.8, P.mid, 0.2 * fade);
+        const Wd = (s.big ? 112 : 92) * K * 2 * (0.82 + 0.2 * out3(t));
+        blit(c, 'cg_wind_scar', x, y, Wd, Wd * 0.5625, s.seed + age * 1.3, 0.9 * fade, 0.62);
+        blit(c, 'cg_wind_scar', x, y, Wd * 0.62, Wd * 0.62 * 0.5625, -s.seed - age * 2.1, 0.65 * fade, 0.62);
+        drawGlow(c, x, y, Wd * 0.42, '#4fe0c8', 0.16 * fade);
       } else {
-        const P = PAL.hyeonmu, R = (s.big ? 56 : 46) * K * 2 * (0.6 + 0.4 * out3(t));
-        for (let k = 0; k < (s.big ? 9 : 7); k++) {
-          const a = (k / 7) * TAU + s.seed * 0.7 + (s.big ? 0 : 0);
-          const len = R * (0.55 + 0.5 * h01(s.seed + k * 4.3));
-          const pts = JAG([x, y], [x + Math.cos(a) * len, y + Math.sin(a) * len * 0.46], s.seed + k * 7.7, 0.22, 5);
-          strokePath(c, pts, rgba(P.deep, 0.85 * fade), Math.max(1.4, 4.2 * K * 2), 1, 'source-over');
-          strokePath(c, pts, rgba(P.mid, 0.72 * fade), Math.max(1, 2.0 * K * 2), 1, 'screen');
-          strokePath(c, pts, rgba(P.hot, 0.85 * fade), Math.max(0.8, 0.9 * K * 2), 1, 'screen');
-        }
-        glowDot(c, x, y, R * 0.55, P.hot, 0.2 * fade * (0.6 + 0.4 * Math.sin(age * 9)));
+        const Wd = (s.big ? 155 : 122) * K * 2 * (0.65 + 0.4 * out3(t));
+        blit(c, 'hm_earth_crack', x, y, Wd, Wd * 0.5625, s.seed, 0.95 * fade, 0.58);
+        drawGlow(c, x, y, Wd * 0.3, '#ffc94d', 0.16 * fade * (0.6 + 0.4 * Math.sin(age * 9)));
       }
-      c.restore();
     }
     /* 궁극기 지면 마법진 */
     const f = activeNewUlt(); if (!f) return;
     const age = now - f.time, U = ULT[f.id];
     if (age < 0 || age > U.dur + 0.06) return;
-    const P = PAL[f.id], K = ZOOM, sc = f.scale || 1;
+    const K = ZOOM;
     const px = SX(f.x), py = SY(g.player ? g.player.y : f.y) + 26 * K;
     const envMain = pulse(age, 0.24, 0.56, U.dur - 0.55, U.dur - 0.04);
     if (envMain <= 0.02) return;
-    c.save(); c.lineCap = 'round';
     if (f.id === 'cheongun') {
-      const R0 = 78 * K * 2 * (0.9 + 0.1 * Math.sin(age * 3));
-      c.globalCompositeOperation = 'screen';
-      for (let layer = 0; layer < 3; layer++) {
-        const rr = R0 * (1 + layer * 0.34), rot = age * (layer % 2 ? -1.9 : 2.4) + layer;
-        const segs = 20 + layer * 6;
-        c.beginPath();
-        for (let s = 0; s < segs; s++) {
-          if (s % 3 === 2) continue;
-          const a0 = rot + s * (TAU / segs);
-          c.ellipse(px, py, rr, rr * 0.42, 0, a0, a0 + (TAU / segs) * 0.62);
-        }
-        c.strokeStyle = rgba(layer === 1 ? P.hot : (layer === 0 ? P.mid : P.line), envMain * (layer === 1 ? 0.72 : 0.55));
-        c.lineWidth = Math.max(1.2, (layer === 1 ? 2.2 : 1.6) * K * 2); c.stroke();
-      }
-      /* 히트마다 지면 충격 링 */
+      const R0 = 150 * K * 2 * (0.9 + 0.1 * Math.sin(age * 3));
+      blit(c, 'cg_wind_scar', px, py, R0 * 1.5, R0 * 1.5 * 0.5625, age * 0.9, envMain * 0.8, 0.56);
+      blit(c, 'cg_wind_scar', px, py, R0 * 1.0, R0 * 1.0 * 0.5625, -age * 1.5 + 1.1, envMain * 0.6, 0.56);
       for (let i = 0; i < U.hits.length; i++) {
         const dt = age - U.hits[i];
         if (dt < 0 || dt > 0.5) continue;
-        const t = clamp01(dt / 0.5), rr = R0 * (0.6 + 2.4 * out3(t));
-        c.beginPath(); c.ellipse(px, py, rr, rr * 0.42, 0, 0, TAU);
-        c.strokeStyle = rgba(P.hot, 0.66 * (1 - t)); c.lineWidth = Math.max(1.2, 2.2 * K * 2); c.stroke();
+        const t = clamp01(dt / 0.5), rr = R0 * (0.55 + 1.8 * out3(t));
+        blit(c, 'cg_wind_burst', px, py, rr * 2, rr * 2, i * 0.7 + t * 1.2, 0.24 * (1 - t), 0.42);
       }
     } else {
-      const R0 = 84 * K * 2;
-      /* 지면 균열 마법진 — 히트가 쌓일수록 커진다 */
+      const R0 = 160 * K * 2;
       let hitN = 0; for (let i = 0; i < U.hits.length; i++) if (age >= U.hits[i]) hitN = i + 1;
       const R = R0 * (0.7 + 0.16 * hitN);
-      for (let layer = 0; layer < 2; layer++) {
-        const rr = R * (1 + layer * 0.30), rot = age * (layer % 2 ? -0.8 : 1.1);
-        c.beginPath();
-        for (let s = 0; s < 16; s++) {
-          if (s % 4 === 3) continue;
-          const a0 = rot + s * (TAU / 16);
-          c.ellipse(px, py, rr, rr * 0.42, 0, a0, a0 + (TAU / 16) * 0.7);
-        }
-        c.strokeStyle = rgba(layer ? P.hot : P.mid, envMain * (layer ? 0.66 : 0.58));
-        c.lineWidth = Math.max(1.2, (layer ? 2.2 : 1.6) * K * 2); c.stroke();
-      }
-      for (let k = 0; k < 10; k++) {
-        const a = k * (TAU / 10) + 0.3, len = R * (0.5 + 0.45 * h01(k * 3.1 + hitN));
-        const pts = JAG([px, py], [px + Math.cos(a) * len, py + Math.sin(a) * len * 0.42], k * 5.7 + 3, 0.2, 5);
-        strokePath(c, pts, rgba(P.deep, 0.8 * envMain), Math.max(1.4, 3.4 * K * 2), 1, 'source-over');
-        strokePath(c, pts, rgba(P.hot, 0.7 * envMain), Math.max(0.9, 1.1 * K * 2), 1, 'screen');
-      }
+      blit(c, 'hm_earth_crack', px, py, R * 1.65, R * 1.65 * 0.5625, 0.2 + age * 0.25, envMain * 0.9, 0.52);
+      blit(c, 'hm_earth_crack', px, py, R * 1.05, R * 1.05 * 0.5625, 1.3 - age * 0.35, envMain * 0.62, 0.52);
     }
-    c.restore();
   }
 
   /* ── ⑥-F 훅 설치 ──────────────────────────────────────────────────────── */
@@ -17312,5 +17258,636 @@ function v100HwayeongBladeField(c, g, f, age) {
     }
   });
   window.V141Jobs = API;
+})();
+
+/* ============================================================================
+   환생했더니 무림에 떨어졌다 V14.2 — ⑤ 차수별 궁극기(Q) 시스템 + V14.2 폴리싱
+   ────────────────────────────────────────────────────────────────────────────
+   ① 0차~4차 전직 단계마다 이름·규모·타격 수·위력·VFX 가 다른 궁극기(Q)
+      · 0차 입문  : 기력 폭발 (기존 무명 협객 버스트)
+      · 1차 전직  : 흑린 일격 / 혈마 단참 / 매화 잔향 / 청풍 가르기 / 철권 충격 — 전방 콤팩트 오의(2~3히트 · ×0.65)
+      · 2차 전직  : 쌍룡 회오리 / 적뢰 난무 / 낙화 선풍 / 뇌풍 진격 / 금강 연타 — 중규모 다단 비기(4~5히트 · ×0.90)
+      · 3차 전직  : 흑룡강림 / 멸천마역 / 매화만개 / 구천청풍진 / 현무파천격 — 전장 광역 정식 궁극기(×1.00)
+      · 4차 최종  : 진·흑룡천존강림 / 진·멸천마제역 / 진·만개검선무 / 진·태청구천진 / 진·진무파천격 — ★진 초월 궁극기
+                    (3차 + 초월 오라 피니시 폭발 · 잔상 강화 · 추가 2히트 · ×1.35)
+   ② 1·2차 궁극기는 원화 투명 WebP VFX 스프라이트 전용(코드 arc/ellipse/setLineDash 0)
+   ③ HUD Q 버튼 · 발동 컷인: 현재 차수 명칭 + 배지(1차/2차/3차/★진)
+   ④ 전직 비교 카드: "새로 해금되는 Q 궁극기" 항목(V140 cmpBoxHTML 패치와 연동)
+   ⑤ QA 패널: 차수별 Q 체험 버튼 · 스킨 전체 해금(스킬 체험 QA 패널 전용)
+   ⑥ window.V142Polish = { version: '14.2', ... } + 별칭 V141Jobs/V140RPG/V14RPG 유지
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.V142Polish) return;
+  const VERSION = '14.2';
+  const PI = Math.PI, TAU = Math.PI * 2;
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const out3 = (t) => { t = clamp01(t); return 1 - Math.pow(1 - t, 3); };
+  const T_NAMES = (window.V140RPG && window.V140RPG.tierUltNames) || {};
+  const T_BADGE = ['입문', '1차', '2차', '3차', '★진'];
+  const T_MUL = [1.00, 0.65, 0.90, 1.00, 1.35];
+  const JOB_IDS = ['mukya', 'cheonma', 'hwaryeong', 'cheongun', 'hyeonmu'];
+  const JOB_COLOR = { mukya: '#9277ff', cheonma: '#dc72f4', hwaryeong: '#fc8eb4', cheongun: '#4fe0c8', hyeonmu: '#ffc94d' };
+  const T4_AURA = { mukya: '#ffd76a', cheonma: '#b46bff', hwaryeong: '#ff5468', cheongun: '#3df5d4', hyeonmu: '#ffd23d' };
+
+  /* ── 1·2차 차수별 궁극기 정의 (5직업 × 2차수) ───────────────────────────── */
+  const TIER_ULT = {
+    mukya: {
+      1: { name: '흑린 일격', dur: 1.10, hits: [0.12, 0.28, 0.50], prio: [0.82, 0.94, 1.24], mul: 0.65, r: 235, hw: 74, kb: 110, brk: 5, slow: 0.6,
+           tex: 'mk_violetjet', tex2: 'mk_violetburst', gtex: 'mk_dragonmist' },
+      2: { name: '쌍룡 회오리', dur: 1.95, hits: [0.16, 0.42, 0.68, 0.94, 1.28], prio: [0.72, 0.82, 0.92, 1.00, 1.30], mul: 0.90, cFwd: 150, cR: 175, kb: 140, brk: 6, slow: 0.8,
+           tex: 'mk_dragonmist', tex2: 'mk_violetburst', gtex: 'mk_dragonmist' }
+    },
+    cheonma: {
+      1: { name: '혈마 단참', dur: 1.15, hits: [0.15, 0.40, 0.62], prio: [0.86, 0.96, 1.22], mul: 0.65, r: 228, hw: 86, kb: 130, brk: 6, slow: 0.5,
+           tex: 'cm_bloodslash', tex2: 'cm_blackflame', gtex: 'cm_blackflame' },
+      2: { name: '적뢰 난무', dur: 2.00, hits: [0.18, 0.44, 0.70, 0.96, 1.26], prio: [0.72, 0.82, 0.92, 1.00, 1.30], mul: 0.90, cFwd: 150, cR: 182, kb: 150, brk: 7, slow: 0.6,
+           tex: 'cm_bloodslash', tex2: 'cm_emberpillar', gtex: 'cm_blackflame' }
+    },
+    hwaryeong: {
+      1: { name: '매화 잔향', dur: 1.00, hits: [0.10, 0.24, 0.42], prio: [0.80, 0.90, 1.25], mul: 0.65, r: 215, hw: 78, kb: 90, brk: 4, slow: 0.4,
+           tex: 'hw_petalslash', tex2: 'hw_petalbloom', gtex: 'hw_petalbloom' },
+      2: { name: '낙화 선풍', dur: 1.75, hits: [0.14, 0.40, 0.66, 1.02], prio: [0.85, 0.95, 1.05, 1.45], mul: 0.90, cFwd: 142, cR: 172, kb: 110, brk: 5, slow: 0.6,
+           tex: 'hw_petalarc', tex2: 'hw_petalbloom', gtex: 'hw_petalbloom' }
+    },
+    cheongun: {
+      1: { name: '청풍 가르기', dur: 1.05, hits: [0.13, 0.27, 0.41], prio: [0.82, 0.92, 1.22], mul: 0.65, r: 222, hw: 78, kb: 95, brk: 4, slow: 0.8,
+           tex: 'cg_wind_slash', tex2: 'cg_wind_burst', gtex: 'cg_wind_scar' },
+      2: { name: '뇌풍 진격', dur: 1.90, hits: [0.15, 0.39, 0.63, 0.87, 1.20], prio: [0.74, 0.84, 0.94, 1.02, 1.32], mul: 0.90, cFwd: 155, cR: 174, kb: 110, brk: 5, slow: 1.0,
+           tex: 'cg_wind_slash', tex2: 'cg_wind_burst', gtex: 'cg_wind_scar' }
+    },
+    hyeonmu: {
+      1: { name: '철권 충격', dur: 1.10, hits: [0.16, 0.44], prio: [0.95, 1.45], mul: 0.65, r: 205, hw: 92, kb: 150, brk: 8, slow: 0.3,
+           tex: 'hm_quake_fist', tex2: 'hm_debris_burst', gtex: 'hm_earth_crack' },
+      2: { name: '금강 연타', dur: 1.85, hits: [0.17, 0.45, 0.73, 1.12], prio: [0.85, 0.95, 1.05, 1.50], mul: 0.90, cFwd: 150, cR: 176, kb: 170, brk: 9, slow: 0.4,
+           tex: 'hm_quake_fist', tex2: 'hm_debris_burst', gtex: 'hm_earth_crack' }
+    }
+  };
+  /* 4차 ★진 — 기존 3차 타임라인에 추가되는 초월 피니시 2히트 (기본 타수 + 2) */
+  const BASE_HITS = { mukya: 7, cheonma: 14, hwaryeong: 6, cheongun: 8, hyeonmu: 8 };
+  const T4_EXTRA_T = { mukya: [2.94, 3.40], cheonma: [3.04, 3.50], hwaryeong: [2.98, 3.44], cheongun: [2.98, 3.44], hyeonmu: [2.98, 3.44] };
+  const T4_FINISH = { mukya: 'mk_violetburst', cheonma: 'cm_emberpillar', hwaryeong: 'hw_petalbloom', cheongun: 'cg_wind_burst', hyeonmu: 'hm_debris_burst' };
+
+  const stats = { tierCasts: { 1: 0, 2: 0, 3: 0, 4: 0 }, tierHits: [], tier4Casts: 0, tier4Extras: [], ghostPushes: 0, qaCasts: 0, skinQaUnlocks: 0, vfxBlits: 0, tier4OverlayFrames: 0 };
+
+  /* ── 이미지 로딩 (V142 VFX · 오라) ───────────────────────────────────────── */
+  const IMG = {};
+  const IMG_NAMES = ['cg_wind_slash', 'cg_thunder_vortex', 'cg_bolt_arc', 'cg_wind_burst', 'cg_wind_scar',
+    'hm_quake_fist', 'hm_earth_crack', 'hm_rock_pillar', 'hm_debris_burst',
+    'mk_violetjet', 'mk_violetburst', 'mk_dragonmist', 'cm_bloodslash', 'cm_emberpillar', 'cm_blackflame',
+    'hw_petalslash', 'hw_petalarc', 'hw_petalbloom', 'tr_goldburst', 'mg_qiburst',
+    'aura_mukya', 'aura_cheonma', 'aura_hwaryeong', 'aura_cheongun', 'aura_hyeonmu'];
+  (function loadV142Imgs() {
+    try { for (const n of IMG_NAMES) { const im = new Image(); im.src = 'assets/v142/vfx/' + n + '.webp'; IMG[n] = im; } } catch (e) {}
+  })();
+  function img(n) { const im = IMG[n]; return (im && im.complete && im.naturalWidth > 0) ? im : null; }
+
+  /* ── V14.2 CSS 주입 ─────────────────────────────────────────────────────── */
+  (function injectCss() {
+    try {
+      if (document.getElementById('v142-css')) return;
+      const st = document.createElement('style'); st.id = 'v142-css';
+      st.textContent = [
+        /* 전직 컷인 모바일 줄바꿈 수정 (한 글자 고아 줄바꿈 방지) */
+        '#bannertitle{word-break:keep-all!important;overflow-wrap:break-word!important;}',
+        '@media (max-width:640px){#banner #bannertitle,#wrap #banner #bannertitle{font-size:clamp(18px,5vw,30px)!important;letter-spacing:.06em!important;line-height:1.22!important;}#banner #bannersub,#wrap #banner #bannersub{font-size:clamp(10px,2.7vw,13px)!important;line-height:1.35!important;}}',
+        /* 모바일 390px 전직 카드 — Q 명칭이 추가돼도 가로 넘침 없음 */
+        '@media (max-width:640px){.v14jobcard .v14jmeta{min-width:0!important;overflow:hidden;}.v14jobcard .v14jline{white-space:normal!important;line-height:1.22!important;word-break:keep-all;overflow-wrap:anywhere;}.v14jobcard .v14jgo{flex:0 0 76px!important;font-size:9.6px!important;padding:5px 2px!important;margin-right:6px!important;}}',
+        /* 스킨 상점 — 골드 표시 · 잠금 카드 · 현재 직업 도트 미리보기 */
+        '.v14gold{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;font:900 12px/1 "Noto Sans KR";color:#ffe9b0;background:linear-gradient(180deg,#3a2e16,#221a0c);border:1px solid #8c6b2a;white-space:nowrap;}',
+        '.v14scard.locked{border-color:#4a4453;} .v14scard.locked .v14sart2 img{filter:grayscale(.62) brightness(.62);}',
+        '.v14scard.locked .v14stag{background:linear-gradient(180deg,#6d6a78,#403d49);color:#f1e9da;}',
+        '.v14scard.locked .v14sequip{background:linear-gradient(180deg,#5a5163,#332d3b);color:#ffe2a8;border-color:#7a6844;}',
+        '.v14scard .v14sart2 .v14sdot{position:absolute;right:6px;bottom:6px;z-index:3;width:44px;height:44px;border-radius:9px;background:#0b0e15d8;border:1px solid #ffffff2b;overflow:hidden;display:block;pointer-events:none;}',
+        '.v14scard .v14sart2 .v14sdot img{position:static!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;filter:none!important;}',
+        /* 하단 Q 버튼 — 차수별 명칭 + 배지 (긴 ★진 명칭 대응) */
+        'body #hud #v2ult#v2ult.v142q #v2ultlabel{font-size:11px!important;letter-spacing:-.05em!important;}',
+        'body #hud #v2ult#v2ult.v142q[data-v142tier="4"] #v2ultlabel{font-size:8.6px!important;letter-spacing:-.1em!important;white-space:normal!important;line-height:1.04!important;height:auto!important;max-height:27px!important;bottom:21px!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all!important;}',
+        'body #hud #v2ult#v2ult.v142q[data-v142tier="4"] #v2ulttext{color:#ffd76a!important;font-weight:900!important;}',
+        /* 발동 컷인 — 차수 배지 + ★진 긴 명칭 축소 */
+        '#v55cutin b{word-break:keep-all!important;}',
+        '#v55cutin[data-v142tier="4"] b{font-size:clamp(14px,2.25vw,26px)!important;letter-spacing:-.07em!important;}',
+        '#v55cutin[data-v142tier="4"] small{color:#ffd76a!important;font-weight:900!important;}',
+        /* 전직 비교 카드 — Q 궁극기 해금 항목 */
+        '.v14cmpbox li.v142q{list-style:none;margin:0 0 4px -16px;padding:5px 7px;border-radius:6px;background:linear-gradient(90deg,rgba(255,220,120,.16),rgba(255,220,120,.02));border:1px solid rgba(255,214,120,.42);color:#ffe9b0;font-weight:800;line-height:1.28;white-space:normal;}',
+        '.v14cmpbox li.v142q em{display:block;font-style:normal;font-size:9.5px;color:#d9c39a;font-weight:700;margin-top:2px;letter-spacing:0;}',
+        '.v14cmpbox li.v142q.new{box-shadow:0 0 0 1px rgba(255,233,176,.35),0 0 14px rgba(255,200,90,.25);background:linear-gradient(90deg,rgba(255,214,120,.30),rgba(255,214,120,.04));}',
+        /* QA 행 */
+        '.v14qa.v142qa{border-color:#b46bff55;}'
+      ].join('\n');
+      document.head.appendChild(st);
+    } catch (e) {}
+  })();
+
+  /* ── 공통 유틸 ──────────────────────────────────────────────────────────── */
+  const $id = (x) => document.getElementById(x);
+  function toastSafe(msg) {
+    try { if (window.V140RPG && typeof window.V140RPG.toast === 'function') { window.V140RPG.toast(msg, 1800); return; } } catch (e) {}
+    try { if (typeof toast === 'function') { toast(msg, 1800); } } catch (e) {}
+  }
+  function ultTierNow() {
+    try {
+      const g = (typeof G !== 'undefined') ? G : null;
+      const hid = g && g.hero ? g.hero.id : null;
+      if (!hid || hid === 'mugmyeong') return 0;
+      if (window.V140RPG && typeof window.V140RPG.tier === 'function') return Math.max(1, Math.min(4, window.V140RPG.tier() | 0));
+    } catch (e) {}
+    return 4;
+  }
+  function tierName(hid, t) {
+    if (window.V140RPG && typeof window.V140RPG.tierUltName === 'function') return window.V140RPG.tierUltName(hid, t);
+    const a = T_NAMES[hid] || T_NAMES.mugmyeong || [];
+    return a[Math.max(0, Math.min(4, t | 0))] || '기력 폭발';
+  }
+  function inViewAny(e, m) {
+    try {
+      const sx = (e.x - viewX) * ZOOM + W / 2, sy = (e.y - viewY) * ZOOM + H / 2;
+      return sx > -m && sx < W + m && sy > -m && sy < H + m;
+    } catch (err) { return true; }
+  }
+  function blit(c, name, x, y, w, h, rot, alpha, sy) {
+    const im = img(name); if (!im || alpha <= 0.004 || w <= 0.5) return;
+    c.save(); c.translate(x, y);
+    if (sy && sy !== 1) c.scale(1, sy);
+    if (rot) c.rotate(rot);
+    c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp01(alpha);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(im, -w / 2, -h / 2, w, h);
+    c.restore();
+    stats.vfxBlits++;
+  }
+
+  /* ── 1·2차 차수별 궁극기 — 판정 ─────────────────────────────────────────── */
+  function tierHitParams(ev, i) {
+    const D = ev.def, st = ev.scale || 1;
+    const ca = Math.cos(ev.aim), sa = Math.sin(ev.aim);
+    const pri = D.prio[i] != null ? D.prio[i] : 0.9;
+    if (ev.tier === 1) {
+      const range = D.r * st, hw = D.hw * st;
+      return {
+        test: function (e) {
+          const dx = e.x - ev.x, dy = e.y - ev.y;
+          const front = dx * ca + dy * sa, cross = Math.abs(dx * sa - dy * ca);
+          return front >= -14 && front <= range + e.r && cross <= hw + e.r;
+        },
+        cx: ev.x + ca * range * 0.45, cy: ev.y + sa * range * 0.45 * 0.72, ka: ev.aim,
+        prio: pri, kb: D.kb, brk: D.brk, slow: D.slow, push: 0, flash: 0.028, hitPow: 1.0, dmg: D.mul
+      };
+    }
+    const cxm = ev.x + ca * (D.cFwd * st), cym = ev.y + sa * (D.cFwd * st) * 0.72, R = D.cR * st;
+    return {
+      test: function (e) {
+        const dx = e.x - cxm, dy = (e.y - cym) / 0.78;
+        return dx * dx + dy * dy <= (R + e.r) * (R + e.r);
+      },
+      cx: cxm, cy: cym, ka: ev.aim,
+      prio: pri, kb: D.kb, brk: D.brk, slow: D.slow, push: 0, flash: 0.03, hitPow: 1.0, dmg: D.mul
+    };
+  }
+  function applyTierHit(idx) {
+    const g = (typeof G !== 'undefined') ? G : null;
+    const ev = g && g.v142ult; if (!g || !ev || idx >= ev.def.hits.length) return null;
+    const HP = tierHitParams(ev, idx);
+    const d = g.v2, id = ev.id;
+    const v2row = (typeof V2ULTS !== 'undefined' && V2ULTS[id]) ? V2ULTS[id] : null;
+    const powerK = v2row ? v2row[3] : 1.8;
+    const base = (32 + g.level * 6) * powerK * (1 + ((d && d.rank) || 0) * 0.055 + ((d && d.master) || 0) * 0.02) * HP.dmg * HP.prio;
+    const col = (g.hero && g.hero.accent) || '#ffe9b0';
+    const victims = [];
+    for (const e of g.enemies) { if (e.hp <= 0 || e.spawnT > 0) continue; if (HP.test(e)) victims.push(e); }
+    victims.sort((a, b) => Math.hypot(a.x - HP.cx, a.y - HP.cy) - Math.hypot(b.x - HP.cx, b.y - HP.cy));
+    let hits = 0, total = 0, hx = 0, hy = 0, dealtOne = 0;
+    for (const e of victims.slice(0, 60)) {
+      if (e.hp <= 0) continue;
+      const aa = Math.atan2(e.y - HP.cy, e.x - HP.cx);
+      if (e.boss) { try { if (typeof addBreak === 'function') addBreak(e, HP.brk); } catch (err) {} }
+      if (HP.slow) e.slowT = Math.max(e.slowT || 0, HP.slow);
+      const before = g.texts.length, hpBefore = e.hp;
+      g.v71Silent = true;
+      try { damageEnemy(e, base, aa, HP.kb, col); } finally { g.v71Silent = false; }
+      hits++;
+      const dealt = Math.max(0, hpBefore - Math.max(0, e.hp)); total += dealt; dealtOne = dealt; hx += e.x; hy += e.y;
+      e.flash = Math.max(e.flash || 0, HP.flash);
+      if (window.V71FX) {
+        try { V71FX.impact(g, ev.fakeF, e, idx, dealt); } catch (err) {}
+        g.texts = g.texts.filter((z, k) => k < before || !/^[0-9]+!?$/.test(String(z.str)));
+      }
+    }
+    try { if (g.v70) g.v70.impactCount = (g.v70.impactCount || 0) + hits; } catch (err) {}
+    if (window.V71FX && typeof V71FX.wave === 'function') {
+      try { V71FX.wave(g, ev.fakeF, idx, hits, Math.round(total), hits ? hx / hits : HP.cx, hits ? hy / hits : HP.cy); } catch (err) {}
+    }
+    try { g.cam.shake = Math.max(g.cam.shake || 0, ev.tier === 2 ? 6 + idx * 1.6 : 3 + idx * 1.4); } catch (err) {}
+    try { g.hitStop = Math.max(g.hitStop || 0, ev.tier === 2 ? (idx === ev.def.hits.length - 1 ? 0.075 : 0.035) : 0.022); } catch (err) {}
+    ev.hitsDone++; ev.dmg += Math.round(total);
+    stats.tierHits.push({ id: id, tier: ev.tier, idx: idx, hits: hits, dmg: Math.round(total), base: +base.toFixed(2), single: dealtOne });
+    return { idx: idx, hits: hits, dmg: Math.round(total), base: +base.toFixed(2) };
+  }
+
+  /* ── 1·2차 차수별 궁극기 — 시전 ─────────────────────────────────────────── */
+  function castTierUlt(t) {
+    try {
+      if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G || !G.v2 || G.v2.charge < 100 || G.winT > 0) return false;
+      const g = G, p = g.player, d = g.v2, id = g.hero.id;
+      const defs = TIER_ULT[id]; if (!defs || !defs[t]) return false;
+      if (g.v142ult && g.time - g.v142ult.t0 < g.v142ult.dur) return false;
+      const D = defs[t];
+      let aim = isFinite(p.aim) ? p.aim : (p.face < 0 ? Math.PI : 0);
+      try { const e = (typeof nearestEnemy === 'function') ? nearestEnemy(p.x, p.y, 560) : null; if (e) aim = Math.atan2(e.y - p.y, e.x - p.x); } catch (e) {}
+      const col = (g.hero && g.hero.accent) || '#ffe9b0';
+      d.charge = 0; d.castT = D.dur;
+      p.castT = 0.6; p.hurtCd = Math.max(p.hurtCd || 0, 1.0);
+      g.ultUsed = (g.ultUsed || 0) + 1;
+      try { if (d.rank >= 3) { clearEnemyBullets(g.hero.accent); p.shield = Math.max(p.shield || 0, g.stats.maxHp * 0.08); } } catch (e) {}
+      if (id === 'cheonma') p.shield = Math.max(p.shield || 0, g.stats.maxHp * 0.11);
+      if (id === 'hwaryeong') p.speedBurstT = Math.max(p.speedBurstT || 0, 1.8);
+      if (typeof V2ULTS !== 'undefined' && V2ULTS[id]) V2ULTS[id][0] = D.name;
+      try { AudioSys.roarSfx(); if (AudioSys.gong) AudioSys.gong(); } catch (e) {}
+      try { if (typeof screenFlash === 'function') screenFlash(col, t === 1 ? 0.10 : 0.18); } catch (e) {}
+      try { g.cam.shake = Math.max(g.cam.shake || 0, t === 1 ? 4 : 9); } catch (e) {}
+      const seed = ((g.v142seq = (g.v142seq || 0) + 1) * 7.13) % 97;
+      g.v142ult = {
+        id: id, tier: t, t0: g.time, dur: D.dur, x: p.x, y: p.y, aim: aim, next: 0, def: D,
+        scale: (g.stats && g.stats.area) || 1, seed: seed, hitsDone: 0, dmg: 0,
+        fakeF: { id: id, type: 'tierult', tier: t, x: p.x, y: p.y, aim: aim, scale: (g.stats && g.stats.area) || 1 }
+      };
+      stats.tierCasts[t] = (stats.tierCasts[t] || 0) + 1;
+      try { window.dispatchEvent(new CustomEvent('v55ultimate', { detail: { id: id, tier: t } })); } catch (e) {}
+      decorateCutin(id, t);
+      return true;
+    } catch (e) { console.error('V142 castTierUlt', e); return false; }
+  }
+
+  /* ── 4차 ★진 초월 — 3차 궁극기 위에 추가 2히트 + 잔상 + 오라 피니시 ────── */
+  function markTier4() {
+    try {
+      const g = (typeof G !== 'undefined') ? G : null; if (!g || !g.v70 || !g.v70.events) return null;
+      let f = null;
+      for (let i = g.v70.events.length - 1; i >= 0; i--) {
+        const e = g.v70.events[i];
+        if (e && e.type === 'ultimate' && e.v142tier !== 4 && g.time - e.time < 0.35 && (e.id === g.hero.id || e.id === 'mugmyeong')) { f = e; break; }
+      }
+      if (!f) return null;
+      if (f.v142tier === 4) return f;
+      const extra = (T4_EXTRA_T[f.id] || []).slice();
+      const baseN = BASE_HITS[f.id] || (f.hitAt ? f.hitAt.length : 0);
+      f.v142tier = 4;
+      f.v142baseN = baseN;
+      f.v142extras = extra;
+      try { f.hitAt = (f.hitAt || []).slice().concat(extra); } catch (e) {}
+      stats.tier4Casts++;
+      if (typeof V2ULTS !== 'undefined' && V2ULTS[f.id]) V2ULTS[f.id][0] = tierName(f.id, 4);
+      return f;
+    } catch (e) { console.error('V142 markTier4', e); return null; }
+  }
+  function activeTier4() {
+    try {
+      const g = (typeof G !== 'undefined') ? G : null;
+      if (!g || !g.v70 || !g.v70.events) return null;
+      for (let i = g.v70.events.length - 1; i >= 0; i--) {
+        const f = g.v70.events[i];
+        if (f && f.type === 'ultimate' && f.v142tier === 4 && g.time - f.time < f.life) return f;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function tier4ExtraParams(f, i) {
+    const baseN = f.v142baseN || BASE_HITS[f.id] || 0;
+    const j = i - baseN;
+    const big = j === 0;
+    const g = (typeof G !== 'undefined') ? G : null;
+    const px = g && g.player ? g.player.x : f.x, py = g && g.player ? g.player.y : f.y;
+    return {
+      test: function (e) { return inViewAny(e, 48); },
+      cx: (f.x + px) * 0.5, cy: (f.y + py) * 0.5 - 16, ka: f.aim,
+      prio: big ? 1.55 : 2.15,
+      kb: big ? 200 : 290, brk: big ? 12 : 18, slow: 1.2,
+      push: big ? 90 : 140, flash: big ? 0.03 : 0.05,
+      hitPow: big ? 1.5 : 2.15
+    };
+  }
+  function tickTier4() {
+    try {
+      const g = (typeof G !== 'undefined') ? G : null;
+      if (!g || !g.player || !g.v70) return;
+      const f = activeTier4();
+      if (!f) { if (g._v142ghostT) g._v142ghostT = 0; return; }
+      const age = g.time - f.time;
+      /* 잔상 강화 — 0.07s 간격으로 실제 고스트를 남긴다 */
+      const last = g._v142ghostT || -1;
+      if (age >= 0.05 && age <= f.life - 0.2 && g.time - last >= 0.07) {
+        g._v142ghostT = g.time;
+        const p = g.player;
+        if (p.ghosts) { p.ghosts.push({ x: p.x, y: p.y, face: p.face, t: 0 }); if (p.ghosts.length > 14) p.ghosts.shift(); stats.ghostPushes++; }
+      }
+      /* 초월 피니시 순간 — 카메라 킥 · 히트스톱 · 섬광 */
+      const ex = f.v142extras || [];
+      for (let k = 0; k < ex.length; k++) {
+        if (!f['_v142fx' + k] && age >= ex[k]) {
+          f['_v142fx' + k] = 1;
+          const lastHit = k === ex.length - 1;
+          try { g.cam.shake = Math.max(g.cam.shake || 0, lastHit ? 16 : 9); } catch (e) {}
+          try { g.hitStop = Math.max(g.hitStop || 0, lastHit ? 0.09 : 0.045); } catch (e) {}
+          try { if (typeof screenFlash === 'function') screenFlash(T4_AURA[f.id] || '#ffd76a', lastHit ? 0.14 : 0.08); } catch (e) {}
+          stats.tier4Extras.push({ id: f.id, k: k, age: +age.toFixed(2) });
+        }
+      }
+    } catch (e) { console.error('V142 tickTier4', e); }
+  }
+
+  /* ── 훅: v2Cast (차수 분기) ─────────────────────────────────────────────── */
+  const _v2CastPrev = window.v2Cast;
+  let CAST_BUSY = false;
+  window.v2Cast = function () {
+    if (!CAST_BUSY) {
+      try {
+        const t = ultTierNow();
+        if (t === 1 || t === 2) {
+          if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G || !G.v2 || G.v2.charge < 100 || G.winT > 0) return;
+          CAST_BUSY = true;
+          try { return castTierUlt(t); } finally { CAST_BUSY = false; }
+        }
+        if (t === 4) {
+          CAST_BUSY = true;
+          let r;
+          try { r = _v2CastPrev.apply(this, arguments); } finally { CAST_BUSY = false; }
+          if (r) {
+            const f = markTier4();
+            decorateCutin(G && G.hero ? G.hero.id : null, 4);
+            if (f) try { window.dispatchEvent(new CustomEvent('v55ultimate', { detail: { id: f.id, tier: 4 } })); } catch (e) {}
+          }
+          return r;
+        }
+      } catch (e) { console.error('V142 v2Cast', e); }
+    }
+    return _v2CastPrev.apply(this, arguments);
+  };
+
+  /* ── 훅: V80FX.hitParams — 4차 ★진 추가 2히트 판정 ─────────────────────── */
+  try {
+    if (window.V80FX && typeof window.V80FX.hitParams === 'function') {
+      const _hp = window.V80FX.hitParams;
+      window.V80FX.hitParams = function (f, i) {
+        if (f && f.v142tier === 4 && i >= (f.v142baseN || BASE_HITS[f.id] || 0)) return tier4ExtraParams(f, i);
+        return _hp.apply(this, arguments);
+      };
+      if (window.V80Timeline) window.V80Timeline.hitParams = function (f, i) { return window.V80FX.hitParams(f, i); };
+    }
+  } catch (e) { console.error('V142 hitParams hook', e); }
+
+  /* ── 훅: update — 1·2차 타격 진행 · 4차 잔상/피니시 ─────────────────────── */
+  try {
+    const _upd = window.update;
+    window.update = function (dt) {
+      const r = _upd.apply(this, arguments);
+      try {
+        if (typeof screen !== 'undefined' && screen === 'playing' && typeof G !== 'undefined' && G) {
+          const ev = G.v142ult;
+          if (ev) {
+            const age = G.time - ev.t0;
+            while (ev.next < ev.def.hits.length && age >= ev.def.hits[ev.next]) { applyTierHit(ev.next++); }
+            if (age >= ev.dur) G.v142ult = null;
+          }
+          tickTier4();
+        }
+      } catch (e) { console.error('V142 update', e); }
+      return r;
+    };
+  } catch (e) { console.error('V142 update hook', e); }
+
+  /* ── 렌더: 1·2차 차수별 궁극기 VFX (지면 + 전면) ────────────────────────── */
+  function drawTierUltGround(c, g) {
+    if (!g || !g.v142ult) return;
+    const ev = g.v142ult, age = g.time - ev.t0;
+    if (age < 0 || age > ev.dur) return;
+    const D = ev.def, K = ZOOM, sc = ev.scale || 1;
+    const px = SX(ev.x + Math.cos(ev.aim) * (ev.tier === 2 ? D.cFwd * sc : D.r * 0.45 * sc));
+    const py = SY(ev.y + Math.sin(ev.aim) * (ev.tier === 2 ? D.cFwd * sc : D.r * 0.45 * sc) * 0.72) + 16 * K;
+    const t = clamp01(age / ev.dur), fade = Math.pow(1 - t, 0.9) * clamp01(age / 0.12);
+    if (ev.tier === 1) {
+      blit(c, D.gtex || D.tex, px, py, 150 * K * sc, 150 * K * sc * 0.5625, Math.cos(ev.aim) < 0 ? Math.PI - ev.aim : ev.aim, 0.55 * fade, 0.5);
+    } else {
+      const R = D.cR * sc * (1.6 + 0.7 * out3(t));
+      blit(c, D.gtex || D.tex, SX(ev.x + Math.cos(ev.aim) * D.cFwd * sc), SY(ev.y + Math.sin(ev.aim) * D.cFwd * sc * 0.72) + 18 * K,
+        R * 2 * K, R * 2 * K * 0.5625, age * 0.8, 0.62 * fade, 0.5);
+    }
+  }
+  function drawTierUltCombat(c, g) {
+    if (!g || !g.v142ult) return;
+    const ev = g.v142ult, age = g.time - ev.t0;
+    if (age < 0 || age > ev.dur) return;
+    const D = ev.def, K = ZOOM, sc = ev.scale || 1, ca = Math.cos(ev.aim), sa = Math.sin(ev.aim);
+    for (let i = 0; i < D.hits.length; i++) {
+      const ht = D.hits[i], dt = age - ht;
+      const win = ev.tier === 2 ? 0.42 : 0.32;
+      if (dt < -0.02 || dt > win) continue;
+      const t = clamp01((dt + 0.02) / (win + 0.02)), fade = Math.pow(1 - t, 1.25), grow = out3(clamp01((dt + 0.02) / (win * 0.55)));
+      if (ev.tier === 1) {
+        const fw = D.r * sc * (0.34 + 0.34 * grow);
+        const x = SX(ev.x + ca * fw), y = SY(ev.y + sa * fw * 0.72) + 8 * K;
+        const scrA = Math.atan2(sa * 0.72, ca);
+        const Wd = (D.r * (1.05 + 0.55 * grow)) * K * sc;
+        const baseRot = Math.atan2(sa, ca);
+        blit(c, D.tex, x, y, Wd, Wd * (img(D.tex) && img(D.tex).naturalHeight < img(D.tex).naturalWidth ? 0.72 : 1), baseRot + (i % 2 ? 0.22 : -0.16) + (t - 0.5) * 0.5, 0.95 * fade, 0);
+        if (D.tex2 && i === D.hits.length - 1) blit(c, D.tex2, x + ca * Wd * 0.12, y, Wd * 0.7, Wd * 0.7, scrA + t, 0.6 * fade, 0);
+        if (i === 0) {
+          const sw = 70 * K * sc * (0.6 + 0.5 * grow);
+          blit(c, 'cg_wind_burst', SX(ev.x) + ca * 44 * K, SY(ev.y) + sa * 32 * K, sw, sw, ev.aim, 0.35 * fade, 0);
+        }
+      } else {
+        const cxm = SX(ev.x + ca * D.cFwd * sc), cym = SY(ev.y + sa * D.cFwd * sc * 0.72) + 10 * K;
+        const R = (D.cR * sc) * K * (0.9 + 0.6 * grow);
+        const scrA = Math.atan2(sa * 0.72, ca);
+        blit(c, D.tex, cxm, cym, R * 2.0, R * 2.0 * 0.72, scrA + (i % 2 ? 0.35 : -0.3) + t * 0.6, 0.92 * fade, 0);
+        blit(c, D.tex2, cxm + Math.cos(scrA) * R * 0.25, cym + Math.sin(scrA) * R * 0.15, R * 1.35, R * 1.35 * 0.72, t * 1.1 + i, 0.72 * fade, 0);
+        if (i === D.hits.length - 1) blit(c, 'tr_goldburst', cxm, cym, R * 1.5, R * 1.5, age, 0.4 * fade, 0);
+      }
+    }
+  }
+  function drawTier4Overlay(c, g) {
+    const f = activeTier4(); if (!f) return;
+    const age = g.time - f.time, K = ZOOM;
+    const hid = f.id, col = T4_AURA[hid] || '#ffd76a';
+    const cx = W / 2 + (SX(f.x) - W / 2) * 0.35, cy = H / 2 - 4;
+    const span = Math.max(W, H);
+    const im = img('aura_' + hid);
+    stats.tier4OverlayFrames++;
+    /* 초월 오라 — 궁극기 내내 전장에 퍼지는 계열색 ★진 마법진 */
+    const env = 0.50 + 0.5 * Math.sin(age * 1.6);
+    if (im) {
+      const R = span * 0.62 * (0.94 + 0.05 * Math.sin(age * 2.1));
+      c.save(); c.translate(cx, cy + 26); c.scale(1, 0.44); c.rotate(age * 0.5); c.globalCompositeOperation = 'screen';
+      c.globalAlpha = 0.34 + 0.14 * env; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+      c.drawImage(im, -R, -R, R * 2, R * 2); c.restore();
+    }
+    /* 피니시 순간 — 금빛 초월 폭발 + 직업별 파동 */
+    const ex = f.v142extras || [];
+    for (let k = 0; k < ex.length; k++) {
+      const dt = age - ex[k];
+      if (dt < -0.02 || dt > 0.6) continue;
+      const t = clamp01((dt + 0.02) / 0.62), fade = Math.pow(1 - t, 1.25), grow = out3(clamp01((dt + 0.02) / 0.3));
+      const big = k === ex.length - 1;
+      const R = span * (big ? 0.42 + 0.55 * grow : 0.26 + 0.34 * grow);
+      blit(c, 'tr_goldburst', cx, cy, R * 1.7, R * 1.7, age * 0.7 + k, (big ? 0.95 : 0.78) * fade, 0);
+      blit(c, T4_FINISH[hid] || 'tr_goldburst', cx, cy + 10, R * 1.5, R * 1.5 * 0.72, k + t * 0.8, 0.72 * fade, 0);
+      if (im) {
+        c.save(); c.translate(cx, cy + 34); c.scale(1, 0.44); c.rotate(-age * 1.1 + k);
+        c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.85 * fade;
+        const RR = span * (0.22 + 0.5 * grow);
+        c.drawImage(im, -RR, -RR, RR * 2, RR * 2); c.restore();
+      }
+    }
+  }
+  try {
+    if (window.V52Ink && typeof window.V52Ink.ground === 'function') {
+      const _g = window.V52Ink.ground;
+      window.V52Ink.ground = function () {
+        const r = _g.apply(this, arguments);
+        try { drawTierUltGround(ctx, (typeof G !== 'undefined') ? G : null); } catch (e) { console.error('V142 ground', e); }
+        return r;
+      };
+    }
+    if (window.V52Ink && typeof window.V52Ink.combat === 'function') {
+      const _c = window.V52Ink.combat;
+      window.V52Ink.combat = function () {
+        const r = _c.apply(this, arguments);
+        try { drawTierUltCombat(ctx, (typeof G !== 'undefined') ? G : null); } catch (e) { console.error('V142 combat', e); }
+        try { drawTier4Overlay(ctx, (typeof G !== 'undefined') ? G : null); } catch (e) { console.error('V142 t4 overlay', e); }
+        return r;
+      };
+    }
+  } catch (e) { console.error('V142 ink hooks', e); }
+
+  /* ── HUD Q 버튼 · 컷인 배지 ─────────────────────────────────────────────── */
+  function decorateCutin(hid, t) {
+    try {
+      const o = $id('v55cutin'); if (!o) return;
+      o.setAttribute('data-v142tier', String(t));
+      const sm = o.querySelector('small'); if (sm) sm.textContent = T_BADGE[t] + ' 절기 발동';
+      const b = o.querySelector('b'); if (b && hid && typeof V2ULTS !== 'undefined' && V2ULTS[hid]) b.textContent = tierName(hid, t);
+    } catch (e) {}
+  }
+  try {
+    const _uh = window.updateHud;
+    if (typeof _uh === 'function') {
+      window.updateHud = function () {
+        const r = _uh.apply(this, arguments);
+        try {
+          const g = (typeof G !== 'undefined') ? G : null;
+          if (g && g.hero && g.v2) {
+            const hid = g.hero.id;
+            const t = (hid === 'mugmyeong') ? 0 : ultTierNow();
+            const nm = tierName(hid, t);
+            if (typeof V2ULTS !== 'undefined' && V2ULTS[hid]) V2ULTS[hid][0] = nm;
+            const ult = $id('v2ult'), lab = $id('v2ultlabel'), tx = $id('v2ulttext');
+            if (ult) { ult.setAttribute('data-v142tier', String(t)); ult.classList.add('v142q'); }
+            if (lab) lab.textContent = nm;
+            if (tx) {
+              const ch = Math.floor(g.v2.charge || 0), ready = ch >= 100;
+              const badge = T_BADGE[t] || '1차';
+              tx.textContent = g.v72QueuedUlt ? (badge + ' · 연계 대기') : (ready ? (badge + ' · Q 준비') : (badge + ' · ' + ch + '%'));
+            }
+            const cut = $id('v55cutin');
+            if (cut && cut.classList.contains('show')) {
+              cut.setAttribute('data-v142tier', String(t));
+              const sm = cut.querySelector('small'); if (sm) sm.textContent = T_BADGE[t] + ' 절기 발동';
+            }
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+  } catch (e) { console.error('V142 hud hook', e); }
+
+  /* ── QA 패널 — 차수별 Q 체험 + 스킨 전체 해금 (스킬 체험 QA 패널 전용) ──── */
+  function qaCastTier(n) {
+    try {
+      n = Math.max(1, Math.min(4, n | 0));
+      if (typeof screen === 'undefined' || screen !== 'playing' || typeof G === 'undefined' || !G || !G.hero) return false;
+      if (G.hero.id === 'mugmyeong') { toastSafe('직업 협객으로 전직한 뒤 사용하세요'); return false; }
+      const api = window.V140RPG;
+      if (api && typeof api.qaSetTier === 'function') { api.qaSetTier(n); }
+      if (typeof G === 'undefined' || !G || !G.v2) return false;
+      try { V121UI && V121UI.close && V121UI.close(); } catch (e) {}
+      G.v2.charge = 100;
+      const ok = window.v2Cast();
+      stats.qaCasts++;
+      return !!ok;
+    } catch (e) { console.error('V142 qaCastTier', e); return false; }
+  }
+  function ensureQaRow() {
+    const pn = $id('v112panel'); if (!pn || $id('v142qarow')) return;
+    const row = document.createElement('div');
+    row.id = 'v142qarow'; row.className = 'v14qa v142qa';
+    row.innerHTML = '<span>V14.2 차수별 Q</span>'
+      + '<button type="button" class="sb" data-v142qa="q" data-n="1" style="--c:#9fd8e6">1차 Q</button>'
+      + '<button type="button" class="sb" data-v142qa="q" data-n="2" style="--c:#7fd0ec">2차 Q</button>'
+      + '<button type="button" class="sb" data-v142qa="q" data-n="3" style="--c:#ffd27a">3차 Q</button>'
+      + '<button type="button" class="sb" data-v142qa="q" data-n="4" style="--c:#ffc94d">★진 Q</button>'
+      + '<button type="button" class="sb" data-v142qa="skinall" style="--c:#c9a7ff">스킨 전체 해금</button>';
+    row.addEventListener('click', function (ev) {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-v142qa]') : null; if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const act = b.getAttribute('data-v142qa');
+      if (act === 'q') qaCastTier(Number(b.getAttribute('data-n')));
+      else if (act === 'skinall') {
+        const api = window.V140RPG;
+        if (api && api.qaUnlockAllSkins) { api.qaUnlockAllSkins(); stats.skinQaUnlocks++; toastSafe('QA — 스킨 4종 전체 해금 (전 직업 체험)'); }
+      }
+      b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 140);
+    });
+    const ref = $id('v141qarow');
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(row, ref.nextSibling);
+    else { const grid = pn.querySelector('.grid'); if (grid && grid.parentNode) grid.parentNode.insertBefore(row, grid.nextSibling); else pn.appendChild(row); }
+  }
+  setInterval(function () { try { ensureQaRow(); } catch (e) {} }, 500);
+
+  /* ── 공개 API (V142Polish + 기존 별칭 유지) ─────────────────────────────── */
+  const orig140 = window.V140RPG || {};
+  const prevApi = Object.assign({}, orig140, window.V141Jobs || {});
+  const API = Object.assign(prevApi, {
+    version: VERSION,
+    tierUltDefs: TIER_ULT,
+    tier4ExtraTimes: T4_EXTRA_T,
+    tier4BaseHits: BASE_HITS,
+    tierBadge: T_BADGE,
+    tierMul: T_MUL,
+    qaCastTier: qaCastTier,
+    qaUnlockAllSkins: () => (orig140.qaUnlockAllSkins ? orig140.qaUnlockAllSkins() : []),
+    buySkin: (id) => (orig140.buySkin ? orig140.buySkin(id) : false),
+    skinOwned: (id) => (orig140.skinOwned ? orig140.skinOwned(id) : false),
+    setSkin: (id) => (orig140.setSkin ? orig140.setSkin(id) : id),
+    skinPrice: { santa: 300, bunny: 500, office: 500, swimsuit: 700 },
+    tierUltState: function () {
+      const g = (typeof G !== 'undefined') ? G : null;
+      const hid = g && g.hero ? g.hero.id : null;
+      const t = ultTierNow();
+      const def = (hid && TIER_ULT[hid] && TIER_ULT[hid][t]) || null;
+      const ac = activeTier4();
+      return {
+        hero: hid, tier: t, name: hid ? tierName(hid, t) : null, badge: T_BADGE[t], mul: T_MUL[t],
+        def: def ? { dur: def.dur, hits: def.hits.length, mul: def.mul } : null,
+        tier4: t === 4, active4: !!ac, baseHits: hid ? (BASE_HITS[hid] || 0) : 0, extraHits: hid && T4_EXTRA_T[hid] ? T4_EXTRA_T[hid].length : 0,
+        hud: (function () { const l = $id('v2ultlabel'), x = $id('v2ulttext'), b = $id('v2ult'); return { label: l ? l.textContent : null, text: x ? x.textContent : null, tierAttr: b ? b.getAttribute('data-v142tier') : null }; })(),
+        cutin: (function () { const o = $id('v55cutin'); if (!o) return null; return { show: o.classList.contains('show'), name: (o.querySelector('b') || {}).textContent, badge: (o.querySelector('small') || {}).textContent, tierAttr: o.getAttribute('data-v142tier') }; })(),
+        casting: (g && g.v142ult) ? { tier: g.v142ult.tier, next: g.v142ult.next, hitsDone: g.v142ult.hitsDone, dmg: g.v142ult.dmg, dur: g.v142ult.dur } : null
+      };
+    },
+    v142Diagnostics: function () {
+      const g = (typeof G !== 'undefined') ? G : null;
+      return {
+        version: VERSION, stats: JSON.parse(JSON.stringify(stats)),
+        active: (g && g.v142ult) ? { id: g.v142ult.id, tier: g.v142ult.tier, next: g.v142ult.next, hitsDone: g.v142ult.hitsDone, dmg: g.v142ult.dmg } : null,
+        tier4: activeTier4() ? { id: activeTier4().id, baseN: activeTier4().v142baseN, extras: activeTier4().v142extras, hitAt: activeTier4().hitAt, next: activeTier4().next } : null,
+        imgsLoaded: IMG_NAMES.filter((n) => !!img(n)).length,
+        imgsTotal: IMG_NAMES.length,
+        qaRow: !!$id('v142qarow')
+      };
+    }
+  });
+  window.V142Polish = API;
+  window.V141Jobs = API;
+  window.V140RPG = API;
+  window.V14RPG = API;
 })();
 

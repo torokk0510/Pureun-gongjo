@@ -67,7 +67,7 @@ function hitWave(g,f,i){
  const p=g.player,id=f.id,st=g.stats,c=palette[id][2],ult=f.type==='ultimate',d=g.v2;
  let base=ult?(32+g.level*6)*V2ULTS[id][3]*(1+(d?.rank||0)*.055+(d?.master||0)*.02):28+g.level*4;
  if(f.uniqK)base*=f.uniqK; /* V13.2 전용 무공 레벨 위력 */
- if(ult&&window.V14RPG&&window.V14RPG.ultK)base*=window.V14RPG.ultK(f); /* V14.0 4차 최종 전직 궁극기 +25% */
+ if(ult&&window.V14RPG&&window.V14RPG.ultK)base*=window.V14RPG.ultK(f); /* V14.2 4차 최종 전직 궁극기 +25% */
  const A=(ult?V2ULTS[id][2]:id==='mukya'?235:id==='cheonma'?205:185)*f.scale*(f.hitK||1);
  const VG=(!ult&&window.V133Tight&&window.V133Tight.hitFor)?window.V133Tight.hitFor(f,i):null; /* V13.3 개별 타격 히트박스(무기 끝 밀착·시각 동기) */
  const a=f.aim,ca=Math.cos(a),sa=Math.sin(a);
@@ -258,7 +258,7 @@ const priorStart=window.startGame;window.startGame=function(){const r=priorStart
 const oldEnd=window.endGame;window.endGame=function(){skillButton.hidden=true;return oldEnd.apply(this,arguments)};
 const oldNew=window.newGame;window.newGame=function(){const g=oldNew.apply(this,arguments);if(g)state(g);return g};
 for(const h of HEROES)V2ULTS[h.id][4]=V70_STORY[h.id].ult;
-function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V14.1 · 5대 직업 · 4차 전직';const badge=$id('v3titleBadge');if(badge)badge.textContent='환생했더니 무림에 떨어졌다 · V14.1 5대 직업';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
+function label(){const brand=document.querySelector('.v35brand small');if(brand)brand.textContent='V14.2 · 5대 직업 · 4차 전직';const badge=$id('v3titleBadge');if(badge)badge.textContent='환생했더니 무림에 떨어졌다 · V14.2 5대 직업';const cue=$id('v41rosterCue');if(cue)cue.hidden=true;const n=$id('v53hint');if(n)n.remove();installStory();}
 label();setTimeout(label,1200);setTimeout(label,2200);setTimeout(label,4000);
 // Original painted terrain props: world rendering still uses existing positions, no collision changes.
 const props={};for(const n of ['bamboo','maple','pine','pillar','banner','bush','rock','jar','grass','bones','lantern','pond']){const im=new Image();im.src='assets/v70/props/'+n+'.webp';props[n]=im;}
